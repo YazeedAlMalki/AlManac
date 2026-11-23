@@ -511,6 +511,134 @@ final class BackupBundleTests: XCTestCase {
         XCTAssertEqual(try SyncAnchorStore(db: target).load("steps")?.token, [9])
     }
 
+    // MARK: - The whole schema is compared, not only triggers and views (audit A-01, 2026-11-23)
+
+    /// Plants `ddl` in an otherwise ordinary payload, restores it over a live
+    /// database, and returns the refusal — after checking the live database
+    /// was not touched.
+    private func restoreRefusal(planting ddl: String, file: StaticString = #filePath,
+                                line: UInt = #line) throws -> String? {
+        let dir = try tempDir()
+        defer { try? FileManager.default.removeItem(atPath: dir) }
+        let source = try makeDB(dir + "/src.sqlite", anchors: [("hrv", [4, 2])])
+        try source.execute(ddl)
+        try BackupService(db: source).writeBundle(to: dir + "/planted.almanac-backup", documentsRoot: nil, note: nil)
+
+        let target = try makeDB(dir + "/tgt.sqlite", anchors: [("steps", [9])])
+        do {
+            try BackupService(db: target).restoreBundle(at: dir + "/planted.almanac-backup")
+            return nil
+        } catch BackupService.BackupError.corruptBundle(let reason) {
+            XCTAssertEqual(try SyncAnchorStore(db: target).load("steps")?.token, [9],
+                           "the live database must be untouched by a refused restore", file: file, line: line)
+            return reason
+        }
+    }
+
+    func testRestoreRefusesPayloadCarryingAForeignIndex() throws {
+        let reason = try restoreRefusal(planting: "CREATE INDEX planted ON sync_anchor (lower(sampleType));")
+        XCTAssertNotNil(reason, "an expression index the app does not define must be refused")
+        XCTAssertTrue(reason?.contains("indexes") == true, "unexpected reason: \(reason ?? "nil")")
+    }
+
+    func testRestoreRefusesPayloadWhoseTableDefinitionDiffers() throws {
+        // A changed column list stands for any edited table: a dropped CHECK,
+        // a new DEFAULT expression, a generated column.
+        let reason = try restoreRefusal(planting: "ALTER TABLE sync_anchor ADD COLUMN planted TEXT DEFAULT 'x';")
+        XCTAssertNotNil(reason, "a table whose definition differs from the app's must be refused")
+    }
+
+    func testRestoreRefusesPayloadCarryingAnExtraTable() throws {
+        let reason = try restoreRefusal(planting: "CREATE TABLE planted (x TEXT);")
+        XCTAssertNotNil(reason, "a table the app does not define must be refused")
+    }
+
+    func testRestoreRefusesPayloadCarryingAVirtualTable() throws {
+        // FTS5 is compiled into the vendored SQLite and nothing in the app uses it.
+        let reason = try restoreRefusal(planting: "CREATE VIRTUAL TABLE planted USING fts5(body);")
+        XCTAssertNotNil(reason, "a virtual table the app does not define must be refused")
+    }
+
+    func testRestoreRefusesATriggerHiddenUnderAReservedName() throws {
+        // SQLite will not CREATE an object named sqlite_*, but editing the
+        // schema table directly can rename one, so the payload is tampered
+        // with byte for byte inside the bundle. The skip list for SQLite's own
+        // tables must not become a hiding place for a trigger: whether SQLite
+        // rejects the schema as malformed or the comparison sees the trigger,
+        // the restore is refused and the live database is untouched.
+        let dir = try tempDir()
+        defer { try? FileManager.default.removeItem(atPath: dir) }
+        let bundlePath = dir + "/reserved.almanac-backup"
+        let source = try makeDB(dir + "/src.sqlite", anchors: [("hrv", [4, 2])])
+        try BackupService(db: source).writeBundle(to: bundlePath, documentsRoot: nil, note: nil)
+
+        let payloadPath = dir + "/payload.sqlite"
+        do {
+            let bundle = try Database(path: bundlePath)
+            guard case .blob(let bytes)? = try bundle.query("SELECT bytes FROM bundle_db;").first?["bytes"] else {
+                return XCTFail("the bundle has no payload")
+            }
+            try Data(bytes).write(to: URL(fileURLWithPath: payloadPath))
+        }
+        do {
+            let payload = try Database(path: payloadPath)
+            try payload.execute("PRAGMA journal_mode = DELETE;")
+            try payload.execute("""
+                CREATE TRIGGER planted AFTER INSERT ON sync_anchor BEGIN DELETE FROM sync_anchor; END;
+                PRAGMA writable_schema = ON;
+                UPDATE sqlite_master SET name = 'sqlite_stat9' WHERE name = 'planted';
+                """)
+        }
+        let tampered = [UInt8](try Data(contentsOf: URL(fileURLWithPath: payloadPath)))
+        do {
+            let bundle = try Database(path: bundlePath)
+            try bundle.run("UPDATE bundle_db SET bytes = ?;", [.blob(tampered)])
+            try bundle.run("UPDATE bundle_meta SET db_sha256 = ?;", [.text(SHA256File.hex(of: tampered))])
+        }
+
+        let target = try makeDB(dir + "/tgt.sqlite", anchors: [("steps", [9])])
+        XCTAssertThrowsError(try BackupService(db: target).restoreBundle(at: bundlePath)) { error in
+            guard case BackupService.BackupError.corruptBundle = error else {
+                return XCTFail("unexpected error: \(error)")
+            }
+        }
+        XCTAssertEqual(try SyncAnchorStore(db: target).load("steps")?.token, [9])
+    }
+
+    func testRestoreStillAcceptsPayloadWithPlannerStatistics() throws {
+        // `ANALYZE` adds sqlite_stat1 — SQLite's own statistics, not a
+        // definition — so a database that has been analysed still restores.
+        let reason = try restoreRefusal(planting: "ANALYZE;")
+        XCTAssertNil(reason, "planner statistics must not make a genuine backup unrestorable")
+    }
+
+    func testContainerWhoseMetadataIsAViewIsNotABackup() throws {
+        let dir = try tempDir()
+        defer { try? FileManager.default.removeItem(atPath: dir) }
+        let bundlePath = dir + "/view.almanac-backup"
+        let source = try makeDB(dir + "/src.sqlite")
+        try BackupService(db: source).writeBundle(to: bundlePath, documentsRoot: nil, note: nil)
+        do {
+            let tampered = try Database(path: bundlePath)
+            try tampered.execute("""
+                ALTER TABLE bundle_meta RENAME TO real_meta;
+                CREATE VIEW bundle_meta AS SELECT * FROM real_meta;
+                """)
+        }
+        XCTAssertThrowsError(try BackupService(db: source).readBundleInfo(at: bundlePath)) { error in
+            guard case BackupService.BackupError.notABackupFile = error else {
+                return XCTFail("unexpected error: \(error)")
+            }
+        }
+    }
+
+    func testForeignFilesAreOpenedWithAnUntrustedSchema() throws {
+        let db = try Database.inMemory()
+        try BackupService.distrustSchema(of: db)
+        XCTAssertEqual(try db.query("PRAGMA trusted_schema;").first?.int("trusted_schema"), 0)
+        XCTAssertEqual(try db.query("PRAGMA cell_size_check;").first?.int("cell_size_check"), 1)
+    }
+
     private func migrationHead(_ dbPath: String) throws -> Int64 {
         let db = try Database(path: dbPath)
         return try db.query("SELECT COALESCE(MAX(version), 0) AS v FROM schema_migrations;")
