@@ -37,18 +37,6 @@ public struct VitalsRecordHealthBridge: HealthSampleWriting, @unchecked Sendable
         self.zone = zone
     }
 
-    private var nowText: String { iso(clock.now) }
-    private func iso(_ date: Date) -> String {
-        let f = ISO8601DateFormatter()
-        f.formatOptions = [.withInternetDateTime]
-        return f.string(from: date)
-    }
-
-    private func parse(_ text: String) -> Date? {
-        let f = ISO8601DateFormatter()
-        f.formatOptions = [.withInternetDateTime]
-        return f.date(from: text)
-    }
 
     /// Repairs rows written by the pre-04:00 bridge when their timezone
     /// identifier is known. This is deliberately callable without a HealthKit
@@ -62,10 +50,13 @@ public struct VitalsRecordHealthBridge: HealthSampleWriting, @unchecked Sendable
         WHERE source = ? AND deletedAt IS NULL;
         """, [.text(sourceSystem)])
 
+        // One formatter for the pass, not one per row (see `apply`).
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime]
         for row in rows {
             guard let id = row.int("id"),
                   let timestamp = row.string("timestamp"),
-                  let instant = parse(timestamp) else { continue }
+                  let instant = formatter.date(from: timestamp) else { continue }
             let model: TimeModel
             if let identifier = row.string("timezoneIdentifier"),
                let zone = TimeZone(identifier: identifier) {
@@ -92,6 +83,14 @@ public struct VitalsRecordHealthBridge: HealthSampleWriting, @unchecked Sendable
     @discardableResult
     public func apply(_ changeSet: HealthChangeSet, in db: Database) throws -> HealthApplyCounts {
         var inserted = 0, updated = 0, deleted = 0
+        // One formatter and one "now" for the whole change set. Building an
+        // ISO8601DateFormatter is expensive, and this loop used to build two per
+        // sample — over a first import of years of steps and energy that alone
+        // was minutes of work (2026-11-30). Per call rather than shared, so no
+        // formatter is ever used from two threads.
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime]
+        let now = formatter.string(from: clock.now)
 
         for sample in changeSet.added {
             guard let (metricName, unitName) = metricMap[sample.domain],
@@ -118,7 +117,7 @@ public struct VitalsRecordHealthBridge: HealthSampleWriting, @unchecked Sendable
                 value = excluded.value,
                 createdAt = excluded.createdAt;
             """, [
-                .text(iso(sample.start)),
+                .text(formatter.string(from: sample.start)),
                 zone.offsetMinutes.map { SQLValue.integer(Int64($0)) } ?? .null,
                 zone.identifier.map { SQLValue.text($0) } ?? .null,
                 .text(String(logicalDayText)),
@@ -127,7 +126,7 @@ public struct VitalsRecordHealthBridge: HealthSampleWriting, @unchecked Sendable
                 sample.unit.map { SQLValue.text($0) } ?? .text(unitName),
                 .text(sourceSystem),
                 .text(sample.externalID),
-                .text(nowText)
+                .text(now)
             ])
             
             if existingId == nil { inserted += 1 } else { updated += 1 }
@@ -139,7 +138,7 @@ public struct VitalsRecordHealthBridge: HealthSampleWriting, @unchecked Sendable
             deleted += try db.run("""
                 UPDATE vitals_record SET deletedAt = ?
                 WHERE source = ? AND healthKitUUID = ? AND deletedAt IS NULL;
-                """, [.text(nowText), .text(sourceSystem), .text(externalID)])
+                """, [.text(now), .text(sourceSystem), .text(externalID)])
         }
 
         return HealthApplyCounts(inserted: inserted, updated: updated, deleted: deleted)

@@ -82,11 +82,17 @@ public struct HealthChangeSet: Sendable {
     public let added: [HealthSample]
     public let deletedExternalIDs: [String]
     public let nextAnchor: [UInt8]?
+    /// The provider stopped at its page size and more changes are waiting past
+    /// `nextAnchor`. `HealthSyncService.syncUntilCaughtUp` reads on while this
+    /// is true; a set that does not say so is the whole of what changed.
+    public let hasMore: Bool
 
-    public init(added: [HealthSample], deletedExternalIDs: [String], nextAnchor: [UInt8]?) {
+    public init(added: [HealthSample], deletedExternalIDs: [String], nextAnchor: [UInt8]?,
+                hasMore: Bool = false) {
         self.added = added
         self.deletedExternalIDs = deletedExternalIDs
         self.nextAnchor = nextAnchor
+        self.hasMore = hasMore
     }
 }
 
