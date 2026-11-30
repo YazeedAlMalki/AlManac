@@ -3,6 +3,8 @@ import Foundation
 public struct SyncOutcome: Sendable, Hashable {
     public let counts: HealthApplyCounts
     public let advancedTo: [UInt8]?
+    /// The provider said more changes are waiting past `advancedTo`.
+    public var hasMore: Bool = false
 }
 
 /// One incremental sync, with the property that matters: **the imported rows
@@ -43,7 +45,8 @@ public struct HealthSyncService: Sendable {
             return try db.transaction {
                 let counts = try writer.apply(changeSet, in: db)
                 try anchors.save(domain: anchorKey, token: changeSet.nextAnchor)
-                return SyncOutcome(counts: counts, advancedTo: changeSet.nextAnchor)
+                return SyncOutcome(counts: counts, advancedTo: changeSet.nextAnchor,
+                                   hasMore: changeSet.hasMore)
             }
         } catch {
             // The rows and the advance both rolled back. Record why, without
@@ -51,5 +54,39 @@ public struct HealthSyncService: Sendable {
             try? anchors.recordFailure(domain: anchorKey, message: String(describing: error))
             throw error
         }
+    }
+
+    /// The default ceiling on pages per call. With the iOS provider's page
+    /// size that is far more than a normal foreground ever needs; it exists so
+    /// a provider that keeps saying "more" cannot keep one call running.
+    public static let defaultMaxPages = 100
+
+    /// Reads and commits page after page until the provider is caught up.
+    ///
+    /// **Why pages.** The first import on a phone is years of samples. Read as
+    /// one change set it was held in memory whole and written in a single
+    /// transaction, and every screen's read waited behind that transaction on
+    /// the shared connection — the app froze (owner, iPhone 16, 2026-11-30).
+    /// Each page here is its own `syncOnce`: its rows and its anchor commit
+    /// together, so the invariant above holds page by page, a failure keeps
+    /// the pages before it, and the connection is free between pages.
+    ///
+    /// Stops at the first page that is not marked `hasMore`, at a page whose
+    /// anchor did not move (a stuck provider would otherwise spin), or after
+    /// `maxPages`; whatever is left is read by the next call. A failed page
+    /// throws, exactly as `syncOnce` does.
+    @discardableResult
+    public func syncUntilCaughtUp(maxPages: Int = HealthSyncService.defaultMaxPages) async throws -> [SyncOutcome] {
+        var outcomes: [SyncOutcome] = []
+        var previous = try currentAnchor()
+        while outcomes.count < max(1, maxPages) {
+            let outcome = try await syncOnce()
+            outcomes.append(outcome)
+            guard outcome.hasMore, outcome.advancedTo != previous else { break }
+            previous = outcome.advancedTo
+            // Let whatever is waiting on the main actor run between pages.
+            await Task.yield()
+        }
+        return outcomes
     }
 }

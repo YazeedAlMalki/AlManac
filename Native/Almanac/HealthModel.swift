@@ -40,13 +40,42 @@ final class HealthModel: ObservableObject {
         workoutBridge = WorkoutSessionHealthBridge(db: db, timeModel: timeModel, zone: zone)
         vitalsBridge = VitalsRecordHealthBridge(db: db, timeModel: timeModel, zone: zone)
         bodyBridge = BodyCompositionMeasurementHealthBridge(db: db, timeModel: timeModel, zone: zone)
-        do {
-            try vitalsBridge?.reconcileLogicalDays()
-            try bodyBridge?.reconcileLogicalDays()
-        } catch {
-            problem = String(localized: "Existing health data could not be re-bucketed: \(error.localizedDescription)")
-        }
         refresh()
+        repairLogicalDaysOnce()
+    }
+
+    /// Set once the pre-04:00 re-bucketing pass has run to completion.
+    static let logicalDayRepairKey = "almanac.health.logicalDayRepair.v1"
+
+    /// The one-time repair of rows written before the 04:00 day boundary.
+    ///
+    /// It used to run on every launch, synchronously on the main thread, and it
+    /// reads *every* synced vitals row. Harmless with a few manual readings;
+    /// with Apple Health connected that is hundreds of thousands of steps and
+    /// energy rows, and the app hung at launch (owner, iPhone 16, 2026-11-30).
+    /// Rows written since the boundary landed already carry the right day, so
+    /// one successful pass is enough. It runs off the main actor, and a pass
+    /// that throws is retried at the next launch.
+    private func repairLogicalDaysOnce() {
+        guard !UserDefaults.standard.bool(forKey: Self.logicalDayRepairKey),
+              let vitalsBridge, let bodyBridge else { return }
+        Task {
+            let failure: String? = await Task.detached(priority: .utility) {
+                do {
+                    try vitalsBridge.reconcileLogicalDays()
+                    try bodyBridge.reconcileLogicalDays()
+                    return nil
+                } catch {
+                    return error.localizedDescription
+                }
+            }.value
+            if let failure {
+                problem = String(localized: "Existing health data could not be re-bucketed: \(failure)")
+            } else {
+                UserDefaults.standard.set(true, forKey: Self.logicalDayRepairKey)
+                refresh()
+            }
+        }
     }
 
     /// Wires the concrete iOS provider in. Separate from `configure(db:)` so the
@@ -84,9 +113,12 @@ final class HealthModel: ObservableObject {
 
         for domain in Self.domains {
             do {
+                // Page by page, each its own short transaction, so the
+                // screens' reads are never stuck behind a long import (see
+                // `HealthKitProvider.pageSize`).
                 _ = try await HealthSyncService(db: db, provider: provider,
                                                 writer: writer(for: domain),
-                                                healthDomain: domain).syncOnce()
+                                                healthDomain: domain).syncUntilCaughtUp()
             } catch {
                 problem = String(localized: "\(readable(domain.rawValue)) could not be synced: \(error.localizedDescription)")
             }

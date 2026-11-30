@@ -100,6 +100,35 @@ final class HealthKitProvider: HealthProvider, HealthWriter, @unchecked Sendable
         try await store.requestAuthorization(toShare: share, read: read)
     }
 
+    /// Samples per read. Small enough that one page is a short transaction and
+    /// a few hundred kilobytes in memory; `HealthSyncService.syncUntilCaughtUp`
+    /// reads page after page until HealthKit is caught up.
+    ///
+    /// Before 2026-11-30 this was `HKObjectQueryNoLimit` with no date bound: the
+    /// first sync on the owner's iPhone 16 asked for every sample Health had
+    /// ever stored, held it all in memory and wrote it in one transaction that
+    /// every screen's read waited behind. The app froze.
+    static let pageSize = 2_000
+
+    /// How far back a read reaches, by domain.
+    ///
+    /// Steps and energy are written every few minutes by a watch — hundreds of
+    /// samples a day — and only recent days are shown (Today, a week or a month
+    /// in Trends), so they reach back 90 days. Everything else is a handful of
+    /// samples a day or fewer and reaches back 400 days: past the 28-day
+    /// readiness baseline and far enough to include last year's Ramadan, which
+    /// the Ramadan baseline is built from. Changes to samples older than the
+    /// floor are not imported; rows already imported are kept as they are.
+    static func importFloor(for domain: HealthDomain, now: Date) -> Date {
+        let days: Int
+        switch domain {
+        case .steps, .activeEnergy, .restingEnergy: days = 90
+        default: days = 400
+        }
+        return Calendar(identifier: .gregorian).date(byAdding: .day, value: -days, to: now)
+            ?? now.addingTimeInterval(-Double(days) * 86_400)
+    }
+
     func changes(in domain: HealthDomain, since anchor: [UInt8]?) async throws -> HealthChangeSet {
         guard let type = Self.sampleType(for: domain) else {
             return HealthChangeSet(added: [], deletedExternalIDs: [], nextAnchor: anchor)
@@ -107,9 +136,12 @@ final class HealthKitProvider: HealthProvider, HealthWriter, @unchecked Sendable
         let previousAnchor = anchor.flatMap { bytes -> HKQueryAnchor? in
             try? NSKeyedUnarchiver.unarchivedObject(ofClass: HKQueryAnchor.self, from: Data(bytes))
         }
+        let pageSize = Self.pageSize
+        let predicate = HKQuery.predicateForSamples(withStart: Self.importFloor(for: domain, now: Date()),
+                                                    end: nil, options: [])
         return try await withCheckedThrowingContinuation { continuation in
-            let query = HKAnchoredObjectQuery(type: type, predicate: nil, anchor: previousAnchor,
-                                              limit: HKObjectQueryNoLimit) { _, samplesOrNil, deletedOrNil, newAnchor, error in
+            let query = HKAnchoredObjectQuery(type: type, predicate: predicate, anchor: previousAnchor,
+                                              limit: pageSize) { _, samplesOrNil, deletedOrNil, newAnchor, error in
                 // A feature not connected yet (access is asked per feature) has
                 // nothing to read; it is not a failed sync.
                 if let error = error as? HKError, error.code == .errorAuthorizationNotDetermined {
@@ -129,8 +161,12 @@ final class HealthKitProvider: HealthProvider, HealthWriter, @unchecked Sendable
                 let nextAnchorBytes = newAnchor.flatMap {
                     try? NSKeyedArchiver.archivedData(withRootObject: $0, requiringSecureCoding: true)
                 }.map { [UInt8]($0) }
+                // HealthKit fills a page up to `limit` with samples and deleted
+                // objects together; a full page means there may be more.
+                let returned = (samplesOrNil?.count ?? 0) + (deletedOrNil?.count ?? 0)
                 continuation.resume(returning: HealthChangeSet(
-                    added: added, deletedExternalIDs: deletedIDs, nextAnchor: nextAnchorBytes))
+                    added: added, deletedExternalIDs: deletedIDs, nextAnchor: nextAnchorBytes,
+                    hasMore: returned >= pageSize))
             }
             store.execute(query)
         }
