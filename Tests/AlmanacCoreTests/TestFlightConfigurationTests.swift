@@ -36,4 +36,39 @@ struct TestFlightConfigurationTests {
             "NSPrivacyAccessedAPICategoryDiskSpace": ["E174.1"],
         ])
     }
+
+    /// The widget links the same SQLite and reads no UserDefaults, so it
+    /// declares two categories and not the app's third.
+    @Test("The widget's privacy manifest covers file timestamps and disk space")
+    func widgetPrivacyManifest() throws {
+        #expect(try declaredReasons(in: "AlmanacWidgets/PrivacyInfo.xcprivacy") == [
+            "NSPrivacyAccessedAPICategoryFileTimestamp": ["C617.1"],
+            "NSPrivacyAccessedAPICategoryDiskSpace": ["E174.1"],
+        ])
+    }
+
+    /// One object of the hand-written project file, from its definition to the
+    /// `};` that closes it. Good for objects that nest no dictionary.
+    private func projectObject(_ id: String) throws -> String {
+        let project = try project()
+        let start = try #require(project.range(of: "\(id) = {"), "no object \(id) in the project")
+        let end = try #require(project.range(of: "};", range: start.upperBound..<project.endIndex))
+        return String(project[start.lowerBound..<end.upperBound])
+    }
+
+    private func project() throws -> String {
+        try String(contentsOf: Self.native.appendingPathComponent("Almanac.xcodeproj/project.pbxproj"), encoding: .utf8)
+    }
+
+    /// A manifest in the folder but in no resources phase never reaches the
+    /// `.appex`, and nothing in the build says so.
+    @Test("The widget target copies its own privacy manifest")
+    func widgetManifestIsBundled() throws {
+        #expect(try projectObject("FD0000000000000000000003").contains("TP0000000000000000000006"))
+        #expect(try projectObject("TP0000000000000000000006").contains("fileRef = TP0000000000000000000005;"))
+        #expect(try projectObject("TP0000000000000000000005").contains("path = PrivacyInfo.xcprivacy;"))
+        // The group whose path is AlmanacWidgets, so not the app's file again.
+        let group = try projectObject("FC0000000000000000000001")
+        #expect(group.contains("path = AlmanacWidgets;") && group.contains("TP0000000000000000000005"))
+    }
 }
