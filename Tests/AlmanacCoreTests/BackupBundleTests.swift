@@ -554,8 +554,14 @@ final class BackupBundleTests: XCTestCase {
     }
 
     func testRestoreRefusesPayloadCarryingAVirtualTable() throws {
-        // FTS5 is compiled into the vendored SQLite and nothing in the app uses it.
-        let reason = try restoreRefusal(planting: "CREATE VIRTUAL TABLE planted USING fts5(body);")
+        // The vendored SQLite has no FTS5, but whoever made the file may have.
+        // Writing the schema row directly gives the file theirs would.
+        let reason = try restoreRefusal(planting: """
+            PRAGMA writable_schema = ON;
+            INSERT INTO sqlite_master (type, name, tbl_name, rootpage, sql)
+            VALUES ('table', 'planted', 'planted', 0, 'CREATE VIRTUAL TABLE planted USING fts5(body)');
+            PRAGMA writable_schema = OFF;
+            """)
         XCTAssertNotNil(reason, "a virtual table the app does not define must be refused")
     }
 

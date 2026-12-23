@@ -21,12 +21,13 @@ let package = Package(
             sources: ["sqlite3.c"],
             publicHeadersPath: "include",
             cSettings: [
-                .define("SQLITE_ENABLE_FTS5"),
                 .define("SQLITE_ENABLE_JSON1"),
                 .define("SQLITE_DQS", to: "0"),
                 .define("SQLITE_DEFAULT_FOREIGN_KEYS", to: "1"),
                 .define("SQLITE_THREADSAFE", to: "1"),
-                .define("SQLITE_OMIT_DEPRECATED")
+                .define("SQLITE_OMIT_DEPRECATED"),
+                // Restore opens files other people made: no loading of code.
+                .define("SQLITE_OMIT_LOAD_EXTENSION")
             ]
         ),
         // Vendored batoulapps/adhan-swift (MIT) — prayer-time astronomical
