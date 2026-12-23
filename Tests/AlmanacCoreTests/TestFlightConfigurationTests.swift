@@ -71,4 +71,45 @@ struct TestFlightConfigurationTests {
         let group = try projectObject("FC0000000000000000000001")
         #expect(group.contains("path = AlmanacWidgets;") && group.contains("TP0000000000000000000005"))
     }
+
+    /// What the permission sheet has to call each HealthKit type.
+    private static let healthTypeNames = [
+        "dietaryWater": "water",
+        "stepCount": "steps",
+        "restingHeartRate": "resting heart rate",
+        "heartRateVariabilitySDNN": "heart rate variability",
+        "activeEnergyBurned": "active and resting energy",
+        "basalEnergyBurned": "active and resting energy",
+        "bodyMass": "weight",
+        "bodyFatPercentage": "body fat",
+        "leanBodyMass": "lean body mass",
+        "waistCircumference": "waist circumference",
+        "sleepAnalysis": "sleep",
+        "workoutType": "workouts",
+    ]
+
+    /// `HealthKitProvider` reads every type it maps, so a type added there
+    /// fails here until the text in both configurations names it.
+    @Test("The Health read text names every type HealthKitProvider reads")
+    func healthReadTextNamesEveryType() throws {
+        let provider = try String(contentsOf: Self.native.appendingPathComponent("Almanac/HealthKitProvider.swift"), encoding: .utf8)
+        let types = Set(try captures(#"HK(?:Quantity|Category)Type\(\.(\w+)\)"#, in: provider)
+            + captures(#"HKObjectType\.(workoutType)\(\)"#, in: provider))
+        #expect(types == Set(Self.healthTypeNames.keys), "the types read and the names listed here differ")
+
+        let texts = try captures(#"INFOPLIST_KEY_NSHealthShareUsageDescription = "([^"]*)";"#, in: project())
+        #expect(texts.count == 2, "expected one read text each for Debug and Release")
+        #expect(Set(texts).count == 1, "Debug and Release ask with different texts")
+        for text in texts {
+            let missing = Set(Self.healthTypeNames.values).filter { !text.contains($0) }.sorted()
+            #expect(missing.isEmpty, "the read text does not name: \(missing)")
+        }
+    }
+
+    /// The first capture group of every match.
+    private func captures(_ pattern: String, in text: String) throws -> [String] {
+        try NSRegularExpression(pattern: pattern)
+            .matches(in: text, range: NSRange(text.startIndex..., in: text))
+            .compactMap { Range($0.range(at: 1), in: text).map { String(text[$0]) } }
+    }
 }
