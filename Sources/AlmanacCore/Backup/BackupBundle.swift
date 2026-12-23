@@ -199,26 +199,15 @@ public extension BackupService {
         } catch {
             throw BackupError.corruptBundle(reason: "database payload is not an Almanac database")
         }
-        // The migration head first: a database that is not an Almanac one at
-        // all has no `schema_migrations`, and is reported as exactly that.
-        let payloadVersion: Int64
-        do {
-            payloadVersion = try restored.query(
-                "SELECT COALESCE(MAX(version), 0) AS v FROM schema_migrations;").first?.int("v") ?? 0
-        } catch {
-            throw BackupError.corruptBundle(reason: "database payload is not an Almanac database")
-        }
-        // `bundle_meta.schema_version` is the bundle's claim about its payload;
-        // the payload's own migration head is the fact. A bundle whose two
-        // disagree is refused rather than swapped in over a live database.
-        guard payloadVersion == expected else {
-            throw BackupError.incompatibleSchemaVersion(found: payloadVersion, expected: expected)
-        }
-        // Then the whole schema. The checksums only prove the bundle is intact,
-        // not who made it, and the swap below is a page-level copy: it brings
-        // the payload's tables, indexes, constraints and virtual tables along
-        // with its rows. So the payload may carry exactly the schema objects
-        // this app version defines — not merely the same triggers and views.
+        // The payload's schema is compared with this app's own **before** any
+        // statement that could evaluate it. The checksums only prove the bundle
+        // is intact, not who made it, and the swap below is a page-level copy:
+        // it brings the payload's tables, indexes, constraints and virtual
+        // tables along with its rows. So the payload may carry exactly the
+        // schema objects this app version defines — not merely the same
+        // triggers and views. Reading `sqlite_master` evaluates none of them,
+        // while even the migration head could be a view that runs whatever its
+        // SELECT says. (Audit findings A-01 and S-01.)
         let payloadSchema: Set<String>
         do {
             payloadSchema = try schemaObjects(of: restored)
@@ -227,7 +216,21 @@ public extension BackupService {
         }
         guard payloadSchema == (try schemaObjects(of: db)) else {
             throw BackupError.corruptBundle(
-                reason: "database payload carries tables, indexes, triggers or views this app version does not define")
+                reason: "database payload is not an Almanac database this app version can restore: "
+                    + "it carries triggers, views, indexes or tables this app version does not define")
+        }
+        // `bundle_meta.schema_version` is the bundle's claim about its payload;
+        // the payload's own migration head is the fact. A bundle whose two
+        // disagree is refused rather than swapped in over a live database.
+        let payloadVersion: Int64
+        do {
+            payloadVersion = try restored.query(
+                "SELECT COALESCE(MAX(version), 0) AS v FROM schema_migrations;").first?.int("v") ?? 0
+        } catch {
+            throw BackupError.corruptBundle(reason: "database payload is not an Almanac database")
+        }
+        guard payloadVersion == expected else {
+            throw BackupError.incompatibleSchemaVersion(found: payloadVersion, expected: expected)
         }
         let integrity: String?
         do {

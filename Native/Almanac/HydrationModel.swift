@@ -282,7 +282,7 @@ final class HydrationModel: ObservableObject {
         guard let db, let store, let healthProvider else { return }
         do {
             _ = try await HealthSyncService(db: db, provider: healthProvider, writer: store,
-                                            healthDomain: .water).syncOnce()
+                                            healthDomain: .water).syncUntilCaughtUp()
             syncProblem = nil
             refresh()
         } catch {

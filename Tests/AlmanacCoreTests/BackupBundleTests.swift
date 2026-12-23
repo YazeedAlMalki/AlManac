@@ -565,6 +565,35 @@ final class BackupBundleTests: XCTestCase {
         XCTAssertNotNil(reason, "a virtual table the app does not define must be refused")
     }
 
+    func testThePayloadsSchemaIsComparedBeforeItsTablesAreRead() throws {
+        // `schema_migrations` can itself be a view, and reading it would then
+        // run whatever its SELECT says — an endless one would hang the restore.
+        // This view answers with a version, so the error tells which came
+        // first: the schema comparison, or the read of the migration head.
+        let dir = try tempDir()
+        defer { try? FileManager.default.removeItem(atPath: dir) }
+        let bundlePath = dir + "/view.almanac-backup"
+        let source = try makeDB(dir + "/src.sqlite", anchors: [("hrv", [4, 2])])
+        let head = try migrationHead(dir + "/src.sqlite")
+        try source.execute("""
+            DROP TABLE schema_migrations;
+            CREATE VIEW schema_migrations AS SELECT 1 AS version;
+            """)
+        try BackupService(db: source).writeBundle(to: bundlePath, documentsRoot: nil, note: nil)
+        do {
+            let tampered = try Database(path: bundlePath)
+            try tampered.run("UPDATE bundle_meta SET schema_version = ?;", [.integer(head)])
+        }
+
+        let target = try makeDB(dir + "/tgt.sqlite", anchors: [("steps", [9])])
+        XCTAssertThrowsError(try BackupService(db: target).restoreBundle(at: bundlePath)) { error in
+            guard case BackupService.BackupError.corruptBundle = error else {
+                return XCTFail("the payload's view was read before its schema was compared: \(error)")
+            }
+        }
+        XCTAssertEqual(try SyncAnchorStore(db: target).load("steps")?.token, [9])
+    }
+
     func testRestoreRefusesATriggerHiddenUnderAReservedName() throws {
         // SQLite will not CREATE an object named sqlite_*, but editing the
         // schema table directly can rename one, so the payload is tampered
