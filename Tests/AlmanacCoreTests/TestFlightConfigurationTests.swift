@@ -106,7 +106,7 @@ struct TestFlightConfigurationTests {
         }
     }
 
-    /// The owner's export-compliance answer (2026-11-23). Without the key, App
+    /// The owner's export-compliance answer. Without the key, App
     /// Store Connect holds every upload until the question is answered.
     @Test("Both app configurations answer the export-compliance question")
     func exportCompliance() throws {
