@@ -106,6 +106,17 @@ struct TestFlightConfigurationTests {
         }
     }
 
+    /// The owner's export-compliance answer (2026-11-23). Without the key, App
+    /// Store Connect holds every upload until the question is answered.
+    @Test("Both app configurations answer the export-compliance question")
+    func exportCompliance() throws {
+        for id in ["7082CC0B6FC1282FCEABD07A", "639A7CA24D39909E713B47F7"] {
+            let configuration = try projectObject(id)
+            #expect(configuration.contains("PRODUCT_BUNDLE_IDENTIFIER = com.almanac.personal;"), "\(id) is not the app target's")
+            #expect(configuration.contains("INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;"), "\(id) leaves the question open")
+        }
+    }
+
     /// The first capture group of every match.
     private func captures(_ pattern: String, in text: String) throws -> [String] {
         try NSRegularExpression(pattern: pattern)
