@@ -83,6 +83,71 @@ final class OwnerRequestedFeaturesUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["No exercises match"].exists)
     }
 
+    // MARK: - TEMPORARY: remove before the branch is finished
+
+    /// Photographs the browser in Arabic, and in English at the largest text
+    /// size, for a person to look at. It asserts only that each page was reached.
+    func testTemporaryBrowseScreenshots() {
+        photographBrowse("ar", journal: "المفكرة", training: "التدريب",
+                         arguments: ["-AppleLanguages", "(ar)", "-AppleLocale", "ar_SA"])
+        photographBrowse("ax5", journal: "Journal", training: "Training",
+                         arguments: ["-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+                                     "-UIPreferredContentSizeCategoryName",
+                                     "UICTContentSizeCategoryAccessibilityXXXL"])
+    }
+
+    /// Root > Arms > Biceps > "Done before", one screenshot of each.
+    private func photographBrowse(_ name: String, journal: String, training: String, arguments: [String]) {
+        app.terminate()
+        app.launchArguments = arguments
+        app.launch()
+        let tab = app.buttons["tab-journal"]
+        XCTAssertTrue(tab.waitForExistence(timeout: 15), "\(name): no bottom bar")
+        tab.tap()
+        XCTAssertTrue(app.navigationBars[journal].waitForExistence(timeout: 10), "\(name): Journal did not open")
+        let module = app.buttons[training]
+        XCTAssertTrue(app.reveal(module), "\(name): no Training row")
+        module.tap()
+
+        for (page, id) in [("1-root", "exercise-library-link"), ("2-region", "region-arms"),
+                           ("3-muscle", "muscle-Biceps")] {
+            // The page before is still sliding away when its link is tapped.
+            _ = app.waitUntil(timeout: 1.5) { false }
+            let link = app.element(id)
+            XCTAssertTrue(app.reveal(link), "\(name): no \(id)")
+            link.tap()
+            keepScreenshot("browse-\(name)-\(page)")
+        }
+
+        // The chips scroll sideways, and at the largest size the last one starts
+        // off the screen's trailing edge.
+        let done = app.element("filter-done")
+        XCTAssertTrue(done.waitForExistence(timeout: 5), "\(name): no filter-done")
+        for _ in 0..<4 where !app.frame.contains(CGPoint(x: done.frame.midX, y: done.frame.midY)) {
+            let right = CGVector(dx: 0.85, dy: 0), left = CGVector(dx: 0.15, dy: 0)
+            let towardsLeading = done.frame.midX > app.frame.maxX
+            let row = CGVector(dx: 0, dy: done.frame.midY)
+            app.coordinate(withNormalizedOffset: towardsLeading ? right : left).withOffset(row)
+                .press(forDuration: 0.05, thenDragTo:
+                    app.coordinate(withNormalizedOffset: towardsLeading ? left : right).withOffset(row))
+        }
+        keepScreenshot("browse-\(name)-4-chips")
+        done.tap()
+        XCTAssertTrue(app.buttons["clear-filters"].waitForExistence(timeout: 5),
+                      "\(name): filter-done did not empty the list")
+        keepScreenshot("browse-\(name)-5-no-match")
+    }
+
+    private func keepScreenshot(_ name: String) {
+        _ = app.waitUntil(timeout: 1.5) { false }
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = name
+        shot.lifetime = .keepAlways
+        add(shot)
+    }
+
+    // MARK: - END TEMPORARY
+
     /// "When an exercise is entered it should be later tracked so user can know
     /// his past performance in the exercise."
     ///
