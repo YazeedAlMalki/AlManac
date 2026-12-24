@@ -196,11 +196,10 @@ struct TrainingDashboardView: View {
     }
 
     /// True for a bout a template planned and nothing has been recorded on yet,
-    /// so the row does not read as done.
+    /// so the row does not read as done. The same rule as "Recently done", so
+    /// an exercise is never planned here and done there.
     private func isPlannedOnly(_ bout: WorkoutBoutEntry) -> Bool {
-        let actuals: [Any?] = [bout.actualSets, bout.actualReps, bout.actualLoadKg,
-                               bout.actualDurationSeconds, bout.actualDistanceMeters, bout.actualRounds]
-        return bout.containerType != nil && actuals.allSatisfy { $0 == nil }
+        bout.containerType != nil && !WorkloadComputer.wasPerformed(bout)
     }
 
     private func boutDetailLabel(_ bout: WorkoutBoutEntry) -> String {

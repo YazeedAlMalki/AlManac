@@ -56,7 +56,7 @@ public struct WorkoutLoadSummary: Sendable, Hashable {
 /// `WorkoutBoutStore.bouts(sessionId:)`'s job, not this function's.
 public enum WorkloadComputer {
     /// True when anything about the bout was recorded as done.
-    static func wasPerformed(_ bout: WorkoutBoutEntry) -> Bool {
+    public static func wasPerformed(_ bout: WorkoutBoutEntry) -> Bool {
         bout.actualSets != nil || bout.actualReps != nil || bout.actualLoadKg != nil
             || bout.actualDurationSeconds != nil || bout.actualDistanceMeters != nil
             || bout.actualRounds != nil || bout.elapsedSeconds != nil || bout.rpe != nil
