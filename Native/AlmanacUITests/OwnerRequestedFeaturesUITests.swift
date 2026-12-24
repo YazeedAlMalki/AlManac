@@ -205,7 +205,20 @@ final class OwnerRequestedFeaturesUITests: XCTestCase {
         deleteTodaysBouts(of: [first, second], mustExist: true)
     }
 
+    /// Two exercises in the catalogue are "Face Pull" with Cable. In a list of
+    /// every muscle's exercises only the muscle tells them apart.
+    func testASearchTellsLookalikesApartInTheLibrary() {
+        openLibrary()
+        assertASearchTellsTheFacePullsApart()
+    }
+
     // MARK: - Choosing an exercise
+
+    /// As in the library: choosing the wrong one logs the wrong exercise.
+    func testASearchTellsLookalikesApartInThePicker() {
+        openPickerFromTheLogForm()
+        assertASearchTellsTheFacePullsApart()
+    }
 
     /// The log form's picker has the library's pages, so a choice is made three
     /// pages deep. It has to close the whole picker, not go back one page.
@@ -843,6 +856,19 @@ final class OwnerRequestedFeaturesUITests: XCTestCase {
         muscleRow.tap()
         XCTAssertTrue(app.navigationBars[muscle].waitForExistence(timeout: 10),
                       "tapping \(muscle) did not push a page of its exercises")
+    }
+
+    /// Searches the open browser. The comma is what VoiceOver reads between the
+    /// equipment and the muscle, where the screen shows a dot.
+    private func assertASearchTellsTheFacePullsApart() {
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "the exercise browser has no search field")
+        field.tap()
+        field.typeText("Face Pull")
+        for muscle in ["Shoulders", "Upper Back"] {
+            XCTAssertTrue(libraryRow(where: "label CONTAINS 'Cable, \(muscle)'").waitForExistence(timeout: 5),
+                          "no Face Pull row says it is for \(muscle)")
+        }
     }
 
     /// The first exercise row whose label meets `condition`. A picker's rows
