@@ -137,7 +137,8 @@ struct ExerciseBrowseRoot: View {
                 .font(AlmanacTypography.font(.body))
                 .foregroundStyle(AlmanacPalette.textSecondary)
         } else {
-            ExerciseRows(exercises: found, model: model, action: action, historyFor: $historyFor)
+            ExerciseRows(exercises: found, model: model, action: action, historyFor: $historyFor,
+                         showsMuscle: true)
         }
     }
 
@@ -146,7 +147,8 @@ struct ExerciseBrowseRoot: View {
         let recent = index.recent(limit: 5)
         if !recent.isEmpty {
             Section("Recently done") {
-                ExerciseRows(exercises: recent, model: model, action: action, historyFor: $historyFor)
+                ExerciseRows(exercises: recent, model: model, action: action, historyFor: $historyFor,
+                             showsMuscle: true)
             }
         }
     }

@@ -245,6 +245,9 @@ struct ExerciseRows: View {
     /// Set by a history button. The page showing the rows pushes it: a push
     /// has to start from the page that was tapped.
     @Binding var historyFor: ExerciseCatalogEntry?
+    /// For a list that mixes muscles, where two exercises can share a name and
+    /// their equipment. On one muscle's page it would repeat the title.
+    var showsMuscle = false
 
     var body: some View {
         // The switch is around the loops, not in one: every row of a loop is
@@ -255,7 +258,7 @@ struct ExerciseRows: View {
                 NavigationLink {
                     ExerciseDetailPage(model: model, exercise: exercise, onPick: onLog)
                 } label: {
-                    ExerciseRowLabel(exercise: exercise)
+                    ExerciseRowLabel(exercise: exercise, showsMuscle: showsMuscle)
                 }
                 .accessibilityIdentifier("exercise-row-\(exercise.id)")
             }
@@ -265,7 +268,7 @@ struct ExerciseRows: View {
                     Button {
                         choose(exercise)
                     } label: {
-                        ExerciseRowLabel(exercise: exercise)
+                        ExerciseRowLabel(exercise: exercise, showsMuscle: showsMuscle)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -292,13 +295,29 @@ struct ExerciseRows: View {
     }
 }
 
-/// An exercise's graphic, its name, and what it is done with.
+/// An exercise's graphic, its name, and what it is done with; with
+/// `showsMuscle`, its main muscle too.
 private struct ExerciseRowLabel: View {
     let exercise: ExerciseCatalogEntry
+    let showsMuscle: Bool
 
-    private var equipment: String? {
-        let stored = exercise.equipment?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        return stored.isEmpty ? nil : equipmentDisplayName(stored)
+    /// The line under the name, and how VoiceOver reads it: a comma is a short
+    /// pause, where the dot could be read out.
+    private var detail: (shown: String, spoken: String)? {
+        let equipment = name(of: exercise.equipment, equipmentDisplayName)
+        let muscle = showsMuscle ? name(of: exercise.category, muscleDisplayName) : nil
+        if let equipment, let muscle {
+            return (shown: String(localized: "\(equipment) · \(muscle)"),
+                    spoken: String(localized: "\(equipment), \(muscle)"))
+        }
+        guard let only = equipment ?? muscle else { return nil }
+        return (shown: only, spoken: only)
+    }
+
+    /// Nil for a value that is missing or blank.
+    private func name(of stored: String?, _ displayName: (String) -> String) -> String? {
+        let stored = stored?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return stored.isEmpty ? nil : displayName(stored)
     }
 
     var body: some View {
@@ -308,10 +327,11 @@ private struct ExerciseRowLabel: View {
                 Text(exercise.name)
                     .font(AlmanacTypography.font(.body))
                     .foregroundStyle(AlmanacPalette.textPrimary)
-                if let equipment {
-                    Text(equipment)
+                if let detail {
+                    Text(detail.shown)
                         .font(AlmanacTypography.font(.caption))
                         .foregroundStyle(AlmanacPalette.textSecondary)
+                        .accessibilityLabel(detail.spoken)
                 }
             }
             // A button centres a name that wraps, unless told otherwise.
