@@ -293,6 +293,7 @@ final class OwnerRequestedFeaturesUITests: XCTestCase {
             _ = app.waitUntil(timeout: 1.5) { false }
             let link = app.element(id)
             XCTAssertTrue(app.reveal(link), "\(name): no \(id)")
+            app.waitUntilSettled(link)
             link.tap()
             keepScreenshot("browse-\(name)-\(page)")
         }
@@ -775,6 +776,7 @@ final class OwnerRequestedFeaturesUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Training"].waitForExistence(timeout: 10))
         let browse = app.element("exercise-library-link")
         XCTAssertTrue(app.reveal(browse), "the exercise library must be reachable from Training")
+        app.waitUntilSettled(browse)
         browse.tap()
         XCTAssertTrue(app.navigationBars["Exercises"].waitForExistence(timeout: 10),
                       "the exercise library did not open")
