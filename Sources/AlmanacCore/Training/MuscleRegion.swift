@@ -2,19 +2,25 @@
 public enum BodyRegion: String, CaseIterable, Sendable {
     case chest, back, shoulders, arms, legs, core, other
 
-    public static func of(_ muscle: String?) -> BodyRegion {
-        // Missing, unknown, Mobility and Unassigned fall to Other, so no
-        // exercise drops out of the browser.
-        switch muscle {
-        case "Chest": return .chest
-        case "Lats", "Upper Back", "Traps", "Lower Back", "Back": return .back
-        case "Shoulders", "Rear Delts", "Neck": return .shoulders
-        case "Biceps", "Triceps", "Forearms": return .arms
-        case "Quads", "Hamstrings", "Glutes", "Calves", "Adductors", "Abductors",
-             "Hips", "Legs", "Posterior Chain": return .legs
-        case "Core": return .core
-        default: return .other
+    /// The stored muscle names placed here, in the order they are listed.
+    var muscles: [String] {
+        switch self {
+        case .chest: return ["Chest"]
+        case .back: return ["Lats", "Upper Back", "Traps", "Lower Back", "Back"]
+        case .shoulders: return ["Shoulders", "Rear Delts", "Neck"]
+        case .arms: return ["Biceps", "Triceps", "Forearms"]
+        case .legs: return ["Quads", "Hamstrings", "Glutes", "Calves", "Adductors", "Abductors",
+                            "Hips", "Legs", "Posterior Chain"]
+        case .core: return ["Core"]
+        case .other: return ["Mobility", "Unassigned"]
         }
+    }
+
+    public static func of(_ muscle: String?) -> BodyRegion {
+        // Missing and unknown fall to Other, so no exercise drops out of the
+        // browser.
+        guard let muscle else { return .other }
+        return allCases.first { $0.muscles.contains(muscle) } ?? .other
     }
 
     public var displayName: String {

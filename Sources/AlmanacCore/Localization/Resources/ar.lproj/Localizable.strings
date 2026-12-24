@@ -43,6 +43,7 @@
 "Before your usual meal" = "قبل وجبتك المعتادة";
 "Before your workout" = "قبل تمرينك";
 "Beginner" = "مبتدئ";
+"Bench" = "مقعد";
 "Biceps" = "العضلة ذات الرأسين";
 "Black" = "أسود";
 "Black Coffee" = "قهوة سوداء";
@@ -50,14 +51,18 @@
 "Body circumferences" = "محيطات الجسم";
 "Body composition" = "تكوين الجسم";
 "Body fat" = "دهون الجسم";
+"Bodyweight" = "وزن الجسم";
+"Box" = "صندوق";
 "Breakfast" = "الفطور";
 "Brown" = "بني";
 "Bulk" = "زيادة الكتلة";
 "Cable" = "كابل";
 "Calves" = "عضلات ربلة الساق";
 "Cappuccino" = "كابتشينو";
+"Cardio" = "تمارين القلب";
 "Celery" = "الكرفس";
 "Celery stalk, celery salt, and some soups and stocks." = "ساق الكرفس وملح الكرفس وبعض الحساء والمرق.";
+"Chair" = "كرسي";
 "Check-in" = "تسجيل الحالة";
 "Checked food names only — Almanac has no ingredient lists, so it cannot confirm a food is allergen-free." = "فُحصت أسماء الأطعمة فقط — لا قوائم مكوّنات لدى Almanac، لذا لا يستطيع أن يؤكد خلوّ طعام من مسبّبات الحساسية.";
 "Checked meal and ingredient names only — a name can be silent about an allergen, so Almanac cannot confirm a meal is allergen-free." = "فُحصت أسماء الوجبات ومكوّناتها فقط — قد لا يذكر الاسم مسبّب الحساسية، لذا لا يستطيع Almanac أن يؤكد خلوّ وجبة منه.";
@@ -86,8 +91,10 @@
 "Desk work, little exercise." = "عمل مكتبي، وقليل من التمارين.";
 "Dinner" = "العشاء";
 "Distance" = "المسافة";
+"Doorway" = "إطار الباب";
 "Dumbbell" = "دمبل";
 "Duration" = "المدة";
+"EZ Bar" = "بار متعرّج";
 "Eat less than you burn, to lose mass." = "كُل أقل مما تحرق، لتفقد الكتلة.";
 "Eat more than you burn, to add mass." = "كُل أكثر مما تحرق، لتزيد الكتلة.";
 "Egg and egg products, including mayonnaise and some batters." = "البيض ومنتجاته، ومنها المايونيز وبعض أنواع العجائن السائلة.";
@@ -107,6 +114,7 @@
 "Female" = "أنثى";
 "Fish" = "السمك";
 "Flow" = "تدفّق";
+"Foam Roller" = "أسطوانة إسفنجية";
 "For time" = "على الوقت";
 "Forearms" = "الساعدان";
 "Found in: %@." = "ورد في: %@.";
@@ -139,6 +147,7 @@
 "Interval block" = "كتلة فترات";
 "Intervals" = "فترات";
 "Journal" = "المفكرة";
+"Kettlebell" = "كرة حديدية بمقبض";
 "Kilograms (kg)" = "كيلوغرام (كغ)";
 "Kombucha" = "كومبوتشا";
 "Laboratory" = "المختبر";
@@ -165,6 +174,7 @@
 "Maghrib was at %@. Your fast has ended." = "كان المغرب عند %@. انتهى صيامك.";
 "Maintain" = "المحافظة";
 "Male" = "ذكر";
+"Medicine Ball" = "كرة طبية";
 "Milk" = "الحليب";
 "Milk, cheese, butter, yoghurt, cream, and casein." = "الحليب والجبن والزبدة واللبن الزبادي والقشطة والكازين.";
 "Missing: %@" = "ناقص: %@";
@@ -200,6 +210,7 @@
 "Physical work, or twice-a-day training." = "عمل بدني، أو تدريب مرتين يوميًا.";
 "Planned deload — continue reduced load" = "تخفيف مخطَّط — واصل بحمل مخفَّض";
 "Planned rest day" = "يوم راحة مخطَّط";
+"Plate" = "قرص أوزان";
 "Post-sleep check-in" = "تسجيل الحالة بعد النوم";
 "Posterior Chain" = "السلسلة الخلفية";
 "Pounds (lb)" = "رطل (lb)";
@@ -207,6 +218,7 @@
 "Prefer not to say" = "أفضّل عدم القول";
 "Preservatives above 10 mg/kg. Common in wine and dried fruit." = "مواد حافظة فوق ١٠ ملغ/كغ. شائعة في النبيذ والفواكه المجففة.";
 "Profile" = "الملف الشخصي";
+"Pull-up Bar" = "عقلة";
 "Quads" = "العضلة رباعية الرؤوس";
 "Quality reps" = "تكرارات نوعية";
 "RPE %@/10" = "الجهد %@/١٠";
@@ -224,6 +236,7 @@
 "Release" = "إرخاء";
 "Reps and load" = "تكرارات وحمل";
 "Reps, bodyweight" = "تكرارات، بوزن الجسم";
+"Resistance Band" = "شريط مقاومة";
 "Rest day as planned." = "يوم راحة كما هو مخطَّط.";
 "Resting energy" = "طاقة الراحة";
 "Resting heart rate" = "نبض القلب أثناء الراحة";
@@ -252,6 +265,7 @@
 "Soy" = "الصويا";
 "Soy sauce, tofu, tempeh, and most meat substitutes." = "صلصة الصويا والتوفو والتمبيه ومعظم بدائل اللحوم.";
 "Squid, octopus, clams, mussels, snails, scallops." = "الحبار والأخطبوط والمحار وبلح البحر والحلزون والإسكالوب.";
+"Stability Ball" = "كرة التوازن";
 "Steps" = "الخطوات";
 "Straight sets" = "مجموعات متتالية";
 "Suhoor — %@ minutes remaining" = "السحور — بقيت %@ دقيقة";
@@ -276,6 +290,7 @@
 "Time under load" = "الزمن تحت الحمل";
 "Timeline" = "الخط الزمني";
 "Today" = "اليوم";
+"Towel" = "منشفة";
 "Track" = "التتبّع";
 "Training" = "التدريب";
 "Training load" = "حمل التدريب";
@@ -286,10 +301,12 @@
 "Type %@, %@" = "النوع %@، %@";
 "Unassigned" = "غير مصنَّف";
 "Unchanged" = "دون تغيير";
+"Unspecified" = "غير محدد";
 "Upper Back" = "أعلى الظهر";
 "Very active" = "نشط جدًا";
 "Visceral rating" = "تقييم الدهون الحشوية";
 "Vitals" = "المؤشرات الحيوية";
+"Wall" = "حائط";
 "Water" = "ماء";
 "Weight" = "الوزن";
 "Wheat, barley, rye, oats, and anything made from them." = "القمح والشعير والجاودار والشوفان، وكل ما يُصنع منها.";
