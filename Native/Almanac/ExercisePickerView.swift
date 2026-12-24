@@ -85,7 +85,9 @@ enum ExerciseRowAction {
 /// One muscle's exercises, with filters and a sort order: those it is the main
 /// muscle of, then those that also work it.
 struct ExerciseListPage: View {
-    let index: ExerciseIndex
+    /// What the page opens with. It keeps its own up to date after that,
+    /// because the page that opened it may be holding an older one.
+    @State var index: ExerciseIndex
     /// The stored English name.
     let muscle: String
     let model: TrainingModel
@@ -134,6 +136,10 @@ struct ExerciseListPage: View {
             ExerciseProgressView(model: model, exercise: exercise)
         }
         .almanacModuleSurface()
+        .onExerciseIndex(from: model) { read in
+            // One that could not be read leaves the list as it was.
+            if case .success(let newer) = read { index = newer }
+        }
     }
 
     private var noMatch: some View {

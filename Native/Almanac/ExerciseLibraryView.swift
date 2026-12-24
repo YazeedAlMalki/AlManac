@@ -16,7 +16,7 @@ struct ExerciseLibraryView: View {
     @State private var index: Result<ExerciseIndex, any Error>?
 
     var body: some View {
-        // The stack stays while its content changes, so `onAppear` means this
+        // The stack stays while its content changes, so appearing means this
         // screen appeared, not that the list took the spinner's place.
         ZStack {
             switch index {
@@ -33,9 +33,44 @@ struct ExerciseLibraryView: View {
         }
         .navigationTitle("Exercises")
         .navigationBarTitleDisplayMode(.inline)
-        // On every appearance, so an exercise just logged is under "Recently
-        // done" on the way back.
-        .onAppear { index = Result { try model.exerciseIndex() } }
+        .onExerciseIndex(from: model) { index = $0 }
+    }
+}
+
+extension View {
+    /// Hands this page the exercise index each time it comes to the front, and
+    /// each time training is logged over it: a sheet that closes makes no page
+    /// appear again.
+    ///
+    /// Not while another page covers it. That page may have been pushed by a
+    /// row the new index moves or drops, and SwiftUI does not say that it stays
+    /// when its row goes. This page gets the new index on the way back instead.
+    func onExerciseIndex(from model: TrainingModel,
+                         perform: @escaping (Result<ExerciseIndex, any Error>) -> Void) -> some View {
+        modifier(ExerciseIndexReader(model: model, perform: perform))
+    }
+}
+
+private struct ExerciseIndexReader: ViewModifier {
+    @ObservedObject var model: TrainingModel
+    let perform: (Result<ExerciseIndex, any Error>) -> Void
+
+    @State private var isInFront = false
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear {
+                isInFront = true
+                read()
+            }
+            .onDisappear { isInFront = false }
+            .onChange(of: model.todaysBouts) {
+                if isInFront { read() }
+            }
+    }
+
+    private func read() {
+        perform(Result { try model.exerciseIndex() })
     }
 }
 
