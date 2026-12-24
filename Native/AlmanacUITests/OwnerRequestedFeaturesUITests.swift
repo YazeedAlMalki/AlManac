@@ -34,6 +34,40 @@ final class OwnerRequestedFeaturesUITests: XCTestCase {
                        "the app refused to open: \(app.staticTexts.allElementsBoundByIndex.map(\.label))")
     }
 
+    // MARK: - The Training screen, grouped by purpose
+
+    /// Training is two named groups (owner's plan, 2026-12-24): the ways to
+    /// work out, then the places to look things up. Proved by position, since
+    /// two headers can both exist around the wrong rows.
+    func testTrainingHasWorkoutsAndLibrarySections() {
+        openModule("Training")
+        XCTAssertTrue(app.navigationBars["Training"].waitForExistence(timeout: 10))
+        // The last row of the screen: with it on screen, the two groups are too.
+        XCTAssertTrue(app.reveal(app.element("training-history-link")),
+                      "Training history is missing from the Training screen")
+
+        // Case-insensitive: a list may show its headers in capitals.
+        func header(_ title: String) -> XCUIElement {
+            app.staticTexts.matching(NSPredicate(format: "label ==[c] %@", title)).firstMatch
+        }
+        let inOrder: [(String, XCUIElement)] = [
+            ("Workouts header", header("Workouts")),
+            ("Start workout", app.element("training-programs-link")),
+            ("Start from a template", app.element("training-apply-template")),
+            ("Templates", app.element("training-templates-link")),
+            ("Library header", header("Library")),
+            ("Browse exercises", app.element("exercise-library-link")),
+            ("Training history", app.element("training-history-link")),
+        ]
+        for (name, element) in inOrder {
+            XCTAssertTrue(element.exists, "the Training screen has no \(name)")
+        }
+        for (above, below) in zip(inOrder, inOrder.dropFirst()) {
+            XCTAssertLessThan(above.1.frame.midY, below.1.frame.midY,
+                              "\(above.0) should be above \(below.0)")
+        }
+    }
+
     // MARK: - Exercise library: body area → muscle → exercise
 
     /// "Let users drill down into muscle groups, e.g. arms > biceps > preacher
