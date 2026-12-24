@@ -19,13 +19,24 @@
 			</array>
 		</dict>
 		<!-- File attributes: the size of the app's own backup files
-		     (BackupService / BackupBundle), inside the app container. -->
+		     (BackupService / BackupBundle) and the vendored SQLite's stat
+		     calls on its database, all inside the app's containers. -->
 		<dict>
 			<key>NSPrivacyAccessedAPIType</key>
 			<string>NSPrivacyAccessedAPICategoryFileTimestamp</string>
 			<key>NSPrivacyAccessedAPITypeReasons</key>
 			<array>
 				<string>C617.1</string>
+			</array>
+		</dict>
+		<!-- Disk space: the vendored SQLite calls statfs on the volume
+		     its database is on. -->
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryDiskSpace</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>E174.1</string>
 			</array>
 		</dict>
 	</array>

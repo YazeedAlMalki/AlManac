@@ -124,6 +124,8 @@
 		TP0000000000000000000002 = { isa = PBXBuildFile; fileRef = TP0000000000000000000001; };
 		TP0000000000000000000003 = { isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		TP0000000000000000000004 = { isa = PBXBuildFile; fileRef = TP0000000000000000000003; };
+		TP0000000000000000000005 = { isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		TP0000000000000000000006 = { isa = PBXBuildFile; fileRef = TP0000000000000000000005; };
 		LC0000000000000000000001 = { isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		LC0000000000000000000002 = { isa = PBXBuildFile; fileRef = LC0000000000000000000001; };
 		LC0000000000000000000003 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArabicUITests.swift; sourceTree = "<group>"; };
@@ -264,10 +266,10 @@ DC76E9F0C0006E8F919E0C51 = { isa = PBXGroup; children = (1BDBD24583AAF7F81F76B97
             buildRules = (); dependencies = (FE0000000000000000000002,); name = Almanac;
             packageProductDependencies = (05B4C13CEE8FCA4F3D850987,);
             productName = Almanac; productReference = 38A007151ABE87CC01A5B6E9; productType = "com.apple.product-type.application"; };
-		FC0000000000000000000001 = { isa = PBXGroup; children = (LC0000000000000000000005, FA0000000000000000000001, FA0000000000000000000002, FA0000000000000000000003, FA0000000000000000000004, FA0000000000000000000005, FA0000000000000000000008,); path = AlmanacWidgets; sourceTree = "<group>"; };
+		FC0000000000000000000001 = { isa = PBXGroup; children = (LC0000000000000000000005, TP0000000000000000000005, FA0000000000000000000001, FA0000000000000000000002, FA0000000000000000000003, FA0000000000000000000004, FA0000000000000000000005, FA0000000000000000000008,); path = AlmanacWidgets; sourceTree = "<group>"; };
 		FD0000000000000000000001 = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (FB0000000000000000000001, FB0000000000000000000002, FB0000000000000000000003, FB0000000000000000000004, FB0000000000000000000005,); runOnlyForDeploymentPostprocessing = 0; };
 		FD0000000000000000000002 = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (FB0000000000000000000007,); runOnlyForDeploymentPostprocessing = 0; };
-		FD0000000000000000000003 = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (LC0000000000000000000006, ); runOnlyForDeploymentPostprocessing = 0; };
+		FD0000000000000000000003 = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (LC0000000000000000000006, TP0000000000000000000006,); runOnlyForDeploymentPostprocessing = 0; };
 		FD0000000000000000000004 = { isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = ""; dstSubfolderSpec = 13; files = (FB0000000000000000000008,); name = "Embed App Extensions"; runOnlyForDeploymentPostprocessing = 0; };
 		FE0000000000000000000001 = { isa = PBXNativeTarget; buildConfigurationList = FF0000000000000000000003;
             buildPhases = (FD0000000000000000000001, FD0000000000000000000002, FD0000000000000000000003,);
@@ -291,7 +293,8 @@ DC76E9F0C0006E8F919E0C51 = { isa = PBXGroup; children = (1BDBD24583AAF7F81F76B97
 		7082CC0B6FC1282FCEABD07A = { isa = XCBuildConfiguration; buildSettings = { CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1;
                 CODE_SIGN_ENTITLEMENTS = Almanac/Almanac.entitlements;
                 GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_CFBundleDisplayName = Almanac;
-                INFOPLIST_KEY_NSHealthShareUsageDescription = "Almanac reads water, waist circumference, body composition, sleep, workouts and activity from Health to keep your records in sync.";
+                INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+                INFOPLIST_KEY_NSHealthShareUsageDescription = "Almanac reads water, steps, resting heart rate, heart rate variability, active and resting energy, weight, body fat, lean body mass, waist circumference, sleep and workouts from Health to keep your records and readiness score up to date.";
                 INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Almanac writes the water, waist circumference and body measurements you log here to Health so those records are available in your other health apps.";
                  INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Almanac uses your location to calculate local prayer times.";
                 INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -306,7 +309,8 @@ DC76E9F0C0006E8F919E0C51 = { isa = PBXGroup; children = (1BDBD24583AAF7F81F76B97
 		639A7CA24D39909E713B47F7 = { isa = XCBuildConfiguration; buildSettings = { CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1;
                 CODE_SIGN_ENTITLEMENTS = Almanac/Almanac.entitlements;
                 GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_CFBundleDisplayName = Almanac;
-                INFOPLIST_KEY_NSHealthShareUsageDescription = "Almanac reads water, waist circumference, body composition, sleep, workouts and activity from Health to keep your records in sync.";
+                INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+                INFOPLIST_KEY_NSHealthShareUsageDescription = "Almanac reads water, steps, resting heart rate, heart rate variability, active and resting energy, weight, body fat, lean body mass, waist circumference, sleep and workouts from Health to keep your records and readiness score up to date.";
                 INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Almanac writes the water, waist circumference and body measurements you log here to Health so those records are available in your other health apps.";
                  INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Almanac uses your location to calculate local prayer times.";
                 INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
