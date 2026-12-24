@@ -86,6 +86,8 @@ final class AttributionsUITests: XCTestCase {
 
         XCTAssertTrue(app.navigationBars["Choose Exercise"].waitForExistence(timeout: 10),
                       "the exercise picker never appeared")
+        // Its first page lists body areas. A search puts exercises on it.
+        app.narrowCatalog(to: 1)
 
         let rows = app.buttons.matching(
             NSPredicate(format: "identifier BEGINSWITH %@", "exercise-row-"))

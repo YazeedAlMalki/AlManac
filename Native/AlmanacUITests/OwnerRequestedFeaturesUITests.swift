@@ -171,6 +171,57 @@ final class OwnerRequestedFeaturesUITests: XCTestCase {
         deleteTodaysBouts(of: [first, second], mustExist: true)
     }
 
+    // MARK: - Choosing an exercise
+
+    /// The log form's picker has the library's pages, so a choice is made three
+    /// pages deep. It has to close the whole picker, not go back one page.
+    ///
+    /// Then the picker is opened again and cancelled, which has to leave the
+    /// form as it was.
+    func testPickingFromDrillDownReturnsToTheForm() {
+        openPickerFromTheLogForm()
+        openMuscle("Biceps", in: "Arms", region: "region-arms")
+        let exercise = pickerExercise(0)
+        XCTAssertTrue(app.reveal(exercise.row), "\(exercise.name) cannot be reached in the picker")
+        exercise.row.tap()
+        assertTheLogFormShows(exercise.name)
+
+        formRow(for: exercise.name).tap()
+        let picker = app.navigationBars["Choose Exercise"]
+        XCTAssertTrue(picker.waitForExistence(timeout: 5),
+                      "the chosen exercise cannot be changed: its row did not open the picker")
+        picker.buttons["Cancel"].tap()
+        assertTheLogFormShows(exercise.name)
+    }
+
+    /// Looking back at an exercise is a detour from choosing one. The history
+    /// opens over the muscle's page, choosing nothing, and the way back leads to
+    /// that page, where an exercise can still be chosen.
+    ///
+    /// On a muscle's page because only a picker has the button there: the
+    /// library's rows have none, so no library test can cover it.
+    func testAHistoryInThePickerLeadsBackToTheChoice() {
+        openPickerFromTheLogForm()
+        openMuscle("Biceps", in: "Arms", region: "region-arms")
+        let lookedAt = pickerExercise(0), chosen = pickerExercise(1)
+        XCTAssertTrue(app.reveal(lookedAt.history), "\(lookedAt.name)'s history button cannot be reached")
+        lookedAt.history.tap()
+
+        let history = app.navigationBars[lookedAt.name]
+        XCTAssertTrue(history.waitForExistence(timeout: 5),
+                      "the history button did not open \(lookedAt.name)'s own page")
+        XCTAssertTrue(app.staticText(beginningWith: "Every set recorded against this exercise")
+                          .waitForExistence(timeout: 5),
+                      "\(lookedAt.name)'s page is not its history")
+
+        history.buttons.firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["Biceps"].waitForExistence(timeout: 5),
+                      "going back from a history did not return to the muscle's page")
+        XCTAssertTrue(app.reveal(chosen.row), "\(chosen.name) cannot be reached after a look at a history")
+        chosen.row.tap()
+        assertTheLogFormShows(chosen.name)
+    }
+
     // MARK: - TEMPORARY: remove before the branch is finished
 
     /// Photographs the browser in Arabic, and in English at the largest text
@@ -661,11 +712,58 @@ final class OwnerRequestedFeaturesUITests: XCTestCase {
                       "the exercise library did not open")
     }
 
-    /// From the library's first page, checking that each tap pushes a page
-    /// titled with what was tapped.
+    /// Training > Log training > Choose an exercise.
+    private func openPickerFromTheLogForm() {
+        openModule("Training")
+        let log = app.buttons["Log training"]
+        XCTAssertTrue(log.waitForExistence(timeout: 10), "Training offers no way to log")
+        log.tap()
+        let choose = app.buttons["Choose an exercise"]
+        XCTAssertTrue(choose.waitForExistence(timeout: 10), "the training form offers no exercise to choose")
+        choose.tap()
+        XCTAssertTrue(app.navigationBars["Choose Exercise"].waitForExistence(timeout: 10),
+                      "the exercise picker did not open")
+    }
+
+    /// The `index`th exercise on the picker's page: its row, its history button,
+    /// and its name, which only the history button's label gives without the
+    /// equipment after it.
+    private func pickerExercise(_ index: Int) -> (row: XCUIElement, history: XCUIElement, name: String) {
+        let prefix = "exercise-history-", spoken = "History for "
+        let button = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", prefix))
+            .element(boundBy: index)
+        XCTAssertTrue(button.waitForExistence(timeout: 5),
+                      "the picker's page has no history button number \(index + 1)")
+        let identifier = button.identifier, label = button.label
+        XCTAssertTrue(label.hasPrefix(spoken), "a history button does not say whose it is: \(label)")
+        return (app.buttons["exercise-row-\(identifier.dropFirst(prefix.count))"], app.buttons[identifier],
+                String(label.dropFirst(spoken.count)))
+    }
+
+    /// The log form's exercise row once `name` is chosen: the name, then the
+    /// type. Only for a form with no picker over it, whose rows start the same.
+    private func formRow(for name: String) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+    }
+
+    /// The picker has gone, whichever of its pages it was on, and the form it
+    /// was over names `name`.
+    private func assertTheLogFormShows(_ name: String) {
+        for page in ["Biceps", "Arms", "Choose Exercise"] {
+            XCTAssertTrue(app.navigationBars[page].waitForNonExistence(timeout: 5),
+                          "the picker is still open, on \(page)")
+        }
+        XCTAssertTrue(formRow(for: name).waitForExistence(timeout: 5), "the log form does not show \(name)")
+        XCTAssertFalse(app.buttons["Choose an exercise"].exists, "the log form still asks for an exercise")
+        XCTAssertTrue(app.navigationBars["Log Training"].buttons["Save"].isEnabled,
+                      "\(name) was chosen and the log form cannot be saved")
+    }
+
+    /// From the browser's first page, in the library or in a picker, checking
+    /// that each tap pushes a page titled with what was tapped.
     private func openMuscle(_ muscle: String, in area: String, region: String) {
         let areaRow = app.element(region)
-        XCTAssertTrue(app.reveal(areaRow), "the library does not list \(area)")
+        XCTAssertTrue(app.reveal(areaRow), "the exercise browser does not list \(area)")
         areaRow.tap()
         XCTAssertTrue(app.navigationBars[area].waitForExistence(timeout: 10),
                       "tapping \(area) did not push a page of its muscles")
@@ -713,6 +811,9 @@ final class OwnerRequestedFeaturesUITests: XCTestCase {
         XCTAssertTrue(app.reveal(row), "\(name) is missing from the exercise picker")
         row.tap()
 
+        // The form alone would not show it: it stays in the tree under a picker.
+        XCTAssertTrue(app.navigationBars["Choose Exercise"].waitForNonExistence(timeout: 5),
+                      "choosing \(name) did not close the picker")
         XCTAssertTrue(form.waitForExistence(timeout: 5), "choosing \(name) did not go back to the form")
         form.buttons["Save"].tap()
         XCTAssertTrue(form.waitForNonExistence(timeout: 5), "the training form did not close after saving")

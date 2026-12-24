@@ -119,6 +119,8 @@ final class TrainingProgramUITests: XCTestCase {
         addExercise.tap()
         XCTAssertTrue(app.navigationBars["Choose Exercise"].waitForExistence(timeout: 5),
                       "the exercise catalog did not open after tapping Add exercise")
+        // Its first page lists body areas. A search puts exercises on it.
+        app.narrowCatalog(to: 1)
         let row = app.firstElement(identifierPrefix: "exercise-row-")
         XCTAssertTrue(app.reveal(row), "the catalog lists no exercises to choose")
         row.tap()
