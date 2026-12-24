@@ -668,8 +668,8 @@ final class TrainingProgramUITests: XCTestCase {
 
         let startWorkout = app.buttons["training-programs-link"]
         XCTAssertTrue(app.reveal(startWorkout), "Start workout is missing from the Training screen")
-        // The row sits directly above "Templates" in the same List section, so a
-        // tap synthesised from a stale frame would open the template editor and
+        // The row sits directly above "Start from a template" in the same List
+        // section, so a tap synthesised from a stale frame would open that and
         // the assert below would report a missing picker. Wait for the frame to
         // stop moving so the tap hits the row that is actually there.
         XCTAssertTrue(app.waitUntilSettled(startWorkout),

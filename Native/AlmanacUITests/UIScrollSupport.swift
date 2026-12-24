@@ -368,9 +368,9 @@ extension XCUIApplication {
     /// `List` that frame can go stale in the moment between the check and the
     /// tap: a row parked just above the custom bottom bar is re-laid-out as the
     /// list winds down, and a tap synthesized from the stale frame lands on the
-    /// row next door. On the Training screen "Start workout" and "Templates"
-    /// are adjacent rows, so that stale tap opens the template editor instead
-    /// of the program picker — which the test then reports as a missing
+    /// row next door. On the Training screen "Start workout" and "Start from a
+    /// template" are adjacent rows, so that stale tap opens the template chooser
+    /// instead of the program picker — which the test then reports as a missing
     /// feature. Waiting for the position to stop changing closes the window:
     /// every poll re-reads the frame, and the tap that follows targets the
     /// *actual* rendered row.

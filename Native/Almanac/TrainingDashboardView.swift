@@ -57,34 +57,13 @@ struct TrainingDashboardView: View {
                 }
                 .onDelete(perform: delete)
             }
-            Section {
-                // The library is the way *into* logging without a search box, so
-                // it belongs on the training screen rather than behind the log
-                // button — a user browsing by muscle should not have to know
-                // they have to open a form first.
-                NavigationLink {
-                    ExerciseLibraryView(model: model) { exercise in
-                        pendingExercise = exercise
-                    }
-                } label: {
-                    Label("Browse exercises", systemImage: "square.grid.2x2")
-                }
-                .accessibilityIdentifier("exercise-library-link")
-
+            Section("Workouts") {
                 NavigationLink {
                     ProgramListView(model: programModel, trainingModel: model)
                 } label: {
                     Label("Start workout", systemImage: AlmanacIcon.training)
                 }
                 .accessibilityIdentifier("training-programs-link")
-                .disabled(model.database == nil)
-
-                NavigationLink {
-                    TrainingSessionReviewView(db: model.database, model: model)
-                } label: {
-                    Label("Training history", systemImage: AlmanacIcon.timeline)
-                }
-                .accessibilityIdentifier("training-history-link")
                 .disabled(model.database == nil)
 
                 Button {
@@ -102,8 +81,28 @@ struct TrainingDashboardView: View {
                 }
                 .accessibilityIdentifier("training-templates-link")
                 .disabled(model.database == nil)
-            } footer: {
-                Text("Grouped by muscle, then by how you train it — bar, cable, machine, bodyweight.")
+            }
+            Section("Library") {
+                // The library is a way into logging that needs no search, so it
+                // is on the training screen rather than behind the log button: a
+                // user browsing by muscle should not have to know they have to
+                // open a form first.
+                NavigationLink {
+                    ExerciseLibraryView(model: model) { exercise in
+                        pendingExercise = exercise
+                    }
+                } label: {
+                    Label("Browse exercises", systemImage: "square.grid.2x2")
+                }
+                .accessibilityIdentifier("exercise-library-link")
+
+                NavigationLink {
+                    TrainingSessionReviewView(db: model.database, model: model)
+                } label: {
+                    Label("Training history", systemImage: AlmanacIcon.timeline)
+                }
+                .accessibilityIdentifier("training-history-link")
+                .disabled(model.database == nil)
             }
         }
         .navigationTitle("Training")

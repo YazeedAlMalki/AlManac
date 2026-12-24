@@ -5283,16 +5283,6 @@
         }
       }
     },
-    "Grouped by muscle, then by how you train it — bar, cable, machine, bodyweight.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "مجمّعة حسب العضلة، ثم حسب طريقة تدريبها — بار، كابل، جهاز، وزن الجسم."
-          }
-        }
-      }
-    },
     "HRV": {
       "localizations": {
         "ar": {
@@ -6029,6 +6019,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "الأيسر"
+          }
+        }
+      }
+    },
+    "Library": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المكتبة"
           }
         }
       }
@@ -12227,6 +12227,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "الفترة"
+          }
+        }
+      }
+    },
+    "Workouts": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التمارين"
           }
         }
       }
