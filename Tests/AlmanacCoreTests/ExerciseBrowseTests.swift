@@ -188,7 +188,6 @@ struct ExerciseBrowseTests {
         #expect(index.count(in: .legs) == 0)
     }
 
-    /// Counted from the shipped catalogue independently of this code.
     @Test func secondaryMusclesComeBackPerExercise() throws {
         let row = try add("Row", "Back", also: ["Biceps", "Lats"])
         try add("Curl")
@@ -196,6 +195,7 @@ struct ExerciseBrowseTests {
         #expect(try store.secondaryMuscles() == [row: ["Biceps", "Lats"]])
     }
 
+    /// Counted from the shipped catalogue independently of this code.
     @Test func regionCountsSumToCatalogue() throws {
         try WorkoutGuideSeed.seed(into: store)
         try ExerciseLibrarySeed.seed(into: store)
@@ -334,15 +334,22 @@ struct ExerciseBrowseTests {
         #expect(equipmentDisplayName("Sled") == "Sled")
     }
 
+    /// The source keys show that `equipmentDisplayName` has a case for a value.
+    /// They cannot for "Other", nor for the four `EquipmentVariant` names, which
+    /// other code translates too.
     @Test func everySeededEquipmentHasArabic() throws {
         try WorkoutGuideSeed.seed(into: store)
         try ExerciseLibrarySeed.seed(into: store)
         let arabic = try LocalizationTableTests().table("ar")
+        let translated = try LocalizationTableTests().sourceKeys()
         let offered = try index().equipmentOptions(muscle: nil, keeping: ["Unspecified"])
 
         #expect(offered.count > 10)
         for equipment in offered {
             #expect(arabic[equipment]?.isEmpty == false, "no Arabic for \(equipment)")
+            // Worked out first: a failure would print the whole set.
+            let hasCase = translated.contains(equipment)
+            #expect(hasCase, "equipmentDisplayName has no case for \(equipment)")
         }
     }
 }

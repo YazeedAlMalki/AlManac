@@ -192,8 +192,9 @@ public struct ExerciseCatalogStore: @unchecked Sendable {
         return muscles
     }
 
-    /// The catalogue grouped the way the owner asked to browse it: muscle
-    /// group first, then method of training inside it.
+    /// The catalogue grouped by muscle, then by method of training inside it.
+    /// Only tests call this now: the browser reads `ExerciseIndex`, where
+    /// equipment is a filter (2026-12-24).
     ///
     /// An exercise appears under **every** muscle in `exerciseMuscle`, not just
     /// its primary one, so a movement that works two muscle groups is listed in
