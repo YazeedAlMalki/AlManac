@@ -347,10 +347,20 @@ private struct ExerciseRowLabel: View {
 private struct ExerciseGraphicThumbnail: View {
     let path: String?
 
+    /// Workout-guide's graphics are white lines on a clear background, which
+    /// vanish on a light screen, so they take the text colour. Those are the
+    /// bare file names (`ExerciseGraphics`); a photo's path names its folder,
+    /// and a photo keeps its own colours.
+    private var isDrawing: Bool { path?.contains("/") == false }
+
     var body: some View {
         Group {
             if let image = ExerciseGraphicCache.image(for: path) {
-                Image(uiImage: image).resizable().scaledToFit()
+                Image(uiImage: image)
+                    .renderingMode(isDrawing ? .template : .original)
+                    .resizable()
+                    .scaledToFit()
+                    .foregroundStyle(AlmanacPalette.textPrimary)
             } else {
                 // `ExerciseGraphicAudit` refuses to launch the app if any
                 // exercise lacks a graphic, so this is a belt-and-braces
