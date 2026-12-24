@@ -34,50 +34,53 @@ final class OwnerRequestedFeaturesUITests: XCTestCase {
                        "the app refused to open: \(app.staticTexts.allElementsBoundByIndex.map(\.label))")
     }
 
-    // MARK: - Exercise library: muscle → method → exercise
+    // MARK: - Exercise library: body area → muscle → exercise
 
-    /// "Muscle group > method of training (bar, cable, machine, etc)."
+    /// "Let users drill down into muscle groups, e.g. arms > biceps > preacher
+    /// curl" (owner, 2026-12-24).
     ///
     /// The first version was one long list of collapsible sections and the owner
     /// rejected it: it read as a wall. The point of this test is the *nesting*,
-    /// so each level is checked by what pushing it reveals — a navigation bar
-    /// titled with the thing you tapped, not more rows on the same screen.
+    /// so each level is checked by what pushing it reveals (`openBiceps`) — a
+    /// navigation bar titled with the thing you tapped, not more rows on the
+    /// same screen.
     func testExerciseLibraryIsPagesInsidePages() {
-        openModule("Training")
-        XCTAssertTrue(app.navigationBars["Training"].waitForExistence(timeout: 10))
-
-        let browse = app.element("exercise-library-link")
-        XCTAssertTrue(app.reveal(browse), "the exercise library must be reachable from Training")
-        browse.tap()
-
-        // Level 1 — the muscle list, and only that.
-        XCTAssertTrue(app.navigationBars["Muscle groups"].waitForExistence(timeout: 10),
-                      "the library must open on a list of muscle groups")
-        let muscle = app.firstElement(identifierPrefix: "muscle-")
-        XCTAssertTrue(app.reveal(muscle), "the library listed no muscle groups")
-        let muscleName = String(muscle.identifier.dropFirst("muscle-".count))
-        XCTAssertFalse(muscleName.isEmpty)
-
-        // Level 2 — tapping a muscle pushes a page, it does not expand inline.
-        muscle.tap()
-        XCTAssertTrue(app.navigationBars[muscleName].waitForExistence(timeout: 10),
-                      "tapping \(muscleName) did not push a page of methods")
-
-        let method = app.firstElement(identifierPrefix: "method-")
-        XCTAssertTrue(app.reveal(method), "\(muscleName) listed no methods of training")
-        let methodName = String(method.identifier.dropFirst("method-".count))
-        XCTAssertFalse(methodName.isEmpty)
-
-        // Level 3 — a method pushes a page of exercises.
-        method.tap()
+        openBiceps()
         let exercise = app.firstElement(identifierPrefix: "exercise-row-")
-        XCTAssertTrue(app.reveal(exercise),
-                      "\(muscleName) · \(methodName) listed no exercises")
+        XCTAssertTrue(app.reveal(exercise), "Biceps listed no exercises")
 
-        // Level 4 — the exercise, where it can be logged and looked back on.
+        // The last page — the exercise, where it can be logged and looked back on.
         exercise.tap()
         XCTAssertTrue(app.buttons["log-this-exercise"].waitForExistence(timeout: 10),
                       "an exercise must offer to log itself from its own page")
+    }
+
+    /// Filters can hide every exercise, and that has to read as an answer with
+    /// a way back, never as a blank list.
+    ///
+    /// Biceps, because no UI test logs a biceps exercise: "Done before" matches
+    /// nothing here on a used simulator as well as on a fresh one.
+    func testLibraryFiltersCanEmptyAndClear() {
+        openBiceps()
+        let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "exercise-row-"))
+        XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 5), "Biceps listed no exercises to filter")
+
+        let done = app.element("filter-done")
+        XCTAssertTrue(app.reveal(done), "a muscle's list offers no \"Done before\" filter")
+        done.tap()
+        XCTAssertTrue(app.staticTexts["No exercises match"].waitForExistence(timeout: 5),
+                      "a filter that matches nothing must say so")
+        XCTAssertTrue(rows.firstMatch.waitForNonExistence(timeout: 5),
+                      "exercises never done are still listed under \"Done before\"")
+        XCTAssertTrue(app.element("filter-done").exists,
+                      "the filter that emptied the list must stay on screen, so it can be turned off")
+
+        let clear = app.buttons["clear-filters"]
+        XCTAssertTrue(app.reveal(clear), "an emptied list offers no way to clear its filters")
+        clear.tap()
+        XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 5),
+                      "clearing the filters did not bring the exercises back")
+        XCTAssertFalse(app.staticTexts["No exercises match"].exists)
     }
 
     /// "When an exercise is entered it should be later tracked so user can know
@@ -93,20 +96,9 @@ final class OwnerRequestedFeaturesUITests: XCTestCase {
     /// on a blank page, because which one applies depends on what is in the
     /// database and that is not what is under test.
     func testAnExerciseOpensOnAHistoryThatSaysSomethingHonest() {
-        openModule("Training")
-        let browse = app.element("exercise-library-link")
-        XCTAssertTrue(app.reveal(browse))
-        browse.tap()
-        XCTAssertTrue(app.navigationBars["Muscle groups"].waitForExistence(timeout: 10))
-
-        let muscle = app.firstElement(identifierPrefix: "muscle-")
-        XCTAssertTrue(app.reveal(muscle))
-        muscle.tap()
-        let method = app.firstElement(identifierPrefix: "method-")
-        XCTAssertTrue(app.reveal(method))
-        method.tap()
+        openBiceps()
         let exercise = app.firstElement(identifierPrefix: "exercise-row-")
-        XCTAssertTrue(app.reveal(exercise))
+        XCTAssertTrue(app.reveal(exercise), "Biceps listed no exercises")
         exercise.tap()
 
         let nothingLogged = app.staticTexts["No history yet"]
@@ -499,6 +491,30 @@ final class OwnerRequestedFeaturesUITests: XCTestCase {
 
     /// "1,250 mL" → 1250.
     private static func milliliters(_ label: String) -> Int { Int(label.filter(\.isNumber)) ?? -1 }
+
+    /// Training > Browse exercises > Arms > Biceps, checking that each tap
+    /// pushes a page titled with what was tapped.
+    private func openBiceps() {
+        openModule("Training")
+        XCTAssertTrue(app.navigationBars["Training"].waitForExistence(timeout: 10))
+        let browse = app.element("exercise-library-link")
+        XCTAssertTrue(app.reveal(browse), "the exercise library must be reachable from Training")
+        browse.tap()
+        XCTAssertTrue(app.navigationBars["Exercises"].waitForExistence(timeout: 10),
+                      "the exercise library did not open")
+
+        let arms = app.element("region-arms")
+        XCTAssertTrue(app.reveal(arms), "the library does not list Arms")
+        arms.tap()
+        XCTAssertTrue(app.navigationBars["Arms"].waitForExistence(timeout: 10),
+                      "tapping Arms did not push a page of its muscles")
+
+        let biceps = app.element("muscle-Biceps")
+        XCTAssertTrue(app.reveal(biceps), "Arms does not list Biceps")
+        biceps.tap()
+        XCTAssertTrue(app.navigationBars["Biceps"].waitForExistence(timeout: 10),
+                      "tapping Biceps did not push a page of its exercises")
+    }
 
     private func openModule(_ name: String) {
         XCTAssertTrue(app.buttons["tab-journal"].waitForExistence(timeout: 15), "the Journal tab is missing")
