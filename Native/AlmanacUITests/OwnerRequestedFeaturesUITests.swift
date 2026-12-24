@@ -224,15 +224,20 @@ final class OwnerRequestedFeaturesUITests: XCTestCase {
 
     // MARK: - TEMPORARY: remove before the branch is finished
 
-    /// Photographs the browser in Arabic, and in English at the largest text
-    /// size, for a person to look at. It asserts only that each page was reached.
+    /// Photographs the library and the picker in Arabic, and in English at the
+    /// largest text size, for a person to look at. It asserts only that each
+    /// page was reached.
     func testTemporaryBrowseScreenshots() {
         photographBrowse("ar", journal: "المفكرة", training: "التدريب",
                          arguments: ["-AppleLanguages", "(ar)", "-AppleLocale", "ar_SA"])
+        photographPicker("ar", journal: "المفكرة", training: "التدريب",
+                         log: "تسجيل التدريب", choose: "اختر تمرينًا")
         photographBrowse("ax5", journal: "Journal", training: "Training",
                          arguments: ["-AppleLanguages", "(en)", "-AppleLocale", "en_US",
                                      "-UIPreferredContentSizeCategoryName",
                                      "UICTContentSizeCategoryAccessibilityXXXL"])
+        photographPicker("ax5", journal: "Journal", training: "Training",
+                         log: "Log training", choose: "Choose an exercise")
     }
 
     /// Root > Arms > Biceps > "Done before", one screenshot of each.
@@ -275,6 +280,35 @@ final class OwnerRequestedFeaturesUITests: XCTestCase {
         XCTAssertTrue(app.buttons["clear-filters"].waitForExistence(timeout: 5),
                       "\(name): filter-done did not empty the list")
         keepScreenshot("browse-\(name)-5-no-match")
+    }
+
+    /// Training > Log training > Choose an exercise, in the launch before it:
+    /// the picker's first page, then its Biceps page.
+    private func photographPicker(_ name: String, journal: String, training: String,
+                                  log: String, choose: String) {
+        // The tab already showing goes back to its first page.
+        app.buttons["tab-journal"].tap()
+        XCTAssertTrue(app.navigationBars[journal].waitForExistence(timeout: 10), "\(name): no way back to Journal")
+        for label in [training, log, choose] {
+            // As above: the screen before is still moving.
+            _ = app.waitUntil(timeout: 1.5) { false }
+            let button = app.buttons[label].firstMatch
+            XCTAssertTrue(app.reveal(button), "\(name): no \(label) on the way to the picker")
+            button.tap()
+        }
+        // Any area: at the largest size Arms may start below the screen, unbuilt.
+        let areas = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "region-"))
+        XCTAssertTrue(areas.firstMatch.waitForExistence(timeout: 10), "\(name): the picker did not open")
+        keepScreenshot("picker-\(name)-1-root")
+        for id in ["region-arms", "muscle-Biceps"] {
+            _ = app.waitUntil(timeout: 1.5) { false }
+            let link = app.element(id)
+            XCTAssertTrue(app.reveal(link), "\(name): no \(id) in the picker")
+            link.tap()
+        }
+        XCTAssertTrue(app.element("filter-done").waitForExistence(timeout: 5),
+                      "\(name): the picker's Biceps page did not open")
+        keepScreenshot("picker-\(name)-2-biceps")
     }
 
     private func keepScreenshot(_ name: String) {
