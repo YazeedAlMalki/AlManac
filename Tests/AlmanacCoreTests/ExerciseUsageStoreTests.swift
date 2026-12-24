@@ -47,7 +47,7 @@ struct ExerciseUsageStoreTests {
         #expect(try usageStore.usage().isEmpty)
     }
 
-    @Test("Any one actual figure is enough", arguments: ["sets", "reps", "load", "duration", "distance", "rounds"])
+    @Test("Any one actual figure is enough", arguments: ["sets", "reps", "load", "duration", "distance", "rounds", "elapsed"])
     func oneActualIsDone(figure: String) throws {
         let squat = try makeExercise()
         var draft = WorkoutBoutDraft(sessionId: try makeSession(date: "2026-09-17"),
@@ -58,7 +58,8 @@ struct ExerciseUsageStoreTests {
         case "load": draft.actualLoadKg = 100
         case "duration": draft.actualDurationSeconds = 60
         case "distance": draft.actualDistanceMeters = 400
-        default: draft.actualRounds = 4
+        case "rounds": draft.actualRounds = 4
+        default: draft.elapsedSeconds = 90
         }
         try boutStore.log(draft)
 

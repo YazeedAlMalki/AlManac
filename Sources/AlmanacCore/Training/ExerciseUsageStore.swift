@@ -23,9 +23,9 @@ public struct ExerciseUsageStore: @unchecked Sendable {
     /// Keyed by catalogue id, in **one** query: a list of a thousand exercises
     /// cannot ask once per row. Exercises never done are absent.
     ///
-    /// Done means a live bout in a live session with something actually recorded.
-    /// A plan alone is not enough. An effort rating is, because release work can
-    /// be logged with nothing else.
+    /// Done means a live bout in a live session that was performed, as
+    /// `WorkloadComputer.wasPerformed` defines it: the query mirrors that list,
+    /// so change the two together. A plan alone is not enough.
     public func usage() throws -> [Int64: ExerciseUsage] {
         let rows = try db.query("""
         SELECT b.exerciseCatalogId as exerciseCatalogId,
@@ -34,7 +34,8 @@ public struct ExerciseUsageStore: @unchecked Sendable {
         JOIN workoutSession s ON s.id = b.sessionId
         WHERE b.deletedAt IS NULL AND s.deletedAt IS NULL
           AND COALESCE(b.actualSets, b.actualReps, b.actualLoadKg,
-                       b.actualDurationSeconds, b.actualDistanceMeters, b.actualRounds, b.rpe) IS NOT NULL
+                       b.actualDurationSeconds, b.actualDistanceMeters, b.actualRounds,
+                       b.elapsedSeconds, b.rpe) IS NOT NULL
         GROUP BY b.exerciseCatalogId;
         """)
 
