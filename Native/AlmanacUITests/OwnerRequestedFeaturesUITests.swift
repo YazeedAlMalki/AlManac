@@ -83,6 +83,94 @@ final class OwnerRequestedFeaturesUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["No exercises match"].exists)
     }
 
+    /// The chips share one row of the list, so a tap on one can reach the chip
+    /// beside it. Equipment has to open Equipment, and it and Sort have to say
+    /// what was chosen.
+    func testLibraryMenusSayWhatIsChosen() {
+        openBiceps()
+        let cable = libraryRow(where: "label CONTAINS 'Cable'")
+        let notCable = libraryRow(where: "NOT label CONTAINS 'Cable'")
+        XCTAssertTrue(notCable.waitForExistence(timeout: 5), "Biceps lists nothing for a filter to hide")
+
+        let equipment = app.firstElement(identifierPrefix: "filter-equipment")
+        XCTAssertTrue(app.reveal(equipment), "a muscle's list offers no Equipment filter")
+        let title = app.navigationBars["Biceps"].frame
+        equipment.tap()
+        let option = app.buttons["Cable"]
+        XCTAssertTrue(option.waitForExistence(timeout: 5), "tapping Equipment did not offer Cable")
+        option.tap()
+        // The menu stays open for a second choice. A tap on the page's title,
+        // where there is nothing to press, closes it.
+        app.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: title.midX, dy: title.midY)).tap()
+        XCTAssertTrue(option.waitForNonExistence(timeout: 5), "the Equipment menu did not close")
+
+        XCTAssertTrue(app.waitUntil(timeout: 5) { equipment.value as? String == "Cable" },
+                      "Equipment does not say Cable was chosen: \(String(describing: equipment.value))")
+        XCTAssertTrue(notCable.waitForNonExistence(timeout: 5),
+                      "choosing Cable left other exercises listed")
+        XCTAssertTrue(cable.exists, "choosing Cable hid the cable exercises too")
+        XCTAssertFalse(app.element("filter-done").isSelected,
+                       "choosing equipment also turned \"Done before\" on")
+
+        // Both ways: the order is remembered, so an earlier run may have left
+        // either, and "Name" is the one to leave behind.
+        let sort = app.firstElement(identifierPrefix: "sort-menu")
+        XCTAssertTrue(sort.exists, "a muscle's list offers no Sort menu")
+        for order in ["Most done", "Name"] {
+            sort.tap()
+            let choice = app.buttons[order]
+            XCTAssertTrue(choice.waitForExistence(timeout: 5), "Sort does not offer \(order)")
+            choice.tap()
+            XCTAssertTrue(choice.waitForNonExistence(timeout: 5), "the Sort menu did not close")
+            XCTAssertTrue(app.waitUntil(timeout: 5) { sort.value as? String == order },
+                          "Sort does not say \(order) was chosen: \(String(describing: sort.value))")
+        }
+    }
+
+    /// The Quick Log button is under every page of the library, and closing its
+    /// sheet makes no page appear again, so the library has to follow the log
+    /// by itself. On the first page, then on a muscle's page, which has to keep
+    /// its place and its filter while its list changes.
+    ///
+    /// Calves, because `testLibraryFiltersCanEmptyAndClear` needs a Biceps with
+    /// nothing done. Both bouts are deleted at the end, so that today is left
+    /// as it was found. They are deleted at the start too: an earlier try that
+    /// stopped halfway leaves one behind, the library would list it on opening,
+    /// and this test would pass without the library following anything.
+    func testTheLibraryFollowsWhatIsLoggedOverIt() {
+        let first = "Barbell Seated Calf Raise", second = "Calf Raise On A Dumbbell"
+        let firstRow = libraryRow(where: "label CONTAINS '\(first)'")
+        let secondRow = libraryRow(where: "label CONTAINS '\(second)'")
+        deleteTodaysBouts(of: [first, second], mustExist: false)
+
+        openLibrary()
+        // The only exercises on the first page are those under "Recently done".
+        XCTAssertFalse(firstRow.exists, "\(first) is under \"Recently done\" before it was logged")
+        logThroughQuickLog(first)
+        XCTAssertTrue(firstRow.waitForExistence(timeout: 5),
+                      "\(first) was logged over the library and is not under \"Recently done\"")
+
+        openMuscle("Calves", in: "Legs", region: "region-legs")
+        let done = app.element("filter-done")
+        XCTAssertTrue(app.reveal(done), "a muscle's list offers no \"Done before\" filter")
+        done.tap()
+        XCTAssertTrue(app.waitUntil(timeout: 5) { done.isSelected }, "\"Done before\" did not turn on")
+        XCTAssertTrue(firstRow.waitForExistence(timeout: 5),
+                      "\(first) was just logged and Calves does not list it under \"Done before\"")
+        XCTAssertTrue(secondRow.waitForNonExistence(timeout: 5),
+                      "\(second) is listed under \"Done before\" before it was logged")
+
+        logThroughQuickLog(second)
+        XCTAssertTrue(secondRow.waitForExistence(timeout: 5),
+                      "\(second) was logged over Calves and is not listed under \"Done before\"")
+        XCTAssertTrue(app.navigationBars["Calves"].exists, "logging over Calves left its page")
+        XCTAssertTrue(done.isSelected, "logging over Calves turned its filter off")
+        XCTAssertTrue(firstRow.exists, "logging \(second) dropped \(first) from \"Done before\"")
+
+        deleteTodaysBouts(of: [first, second], mustExist: true)
+    }
+
     // MARK: - TEMPORARY: remove before the branch is finished
 
     /// Photographs the browser in Arabic, and in English at the largest text
@@ -557,9 +645,13 @@ final class OwnerRequestedFeaturesUITests: XCTestCase {
     /// "1,250 mL" → 1250.
     private static func milliliters(_ label: String) -> Int { Int(label.filter(\.isNumber)) ?? -1 }
 
-    /// Training > Browse exercises > Arms > Biceps, checking that each tap
-    /// pushes a page titled with what was tapped.
+    /// Training > Browse exercises > Arms > Biceps.
     private func openBiceps() {
+        openLibrary()
+        openMuscle("Biceps", in: "Arms", region: "region-arms")
+    }
+
+    private func openLibrary() {
         openModule("Training")
         XCTAssertTrue(app.navigationBars["Training"].waitForExistence(timeout: 10))
         let browse = app.element("exercise-library-link")
@@ -567,18 +659,87 @@ final class OwnerRequestedFeaturesUITests: XCTestCase {
         browse.tap()
         XCTAssertTrue(app.navigationBars["Exercises"].waitForExistence(timeout: 10),
                       "the exercise library did not open")
+    }
 
-        let arms = app.element("region-arms")
-        XCTAssertTrue(app.reveal(arms), "the library does not list Arms")
-        arms.tap()
-        XCTAssertTrue(app.navigationBars["Arms"].waitForExistence(timeout: 10),
-                      "tapping Arms did not push a page of its muscles")
+    /// From the library's first page, checking that each tap pushes a page
+    /// titled with what was tapped.
+    private func openMuscle(_ muscle: String, in area: String, region: String) {
+        let areaRow = app.element(region)
+        XCTAssertTrue(app.reveal(areaRow), "the library does not list \(area)")
+        areaRow.tap()
+        XCTAssertTrue(app.navigationBars[area].waitForExistence(timeout: 10),
+                      "tapping \(area) did not push a page of its muscles")
 
-        let biceps = app.element("muscle-Biceps")
-        XCTAssertTrue(app.reveal(biceps), "Arms does not list Biceps")
-        biceps.tap()
-        XCTAssertTrue(app.navigationBars["Biceps"].waitForExistence(timeout: 10),
-                      "tapping Biceps did not push a page of its exercises")
+        let muscleRow = app.element("muscle-\(muscle)")
+        XCTAssertTrue(app.reveal(muscleRow), "\(area) does not list \(muscle)")
+        muscleRow.tap()
+        XCTAssertTrue(app.navigationBars[muscle].waitForExistence(timeout: 10),
+                      "tapping \(muscle) did not push a page of its exercises")
+    }
+
+    /// The first exercise row whose label meets `condition`. A picker's rows
+    /// answer to this too.
+    private func libraryRow(where condition: String) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'exercise-row-' AND \(condition)"))
+            .firstMatch
+    }
+
+    /// Quick Log > Training > `name` > Save, with the numbers the form opens
+    /// on, then closes Quick Log, which stays open for another entry.
+    private func logThroughQuickLog(_ name: String) {
+        let quickLog = app.buttons["quick-log"]
+        XCTAssertTrue(quickLog.waitForExistence(timeout: 10), "no Quick log button in the bar")
+        quickLog.tap()
+        XCTAssertTrue(app.staticTexts["Quick log"].waitForExistence(timeout: 5), "Quick Log did not open")
+        let card = app.buttons["quicklog-destination-training"]
+        XCTAssertTrue(app.reveal(card), "Quick Log does not offer training")
+        // Near its top: a card low in the sheet can sit partly under the bar.
+        card.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25)).tap()
+        let form = app.navigationBars["Log Training"]
+        XCTAssertTrue(form.waitForExistence(timeout: 5), "the training form did not open")
+
+        // The library's own search field stays in the tree beneath the sheets.
+        // The picker's is the one it adds, after it.
+        let fieldsBeneath = app.searchFields.count
+        let choose = app.buttons["Choose an exercise"]
+        XCTAssertTrue(choose.waitForExistence(timeout: 5), "the training form offers no exercise to choose")
+        choose.tap()
+        XCTAssertTrue(app.waitUntil(timeout: 5) { app.searchFields.count > fieldsBeneath },
+                      "the exercise picker has no search field")
+        let field = app.searchFields.element(boundBy: app.searchFields.count - 1)
+        field.tap()
+        field.typeText(name)
+        let row = libraryRow(where: "label CONTAINS '\(name)'")
+        XCTAssertTrue(app.reveal(row), "\(name) is missing from the exercise picker")
+        row.tap()
+
+        XCTAssertTrue(form.waitForExistence(timeout: 5), "choosing \(name) did not go back to the form")
+        form.buttons["Save"].tap()
+        XCTAssertTrue(form.waitForNonExistence(timeout: 5), "the training form did not close after saving")
+        let close = app.buttons["Close"]
+        if close.waitForExistence(timeout: 3) { close.tap() }
+        XCTAssertTrue(app.staticTexts["Quick log"].waitForNonExistence(timeout: 5), "Quick Log did not close")
+    }
+
+    /// Deletes today's bouts of `names` on the Training screen. Without
+    /// `mustExist` it does not scroll to look for them.
+    private func deleteTodaysBouts(of names: [String], mustExist: Bool) {
+        openModule("Training")
+        XCTAssertTrue(app.navigationBars["Training"].waitForExistence(timeout: 10))
+        for name in names {
+            let bout = app.buttons.matching(
+                NSPredicate(format: "identifier BEGINSWITH 'today-bout-' AND label CONTAINS %@", name)).firstMatch
+            if mustExist { XCTAssertTrue(app.reveal(bout), "\(name) is not on today to be deleted") }
+            while bout.waitForExistence(timeout: 2) {
+                XCTAssertTrue(app.reveal(bout), "today's \(name) cannot be reached")
+                let id = bout.identifier
+                bout.swipeLeft()
+                let delete = app.buttons["Delete"]
+                XCTAssertTrue(delete.waitForExistence(timeout: 5), "today's \(name) offers no delete")
+                delete.tap()
+                XCTAssertTrue(app.buttons[id].waitForNonExistence(timeout: 5), "today's \(name) was not deleted")
+            }
+        }
     }
 
     private func openModule(_ name: String) {
