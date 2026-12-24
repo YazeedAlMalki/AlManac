@@ -25,6 +25,8 @@ struct ProgramDayView: View {
     let onStart: (_ factorInReadiness: Bool) -> Void
 
     @State private var addingExercise = false
+    /// The exercise just chosen, held until the picker has closed.
+    @State private var chosenExercise: ExerciseCatalogEntry?
     @State private var editing: PoolEditTarget?
     @State private var promptReadiness = false
     @State private var error: String?
@@ -62,12 +64,10 @@ struct ProgramDayView: View {
         .navigationBarTitleDisplayMode(.inline)
         .accessibilityIdentifier("program-day-screen")
         .task { model.loadItems(programDayId: day.id) }
-        .sheet(isPresented: $addingExercise) {
-            NavigationStack {
-                ExercisePickerView(model: trainingModel, exercises: trainingModel.exercises) { exercise in
-                    editing = .adding(exercise, programDayId: day.id, position: pool.count)
-                }
-            }
+        .sheet(isPresented: $addingExercise, onDismiss: editChosenExercise) {
+            ExercisePickerView(model: trainingModel,
+                               onSelect: { chosenExercise = $0 },
+                               onClose: { addingExercise = false })
         }
         .sheet(item: $editing) { target in
             PoolItemEditor(model: model, catalog: trainingModel.exercises, target: target)
@@ -214,6 +214,15 @@ struct ProgramDayView: View {
     }
 
     // MARK: - Actions
+
+    /// Opens the editor on the exercise just chosen, once the picker has gone.
+    /// Asked for while the picker is still closing, this second sheet could be
+    /// lost. After Cancel there is no choice, and nothing opens.
+    private func editChosenExercise() {
+        guard let exercise = chosenExercise else { return }
+        chosenExercise = nil
+        editing = .adding(exercise, programDayId: day.id, position: pool.count)
+    }
 
     private func setAvailability(_ availability: ExerciseAvailability, item: PoolItemEntry) {
         do { try model.setAvailability(availability, item: item.id, programDayId: day.id) }

@@ -210,7 +210,10 @@ one ad-hoc "today's session" — no `PrescribedWorkout` template picker, no
 container selection, no bout editing (only delete). `WorkoutGuideSeed.seed` is
 now called from `LaboratoryModel.open()` (it never was before — the catalog
 would have been empty at every launch until this). The picker's rows show the
-exercise's bundled demonstration graphic.
+exercise's bundled demonstration graphic. Since 2026-12-24 the picker is the
+exercise library's own browser (body area, muscle, exercise, with search,
+filters and sort) in a sheet, the same one for logging, templates and program
+days; a choice on any of its pages closes it.
 
 **Calorie burn from training load.** No MET or Compendium-derived
 calorie-burn code exists anywhere in this repo (confirmed absent by grep,
@@ -392,8 +395,8 @@ below. Until then a template stored only a name, a `containerType` and notes.
     touched.
 - **Screens:**
   - Templates: the template editor has an **Exercises** list. **Add exercise**
-    opens the catalog, then optional sets, reps, load, duration, distance or
-    rounds, by type. Rows can be edited, reordered and swiped away.
+    opens that exercise picker, then optional sets, reps, load, duration,
+    distance or rounds, by type. Rows can be edited, reordered and swiped away.
   - Training: **Start from a template** offers the live templates.
   - Today's rows: a planned row reads "Planned · …". Tapping a row opens
     `BoutActualsEditor`, the history screen's own editor, now shared, to record

@@ -12,6 +12,19 @@ struct ExerciseLibraryView: View {
     let model: TrainingModel
     var onPick: ((ExerciseCatalogEntry) -> Void)?
 
+    var body: some View {
+        ExerciseBrowser(model: model, action: .open(onLog: onPick))
+            .navigationTitle("Exercises")
+            .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// The exercise browser, for the library and for every picker. It reads the
+/// catalogue, and says so when it cannot. The screen around it sets the title.
+struct ExerciseBrowser: View {
+    let model: TrainingModel
+    let action: ExerciseRowAction
+
     /// Nil until the first read.
     @State private var index: Result<ExerciseIndex, any Error>?
 
@@ -21,7 +34,7 @@ struct ExerciseLibraryView: View {
         ZStack {
             switch index {
             case .success(let index)?:
-                ExerciseBrowseRoot(index: index, model: model, action: .open(onLog: onPick))
+                ExerciseBrowseRoot(index: index, model: model, action: action)
             case .failure?:
                 List {
                     AlmanacProblemNote(text: String(localized: "Could not read the exercise catalogue."))
@@ -31,8 +44,6 @@ struct ExerciseLibraryView: View {
                 ProgressView("Loading exercises")
             }
         }
-        .navigationTitle("Exercises")
-        .navigationBarTitleDisplayMode(.inline)
         .onExerciseIndex(from: model) { index = $0 }
     }
 }
@@ -75,8 +86,7 @@ private struct ExerciseIndexReader: ViewModifier {
 }
 
 /// The browser's first screen: a search field, the exercises done last, and the
-/// body areas. Typing replaces the last two with one flat list of matches. The
-/// screen around it loads the index and sets the title.
+/// body areas. Typing replaces the last two with one flat list of matches.
 struct ExerciseBrowseRoot: View {
     let index: ExerciseIndex
     let model: TrainingModel

@@ -6983,16 +6983,6 @@
         }
       }
     },
-    "No exercises in the catalog yet.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "لا تمارين في الفهرس بعد."
-          }
-        }
-      }
-    },
     "No exercises in the catalogue yet.": {
       "localizations": {
         "ar": {

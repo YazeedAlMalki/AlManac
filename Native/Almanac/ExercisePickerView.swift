@@ -2,75 +2,33 @@ import SwiftUI
 import AlmanacCore
 import UIKit
 
-/// A searchable list of catalog exercises. Pushed from `LogBoutView`; pops
-/// itself on selection via `onSelect` rather than owning navigation state
-/// itself.
+/// "Choose an exercise", for a sheet: the library's own pages, where tapping an
+/// exercise chooses it instead of opening it.
 ///
-/// Each row carries a second, separate action: a chevron that opens the
-/// exercise's logged history rather than selecting it. Tapping the row still
-/// means "log this", which is what the caller came here for, and the history
-/// is a look-back rather than part of that choice — so it gets its own target
-/// instead of turning every row into a two-in-one control.
+/// It brings its own navigation stack, and a choice can be made pages deep in
+/// it, where `dismiss` would only go back one page. So a choice calls
+/// `onSelect` and then `onClose`, and whoever presented the sheet closes it.
+/// Cancel calls `onClose` alone.
+///
+/// A row's second button, the exercise's history, chooses nothing.
 struct ExercisePickerView: View {
     let model: TrainingModel
-    let exercises: [ExerciseCatalogEntry]
     let onSelect: (ExerciseCatalogEntry) -> Void
-
-    @Environment(\.dismiss) private var dismiss
-    @State private var query = ""
-    @State private var historyFor: ExerciseCatalogEntry?
-
-    private var filtered: [ExerciseCatalogEntry] {
-        guard !query.isEmpty else { return exercises }
-        return exercises.filter { $0.name.localizedCaseInsensitiveContains(query) }
-    }
+    let onClose: () -> Void
 
     var body: some View {
-        List {
-            if exercises.isEmpty {
-                Text("No exercises in the catalog yet.").foregroundStyle(.secondary)
-            }
-            ForEach(filtered) { exercise in
-                HStack(spacing: 8) {
-                    Button {
-                        onSelect(exercise)
-                        dismiss()
-                    } label: {
-                        HStack(spacing: 12) {
-                            ExerciseGraphicThumbnail(path: exercise.graphicPath)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(exercise.name).foregroundStyle(.primary)
-                                Text(readable(exercise.prescriptionType))
-                                    .font(.caption).foregroundStyle(.secondary)
-                            }
-                            Spacer(minLength: 0)
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("exercise-row-\(exercise.id)")
-
-                    Button {
-                        historyFor = exercise
-                    } label: {
-                        Image(systemName: "chart.xyaxis.line")
-                            .font(.system(size: 17, weight: .medium))
-                            .foregroundStyle(AlmanacPalette.textSecondary)
-                            .frame(width: 44, height: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("History for \(exercise.name)")
-                    .accessibilityIdentifier("exercise-history-\(exercise.id)")
+        NavigationStack {
+            ExerciseBrowser(model: model, action: .choose { exercise in
+                onSelect(exercise)
+                onClose()
+            })
+            .navigationTitle("Choose Exercise")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { onClose() }
                 }
             }
-        }
-        .accessibilityIdentifier("exercise-catalog")
-        .searchable(text: $query, prompt: "Search exercises")
-        .navigationTitle("Choose Exercise")
-        .navigationBarTitleDisplayMode(.inline)
-        .navigationDestination(item: $historyFor) { exercise in
-            ExerciseProgressView(model: model, exercise: exercise)
         }
     }
 }
@@ -356,6 +314,8 @@ private struct ExerciseRowLabel: View {
                         .foregroundStyle(AlmanacPalette.textSecondary)
                 }
             }
+            // A button centres a name that wraps, unless told otherwise.
+            .multilineTextAlignment(.leading)
             Spacer(minLength: 0)
         }
     }
