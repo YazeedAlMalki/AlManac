@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ui-focus-${{ github.ref }}
+  group: ui-focus-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
