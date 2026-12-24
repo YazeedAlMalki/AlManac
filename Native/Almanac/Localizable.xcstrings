@@ -2283,6 +2283,16 @@
         }
       }
     },
+    "Also works %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمارين تشمل أيضًا %@"
+          }
+        }
+      }
+    },
     "Amount (g, leave blank if unknown)": {
       "localizations": {
         "ar": {
@@ -3063,6 +3073,16 @@
         }
       }
     },
+    "Clear filters": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مسح عوامل التصفية"
+          }
+        }
+      }
+    },
     "Clear selection": {
       "localizations": {
         "ar": {
@@ -3369,6 +3389,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "تعذّر تحميل الاتجاهات"
+          }
+        }
+      }
+    },
+    "Could not read the exercise catalogue.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّرت قراءة فهرس التمارين."
           }
         }
       }
@@ -4069,6 +4099,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "تم"
+          }
+        }
+      }
+    },
+    "Done before": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سبق أداؤها"
           }
         }
       }
@@ -6653,6 +6693,16 @@
         }
       }
     },
+    "Most done": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأكثر أداءً"
+          }
+        }
+      }
+    },
     "Most work in a session": {
       "localizations": {
         "ar": {
@@ -6689,16 +6739,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "يتأخّر"
-          }
-        }
-      }
-    },
-    "Muscle groups": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "المجموعات العضلية"
           }
         }
       }
@@ -6959,6 +6999,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "لا تمارين في الفهرس بعد."
+          }
+        }
+      }
+    },
+    "No exercises match": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا تمارين مطابِقة"
           }
         }
       }
@@ -7679,6 +7729,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "لم يُسجَّل شيء لهذه الجلسة."
+          }
+        }
+      }
+    },
+    "Nothing here is primarily this muscle": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا تمرين هنا يستهدف هذه العضلة أساسًا"
           }
         }
       }
@@ -8993,6 +9053,16 @@
         }
       }
     },
+    "Recently done": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المؤدّاة مؤخرًا"
+          }
+        }
+      }
+    },
     "Recipe name": {
       "localizations": {
         "ar": {
@@ -10189,6 +10259,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "ألم العضلات"
+          }
+        }
+      }
+    },
+    "Sort": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الترتيب"
           }
         }
       }

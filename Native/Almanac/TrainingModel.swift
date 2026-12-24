@@ -152,14 +152,16 @@ final class TrainingModel: ObservableObject {
         refresh()
     }
 
-    /// The catalogue grouped muscle-first, then method of training. Read
-    /// failures return no groups rather than throwing: the caller is a browse
-    /// list, and "nothing to show" is a truthful answer to "the catalogue
-    /// could not be read" only in the sense that it is not a lie about the
-    /// data — an empty catalogue and an unreadable one should not look
-    /// identical, so this is a gap worth revisiting if it ever bites.
-    func muscleGroups() -> [MuscleGroup] {
-        (try? catalogStore?.groupedByMuscleThenEquipment()) ?? []
+    /// The catalogue ready to browse: every exercise, the muscles it also works,
+    /// and when it was last done. Throws, so the browser can tell a catalogue it
+    /// could not read from an empty one.
+    func exerciseIndex() throws -> ExerciseIndex {
+        guard let db, let catalogStore else {
+            throw EditorFailure(message: String(localized: "The database is unavailable."))
+        }
+        return try ExerciseIndex(exercises: catalogStore.all(),
+                                 secondary: catalogStore.secondaryMuscles(),
+                                 usage: ExerciseUsageStore(db: db).usage())
     }
 
     /// One exercise's logged history, oldest session first, for the progress

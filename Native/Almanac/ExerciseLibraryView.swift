@@ -1,101 +1,151 @@
 import SwiftUI
 import AlmanacCore
 
-/// The exercise library as pages inside pages: muscle → method → exercises.
+/// The exercise library as pages inside pages: body area → muscle → exercises.
 ///
 /// The first version was one long list of collapsible sections, which the owner
 /// rejected (2026-09-26): with 16 muscles and up to 17 methods each it read as a
-/// wall. Each level is now its own pushed screen, so a screen only ever answers
-/// one question — which muscle, then which method, then which exercise.
-///
-/// The data is `ExerciseCatalogStore.groupedByMuscleThenEquipment()`, loaded
-/// once at the top and passed down, so drilling in never re-queries. An exercise
-/// with several muscles in `exerciseMuscle` appears under each of them.
+/// wall. Each level is its own pushed screen, so a screen only ever answers one
+/// question. Equipment was a level of its own until 2026-12-24; it is a filter
+/// on a muscle's list now.
 struct ExerciseLibraryView: View {
-    @ObservedObject var model: TrainingModel
+    let model: TrainingModel
     var onPick: ((ExerciseCatalogEntry) -> Void)?
 
-    @State private var groups: [MuscleGroup] = []
-    @State private var loaded = false
+    /// Nil until the first read.
+    @State private var index: Result<ExerciseIndex, any Error>?
+
+    var body: some View {
+        // The stack stays while its content changes, so `onAppear` means this
+        // screen appeared, not that the list took the spinner's place.
+        ZStack {
+            switch index {
+            case .success(let index)?:
+                ExerciseBrowseRoot(index: index, model: model, action: .open(onLog: onPick))
+            case .failure?:
+                List {
+                    AlmanacProblemNote(text: String(localized: "Could not read the exercise catalogue."))
+                }
+                .almanacModuleSurface()
+            case nil:
+                ProgressView("Loading exercises")
+            }
+        }
+        .navigationTitle("Exercises")
+        .navigationBarTitleDisplayMode(.inline)
+        // On every appearance, so an exercise just logged is under "Recently
+        // done" on the way back.
+        .onAppear { index = Result { try model.exerciseIndex() } }
+    }
+}
+
+/// The browser's first screen: a search field, the exercises done last, and the
+/// body areas. Typing replaces the last two with one flat list of matches. The
+/// screen around it loads the index and sets the title.
+struct ExerciseBrowseRoot: View {
+    let index: ExerciseIndex
+    let model: TrainingModel
+    let action: ExerciseRowAction
+
+    @State private var query = ""
+    @State private var historyFor: ExerciseCatalogEntry?
+
+    /// Every exercise is in some area, so none means an empty catalogue.
+    private var regions: [BodyRegion] {
+        BodyRegion.allCases.filter { !index.muscles(in: $0).isEmpty }
+    }
+
+    private var isSearching: Bool { query.contains { !$0.isWhitespace } }
 
     var body: some View {
         List {
-            if !loaded {
-                ProgressView("Loading exercises").frame(maxWidth: .infinity)
-            } else if groups.isEmpty {
+            if regions.isEmpty {
                 Text("No exercises in the catalogue yet.")
+                    .font(AlmanacTypography.font(.body))
                     .foregroundStyle(AlmanacPalette.textSecondary)
+            } else if isSearching {
+                searchResults
             } else {
-                ForEach(groups) { group in
-                    NavigationLink {
-                        MuscleMethodsView(model: model, group: group, onPick: onPick)
-                    } label: {
-                        LibraryRow(title: group.muscle,
-                                   detail: group.hasSecondaryOnly
-                                       ? "Nothing here is primarily this muscle"
-                                       : nil,
-                                   count: group.byEquipment.reduce(0) { $0 + $1.exercises.count })
+                recentlyDone
+                Section {
+                    ForEach(regions, id: \.self) { region in
+                        link(to: region)
                     }
-                    .accessibilityIdentifier("muscle-\(group.muscle)")
                 }
             }
         }
-        .navigationTitle("Muscle groups")
-        .navigationBarTitleDisplayMode(.inline)
-        .almanacModuleSurface()
-        .task {
-            guard !loaded else { return }
-            groups = model.muscleGroups()
-            loaded = true
+        .accessibilityIdentifier("exercise-catalog")
+        // Always shown: a field that waits to be pulled down is one people miss.
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
+                    prompt: "Search exercises")
+        .navigationDestination(item: $historyFor) { exercise in
+            ExerciseProgressView(model: model, exercise: exercise)
         }
+        .almanacModuleSurface()
+    }
+
+    @ViewBuilder
+    private var searchResults: some View {
+        let found = index.results(muscle: nil, filter: ExerciseFilter(text: query), sort: .name).primary
+        if found.isEmpty {
+            Text("No exercises match")
+                .font(AlmanacTypography.font(.body))
+                .foregroundStyle(AlmanacPalette.textSecondary)
+        } else {
+            ExerciseRows(exercises: found, model: model, action: action, historyFor: $historyFor)
+        }
+    }
+
+    @ViewBuilder
+    private var recentlyDone: some View {
+        let recent = index.recent(limit: 5)
+        if !recent.isEmpty {
+            Section("Recently done") {
+                ExerciseRows(exercises: recent, model: model, action: action, historyFor: $historyFor)
+            }
+        }
+    }
+
+    private func link(to region: BodyRegion) -> some View {
+        let muscles = index.muscles(in: region)
+        return NavigationLink {
+            // Chest and Core are one muscle each: a page with one row on it
+            // would be a wasted tap.
+            if muscles.count == 1 {
+                ExerciseListPage(index: index, muscle: muscles[0].muscle, model: model, action: action)
+            } else {
+                RegionPage(region: region, index: index, model: model, action: action)
+            }
+        } label: {
+            LibraryRow(title: region.displayName, detail: nil, count: index.count(in: region))
+        }
+        .accessibilityIdentifier("region-\(region.rawValue)")
     }
 }
 
-/// Second page: the methods of training for one muscle.
-private struct MuscleMethodsView: View {
-    @ObservedObject var model: TrainingModel
-    let group: MuscleGroup
-    var onPick: ((ExerciseCatalogEntry) -> Void)?
+/// Second page: the muscles of one body area.
+private struct RegionPage: View {
+    let region: BodyRegion
+    let index: ExerciseIndex
+    let model: TrainingModel
+    let action: ExerciseRowAction
 
     var body: some View {
         List {
-            ForEach(group.byEquipment) { method in
+            ForEach(index.muscles(in: region), id: \.muscle) { entry in
                 NavigationLink {
-                    MethodExercisesView(model: model, muscle: group.muscle,
-                                        method: method, onPick: onPick)
+                    ExerciseListPage(index: index, muscle: entry.muscle, model: model, action: action)
                 } label: {
-                    LibraryRow(title: method.equipment, detail: nil,
-                               count: method.exercises.count)
+                    LibraryRow(title: muscleDisplayName(entry.muscle),
+                               detail: entry.count == 0
+                                   ? String(localized: "Nothing here is primarily this muscle")
+                                   : nil,
+                               count: entry.count)
                 }
-                .accessibilityIdentifier("method-\(method.equipment)")
+                .accessibilityIdentifier("muscle-\(entry.muscle)")
             }
         }
-        .navigationTitle(group.muscle)
-        .navigationBarTitleDisplayMode(.inline)
-        .almanacModuleSurface()
-    }
-}
-
-/// Third page: the exercises for one muscle and one method.
-private struct MethodExercisesView: View {
-    @ObservedObject var model: TrainingModel
-    let muscle: String
-    let method: EquipmentGroup
-    var onPick: ((ExerciseCatalogEntry) -> Void)?
-
-    var body: some View {
-        List {
-            ForEach(method.exercises) { exercise in
-                NavigationLink {
-                    ExerciseDetailPage(model: model, exercise: exercise, onPick: onPick)
-                } label: {
-                    Text(exercise.name)
-                        .foregroundStyle(AlmanacPalette.textPrimary)
-                }
-                .accessibilityIdentifier("exercise-row-\(exercise.id)")
-            }
-        }
-        .navigationTitle("\(muscle) · \(method.equipment)")
+        .navigationTitle(region.displayName)
         .navigationBarTitleDisplayMode(.inline)
         .almanacModuleSurface()
     }
@@ -104,7 +154,7 @@ private struct MethodExercisesView: View {
 /// Last page: one exercise — its history and graph, and the way to log it.
 /// Putting "Log this" here rather than on the row means a tap on an exercise
 /// always does the same thing (open it), and logging is a deliberate second tap.
-private struct ExerciseDetailPage: View {
+struct ExerciseDetailPage: View {
     @ObservedObject var model: TrainingModel
     let exercise: ExerciseCatalogEntry
     var onPick: ((ExerciseCatalogEntry) -> Void)?
@@ -129,9 +179,15 @@ private struct LibraryRow: View {
     let title: String
     let detail: String?
     let count: Int
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline) {
+        // At the accessibility sizes the count goes underneath: beside it, the
+        // name is left a column narrower than its own words.
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+        layout {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(AlmanacTypography.font(.body))
@@ -142,7 +198,7 @@ private struct LibraryRow: View {
                         .foregroundStyle(AlmanacPalette.textSecondary)
                 }
             }
-            Spacer(minLength: 12)
+            .frame(maxWidth: .infinity, alignment: .leading)
             Text("\(count)")
                 .font(AlmanacTypography.font(.data).monospacedDigit())
                 .foregroundStyle(AlmanacPalette.textSecondary)
