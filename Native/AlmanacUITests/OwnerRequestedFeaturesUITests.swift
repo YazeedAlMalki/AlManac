@@ -275,37 +275,50 @@ final class OwnerRequestedFeaturesUITests: XCTestCase {
     /// largest text size, for a person to look at. It asserts only that each
     /// page was reached.
     func testTemporaryBrowseScreenshots() {
-        photographBrowse("ar", journal: "المفكرة", training: "التدريب",
-                         arguments: ["-AppleLanguages", "(ar)", "-AppleLocale", "ar_SA"])
+        let arabic = ["-AppleLanguages", "(ar)", "-AppleLocale", "ar_SA"]
+        let largest = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+                       "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        photographSearch("ar", journal: "المفكرة", training: "التدريب", arguments: arabic)
+        photographBrowse("ar", journal: "المفكرة", training: "التدريب", arguments: arabic)
         photographPicker("ar", journal: "المفكرة", training: "التدريب",
                          log: "تسجيل التدريب", choose: "اختر تمرينًا")
-        photographBrowse("ax5", journal: "Journal", training: "Training",
-                         arguments: ["-AppleLanguages", "(en)", "-AppleLocale", "en_US",
-                                     "-UIPreferredContentSizeCategoryName",
-                                     "UICTContentSizeCategoryAccessibilityXXXL"])
+        photographSearch("ax5", journal: "Journal", training: "Training", arguments: largest)
+        photographBrowse("ax5", journal: "Journal", training: "Training", arguments: largest)
         photographPicker("ax5", journal: "Journal", training: "Training",
                          log: "Log training", choose: "Choose an exercise")
     }
 
+    /// The library's results for "face pull": the muscle beside the equipment,
+    /// and drawings with a photo. In a launch of its own, so that nothing
+    /// after it depends on leaving a search.
+    private func photographSearch(_ name: String, journal: String, training: String, arguments: [String]) {
+        launchOnTraining(name, journal: journal, training: training, arguments: arguments)
+        _ = app.waitUntil(timeout: 1.5) { false }
+        let library = app.element("exercise-library-link")
+        XCTAssertTrue(app.reveal(library), "\(name): no exercise-library-link to search from")
+        app.waitUntilSettled(library)
+        library.tap()
+
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 10), "\(name): the library has no search field")
+        field.tap()
+        // The return key puts the keyboard away, which would hide most results.
+        field.typeText("face pull\n")
+        XCTAssertTrue(libraryRow(where: "label CONTAINS 'Face Pull'").waitForExistence(timeout: 5),
+                      "\(name): the search found no Face Pull")
+        keepScreenshot("browse-\(name)-0-search")
+    }
+
     /// Root > Arms > Biceps > "Done before", one screenshot of each.
     private func photographBrowse(_ name: String, journal: String, training: String, arguments: [String]) {
-        app.terminate()
-        app.launchArguments = arguments
-        app.launch()
-        let tab = app.buttons["tab-journal"]
-        XCTAssertTrue(tab.waitForExistence(timeout: 15), "\(name): no bottom bar")
-        tab.tap()
-        XCTAssertTrue(app.navigationBars[journal].waitForExistence(timeout: 10), "\(name): Journal did not open")
-        let module = app.buttons[training]
-        XCTAssertTrue(app.reveal(module), "\(name): no Training row")
-        module.tap()
+        launchOnTraining(name, journal: journal, training: training, arguments: arguments)
 
         for (page, id) in [("1-root", "exercise-library-link"), ("2-region", "region-arms"),
                            ("3-muscle", "muscle-Biceps")] {
             // The page before is still sliding away when its link is tapped.
             _ = app.waitUntil(timeout: 1.5) { false }
             let link = app.element(id)
-            XCTAssertTrue(app.reveal(link), "\(name): no \(id)")
+            XCTAssertTrue(id == "region-arms" ? dragIntoView(id) : app.reveal(link), "\(name): no \(id)")
             app.waitUntilSettled(link)
             link.tap()
             keepScreenshot("browse-\(name)-\(page)")
@@ -330,6 +343,40 @@ final class OwnerRequestedFeaturesUITests: XCTestCase {
         keepScreenshot("browse-\(name)-5-no-match")
     }
 
+    /// A fresh launch, left on the Training screen.
+    private func launchOnTraining(_ name: String, journal: String, training: String, arguments: [String]) {
+        app.terminate()
+        app.launchArguments = arguments
+        app.launch()
+        let tab = app.buttons["tab-journal"]
+        XCTAssertTrue(tab.waitForExistence(timeout: 15), "\(name): no bottom bar")
+        tab.tap()
+        XCTAssertTrue(app.navigationBars[journal].waitForExistence(timeout: 10), "\(name): Journal did not open")
+        let module = app.buttons[training]
+        XCTAssertTrue(app.reveal(module), "\(name): no Training row")
+        module.tap()
+    }
+
+    /// Brings a row of the browser's first page between the search field and the
+    /// bottom bar with short, slow drags. Not `reveal`: at the largest size its
+    /// flick goes past Arms, and its way back starts on the search field, which
+    /// moves nothing. The page has just opened at its top, so the row can only
+    /// be further down, and a drag is shorter than the space between the two, so
+    /// it cannot carry the row past.
+    private func dragIntoView(_ id: String) -> Bool {
+        let row = app.buttons[id], field = app.searchFields.firstMatch
+        // Above the bar, which takes the last 116 points of the screen.
+        let floor = app.frame.height * 0.8
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75))
+        let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.52))
+        for _ in 0..<20 {
+            if row.exists, row.frame.midY > field.frame.maxY + 8, row.frame.midY < floor { return true }
+            // Held at the end, so that letting go does not throw the list.
+            start.press(forDuration: 0.1, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.2)
+        }
+        return false
+    }
+
     /// Training > Log training > Choose an exercise, in the launch before it:
     /// the picker's first page, then its Biceps page.
     private func photographPicker(_ name: String, journal: String, training: String,
@@ -351,7 +398,8 @@ final class OwnerRequestedFeaturesUITests: XCTestCase {
         for id in ["region-arms", "muscle-Biceps"] {
             _ = app.waitUntil(timeout: 1.5) { false }
             let link = app.element(id)
-            XCTAssertTrue(app.reveal(link), "\(name): no \(id) in the picker")
+            XCTAssertTrue(id == "region-arms" ? dragIntoView(id) : app.reveal(link),
+                          "\(name): no \(id) in the picker")
             link.tap()
         }
         XCTAssertTrue(app.element("filter-done").waitForExistence(timeout: 5),
