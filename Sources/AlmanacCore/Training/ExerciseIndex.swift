@@ -95,8 +95,8 @@ public struct ExerciseIndex: Sendable {
     private func sorted(_ exercises: [ExerciseCatalogEntry], by sort: ExerciseSort) -> [ExerciseCatalogEntry] {
         switch sort {
         case .name: return exercises
-        // Never done compares as the empty date, or zero times, so it goes last.
-        case .recentlyDone: return descending(exercises) { usage[$0.id]?.lastDate ?? "" }
+        // Never done compares as zero, below any place or count, so it goes last.
+        case .recentlyDone: return descending(exercises) { usage[$0.id]?.lastOrder ?? 0 }
         case .mostDone: return descending(exercises) { usage[$0.id]?.sessionCount ?? 0 }
         }
     }
@@ -110,7 +110,7 @@ public struct ExerciseIndex: Sendable {
             .map(\.exercise)
     }
 
-    /// The last exercises done, newest first, then by name.
+    /// The last exercises done, the latest first.
     public func recent(limit: Int) -> [ExerciseCatalogEntry] {
         Array(sorted(all.filter { usage[$0.id] != nil }, by: .recentlyDone).prefix(limit))
     }

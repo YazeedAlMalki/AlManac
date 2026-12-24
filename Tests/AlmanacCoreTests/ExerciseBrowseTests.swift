@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import AlmanacCore
 
@@ -100,8 +101,8 @@ struct ExerciseBrowseTests {
         try add("Never")
         let doneDip = try add("Dip", "Triceps", also: ["Biceps"])
         try add("Skullcrusher", "Triceps", also: ["Biceps"])
-        let usage = [done: ExerciseUsage(sessionCount: 1, lastDate: "2026-12-01"),
-                     doneDip: ExerciseUsage(sessionCount: 1, lastDate: "2026-12-01")]
+        let usage = [done: ExerciseUsage(sessionCount: 1, lastDate: "2026-12-01", lastOrder: 1),
+                     doneDip: ExerciseUsage(sessionCount: 1, lastDate: "2026-12-01", lastOrder: 2)]
 
         let results = try index(usage: usage).results(
             muscle: "Biceps", filter: ExerciseFilter(doneOnly: true), sort: .name)
@@ -109,8 +110,8 @@ struct ExerciseBrowseTests {
         #expect(results.secondary.map(\.name) == ["Dip"])
     }
 
-    private func done(_ count: Int, _ date: String) -> ExerciseUsage {
-        ExerciseUsage(sessionCount: count, lastDate: date)
+    private func done(_ count: Int, _ date: String, order: Int = 1) -> ExerciseUsage {
+        ExerciseUsage(sessionCount: count, lastDate: date, lastOrder: order)
     }
 
     @Test func namesIgnoreCaseAndTiesGoByID() throws {
@@ -131,7 +132,8 @@ struct ExerciseBrowseTests {
         try add("Mike Never")
         let newest = try add("Yankee Newest")
 
-        let results = try index(usage: [older: done(9, "2026-11-01"), newest: done(1, "2026-12-01")])
+        let results = try index(usage: [older: done(9, "2026-11-01", order: 1),
+                                         newest: done(1, "2026-12-01", order: 2)])
             .results(muscle: "Biceps", filter: ExerciseFilter(), sort: .recentlyDone)
         #expect(results.primary.map(\.name) == ["Yankee Newest", "Alpha Older", "Mike Never", "Zulu Never"])
     }
@@ -228,16 +230,77 @@ struct ExerciseBrowseTests {
                 == ["reps_bodyweight", "distance", "hold_stretch"])
     }
 
-    @Test func recentIsNewestFirstThenByName() throws {
+    /// The order decides, not the name, even on one date; the name only where
+    /// the order says nothing.
+    @Test func recentIsLastDoneFirstThenByName() throws {
         let zulu = try add("Zulu")
         let alpha = try add("Alpha")
         let old = try add("Old", "Chest")
+        let ancient = try add("Ancient")
         try add("Never")
-        let index = try index(usage: [zulu: done(1, "2026-12-01"), alpha: done(1, "2026-12-01"),
-                                      old: done(7, "2026-01-01")])
+        let index = try index(usage: [zulu: done(1, "2026-12-01", order: 3),
+                                      alpha: done(1, "2026-12-01", order: 2),
+                                      old: done(7, "2026-01-01", order: 1),
+                                      ancient: done(1, "2026-01-01", order: 1)])
 
-        #expect(index.recent(limit: 5).map(\.name) == ["Alpha", "Zulu", "Old"])
-        #expect(index.recent(limit: 1).map(\.name) == ["Alpha"])
+        #expect(index.recent(limit: 5).map(\.name) == ["Zulu", "Alpha", "Ancient", "Old"])
+        #expect(index.recent(limit: 1).map(\.name) == ["Zulu"])
+    }
+
+    /// One day's exercises share a date, and only the last few are shown, so
+    /// the day alone would leave the one just logged off the list.
+    @Test func recentFollowsTheOrderWithinADay() throws {
+        let clock = FixedClock(Date(timeIntervalSince1970: 1_800_000_000))
+        let sessions = WorkoutSessionStore(db: db, clock: clock)
+        let bouts = WorkoutBoutStore(db: db, clock: clock)
+        func log(_ exercise: Int64, in session: Int64) throws {
+            clock.advance(by: 60)
+            try bouts.log(WorkoutBoutDraft(sessionId: session, exerciseCatalogId: exercise,
+                                            prescriptionType: "reps_load", actualReps: 5))
+        }
+
+        // The template's row is there before anything is done, and filled in last.
+        let facePull = try add("Face Pull")
+        let templates = PrescribedWorkoutStore(db: db, clock: clock)
+        let template = try templates.create(name: "Finisher", containerType: "straight_sets")
+        try templates.setItems([PrescribedWorkoutItemDraft(
+            exerciseCatalogId: facePull, prescriptionType: "reps_load", prescribedReps: 12)], for: template)
+        let applied = try TemplateApplier(db: db, clock: clock).applyToDay(template: template, date: "2026-12-24")
+        let planned = try #require(applied.boutIds.first)
+
+        let squat = try add("Squat"), bench = try add("Bench"), row = try add("Row")
+        for exercise in [squat, bench, row, try add("Dip"), try add("Lunge"), try add("Curl"), bench] {
+            try log(exercise, in: applied.sessionId)
+        }
+        // Written up late: saved after the others, done days before them.
+        try log(try add("Arnold Press"), in: try sessions.log(WorkoutSessionDraft(date: "2026-12-20")))
+        clock.advance(by: 60)
+        try bouts.updateActuals(WorkoutBoutDraft(sessionId: applied.sessionId, exerciseCatalogId: facePull,
+                                                  prescriptionType: "reps_load", actualReps: 12), id: planned)
+        try add("Alpha Never")
+
+        let index = try index(usage: ExerciseUsageStore(db: db).usage())
+        #expect(index.recent(limit: 5).map(\.name) == ["Face Pull", "Bench", "Curl", "Lunge", "Dip"])
+        #expect(index.results(muscle: "Biceps", filter: ExerciseFilter(), sort: .recentlyDone).primary.map(\.name)
+                == ["Face Pull", "Bench", "Curl", "Lunge", "Dip", "Row", "Squat", "Arnold Press", "Alpha Never"])
+    }
+
+    /// Saves are stamped to the second, so two can share a stamp. The row added
+    /// last then counts as done last.
+    @Test func savesInOneSecondGoByRow() throws {
+        let clock = FixedClock(Date(timeIntervalSince1970: 1_800_000_000))
+        let sessions = WorkoutSessionStore(db: db, clock: clock)
+        let bouts = WorkoutBoutStore(db: db, clock: clock)
+        let first = try sessions.log(WorkoutSessionDraft(date: "2026-12-24"))
+        let second = try sessions.log(WorkoutSessionDraft(date: "2026-12-24"))
+        // Not in session order either, so nothing but the row's id gives this order.
+        for (name, session) in [("Mike", second), ("Zulu", first), ("Alpha", second)] {
+            try bouts.log(WorkoutBoutDraft(sessionId: session, exerciseCatalogId: try add(name),
+                                            prescriptionType: "reps_load", actualReps: 5))
+        }
+
+        let index = try index(usage: ExerciseUsageStore(db: db).usage())
+        #expect(index.recent(limit: 5).map(\.name) == ["Alpha", "Zulu", "Mike"])
     }
 
     /// Usage outlives a deleted exercise; the index only shows what it was given.
@@ -245,7 +308,7 @@ struct ExerciseBrowseTests {
         let gone = try add("Gone")
         let kept = try add("Kept")
         try store.delete(id: gone)
-        let index = try index(usage: [gone: done(3, "2026-12-20"), kept: done(1, "2026-12-01")])
+        let index = try index(usage: [gone: done(3, "2026-12-20", order: 2), kept: done(1, "2026-12-01")])
 
         #expect(index.recent(limit: 1).map(\.name) == ["Kept"])
         #expect(index.results(muscle: nil, filter: ExerciseFilter(doneOnly: true), sort: .mostDone)

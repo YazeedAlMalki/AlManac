@@ -31,7 +31,7 @@ struct ExerciseUsageStoreTests {
                                                 prescriptionType: "reps_load", actualReps: 5))
         }
 
-        #expect(try usageStore.usage() == [squat: ExerciseUsage(sessionCount: 2, lastDate: "2026-09-17")])
+        #expect(try usageStore.usage() == [squat: ExerciseUsage(sessionCount: 2, lastDate: "2026-09-17", lastOrder: 3)])
     }
 
     @Test("A bout with a plan and nothing done is not counted")
@@ -99,6 +99,6 @@ struct ExerciseUsageStoreTests {
         }
         try sessionStore.delete(id: deleted)
 
-        #expect(try usageStore.usage() == [squat: ExerciseUsage(sessionCount: 1, lastDate: "2026-09-10")])
+        #expect(try usageStore.usage() == [squat: ExerciseUsage(sessionCount: 1, lastDate: "2026-09-10", lastOrder: 1)])
     }
 }
