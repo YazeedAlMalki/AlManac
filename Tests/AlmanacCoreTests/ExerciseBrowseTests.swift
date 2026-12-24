@@ -78,6 +78,17 @@ struct ExerciseBrowseTests {
         #expect(try names(ExerciseFilter(text: "pull-up")) == ["D\u{E9}velopp\u{E9} Pull-up"])
     }
 
+    /// The iOS keyboard types a curly apostrophe; the catalogue has straight ones.
+    @Test func eitherApostropheFindsTheOther() throws {
+        try add("Farmer's Walk")
+        try add("Child\u{2019}s Pose")
+
+        #expect(try names(ExerciseFilter(text: "farmer\u{2019}s")) == ["Farmer's Walk"])
+        #expect(try names(ExerciseFilter(text: "farmer's")) == ["Farmer's Walk"])
+        #expect(try names(ExerciseFilter(text: "child's")) == ["Child\u{2019}s Pose"])
+        #expect(try names(ExerciseFilter(text: "childs")) == [])
+    }
+
     @Test func equipmentOrTypeAnd() throws {
         try add("A", equipment: "Cable")
         try add("B", equipment: "Barbell")

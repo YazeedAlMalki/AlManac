@@ -75,14 +75,15 @@ public struct ExerciseIndex: Sendable {
 
     /// `muscle: nil` is the whole catalogue, with nothing under `secondary`.
     public func results(muscle: String?, filter: ExerciseFilter, sort: ExerciseSort) -> ExerciseResults {
-        let words = filter.text.split(whereSeparator: \.isWhitespace)
+        let words = Self.straightApostrophes(filter.text).split(whereSeparator: \.isWhitespace)
         func matching(_ exercises: [ExerciseCatalogEntry]) -> [ExerciseCatalogEntry] {
             sorted(exercises.filter { exercise in
                 (filter.equipment.isEmpty || filter.equipment.contains(Self.equipment(of: exercise)))
                     && (filter.types.isEmpty || filter.types.contains(exercise.prescriptionType))
                     && (!filter.doneOnly || usage[exercise.id] != nil)
                     && words.allSatisfy {
-                        exercise.name.range(of: $0, options: [.caseInsensitive, .diacriticInsensitive]) != nil
+                        Self.straightApostrophes(exercise.name)
+                            .range(of: $0, options: [.caseInsensitive, .diacriticInsensitive]) != nil
                     }
             }, by: sort)
         }
@@ -137,6 +138,12 @@ public struct ExerciseIndex: Sendable {
     private func everything(for muscle: String?) -> [ExerciseCatalogEntry] {
         guard let muscle else { return all }
         return (byPrimary[muscle] ?? []) + (bySecondary[muscle] ?? [])
+    }
+
+    /// The keyboard types a curly apostrophe where the catalogue has a straight
+    /// one, so a search compares both as straight.
+    private static func straightApostrophes(_ text: String) -> String {
+        text.replacingOccurrences(of: "\u{2019}", with: "'")
     }
 
     private static func equipment(of exercise: ExerciseCatalogEntry) -> String {
