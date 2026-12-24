@@ -215,6 +215,15 @@ exercise library's own browser (body area, muscle, exercise, with search,
 filters and sort) in a sheet, the same one for logging, templates and program
 days; a choice on any of its pages closes it.
 
+**The library and the Training screen, as of 2026-12-24.** The library goes
+body area, muscle, exercises, each a page of its own; an area with one muscle
+opens its list at once. A muscle's list filters by equipment, type and "Done
+before", sorts by name, recently done or most done, and lists the exercises that
+only also work the muscle apart, under "Also works ...". The first page has a
+search field over every exercise and up to five "Recently done". The Training
+screen shows today's load and today's rows, then "Workouts" (Start workout, Start
+from a template, Templates) and "Library" (Browse exercises, Training history).
+
 **Calorie burn from training load.** No MET or Compendium-derived
 calorie-burn code exists anywhere in this repo (confirmed absent by grep,
 not merely undocumented) — blocked on an unresolved licensing question
@@ -395,7 +404,7 @@ below. Until then a template stored only a name, a `containerType` and notes.
     touched.
 - **Screens:**
   - Templates: the template editor has an **Exercises** list. **Add exercise**
-    opens that exercise picker, then optional sets, reps, load, duration,
+    opens the exercise picker, then optional sets, reps, load, duration,
     distance or rounds, by type. Rows can be edited, reordered and swiped away.
   - Training: **Start from a template** offers the live templates.
   - Today's rows: a planned row reads "Planned · …". Tapping a row opens

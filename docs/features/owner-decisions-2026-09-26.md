@@ -288,6 +288,10 @@ muscle in `ExerciseCatalogStore.insert`, which holds the invariant for every
 write path. Verified against the live simulator database: 302 rows seeded, 0
 categorised exercises missing a row.
 
+**2026-12-24:** equipment became a filter on a muscle's list instead of a level
+of its own; recorded in `CONTEXT.md`, "Finding an exercise: body area, muscle,
+exercise".
+
 ## 11. Fasting mode is a toggle
 
 **Asked:** "toggle (religious fasting/intermittent fasting)" — religious counts
