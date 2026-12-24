@@ -1250,6 +1250,14 @@ Choices made in building it. **None of these has been confirmed.**
   any recorded result, a run timer, or an effort rating
   (`WorkloadComputer.wasPerformed`). A planned row nobody filled in does not
   count. *Overrule by:* changing the query in `ExerciseUsageStore`.
+- **Within a day, "Recently done" goes by when each exercise was last saved**,
+  the latest first: the date alone would tie them. Correcting an exercise
+  logged earlier that day therefore moves it to the top. *Overrule by:*
+  changing the order in `ExerciseUsageStore`'s query.
+- **Search results and "Recently done" name the main muscle after the
+  equipment** ("Cable · Upper Back"), because the catalogue has two "Face Pull"
+  with Cable and two "Inchworm" with Bodyweight. A muscle's own page does not.
+  *Overrule by:* dropping `showsMuscle: true` in `ExerciseLibraryView.swift`.
 - **An area with one muscle opens its list at once** (Chest, Core, and Other,
   which holds only Mobility in the shipped catalogue), with no page holding a
   single row. *Overrule by:* removing the one-muscle case in
