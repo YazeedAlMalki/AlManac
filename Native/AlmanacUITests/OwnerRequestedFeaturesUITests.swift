@@ -185,7 +185,7 @@ final class OwnerRequestedFeaturesUITests: XCTestCase {
         XCTAssertTrue(firstRow.waitForExistence(timeout: 5),
                       "\(first) was logged over the library and is not under \"Recently done\"")
 
-        openMuscle("Calves", in: "Legs", region: "region-legs")
+        app.openMuscle("Calves", in: "Legs", region: "region-legs")
         let done = app.element("filter-done")
         XCTAssertTrue(app.reveal(done), "a muscle's list offers no \"Done before\" filter")
         done.tap()
@@ -218,7 +218,7 @@ final class OwnerRequestedFeaturesUITests: XCTestCase {
         deleteTodaysBouts(of: [name], mustExist: false)
 
         openLibrary()
-        openMuscle("Calves", in: "Legs", region: "region-legs")
+        app.openMuscle("Calves", in: "Legs", region: "region-legs")
         let row = libraryRow(where: "label CONTAINS '\(name)'")
         XCTAssertTrue(app.reveal(row), "Calves does not list \(name)")
         app.waitUntilSettled(row)
@@ -280,8 +280,8 @@ final class OwnerRequestedFeaturesUITests: XCTestCase {
     /// form as it was.
     func testPickingFromDrillDownReturnsToTheForm() {
         openPickerFromTheLogForm()
-        openMuscle("Biceps", in: "Arms", region: "region-arms")
-        let exercise = pickerExercise(0)
+        app.openMuscle("Biceps", in: "Arms", region: "region-arms")
+        let exercise = app.pickerExercise(0)
         XCTAssertTrue(app.reveal(exercise.row), "\(exercise.name) cannot be reached in the picker")
         exercise.row.tap()
         assertTheLogFormShows(exercise.name)
@@ -334,8 +334,8 @@ final class OwnerRequestedFeaturesUITests: XCTestCase {
     /// library's rows have none, so no library test can cover it.
     func testAHistoryInThePickerLeadsBackToTheChoice() {
         openPickerFromTheLogForm()
-        openMuscle("Biceps", in: "Arms", region: "region-arms")
-        let lookedAt = pickerExercise(0), chosen = pickerExercise(1)
+        app.openMuscle("Biceps", in: "Arms", region: "region-arms")
+        let lookedAt = app.pickerExercise(0), chosen = app.pickerExercise(1)
         XCTAssertTrue(app.reveal(lookedAt.history), "\(lookedAt.name)'s history button cannot be reached")
         lookedAt.history.tap()
 
@@ -766,7 +766,7 @@ final class OwnerRequestedFeaturesUITests: XCTestCase {
     /// Training > Browse exercises > Arms > Biceps.
     private func openBiceps() {
         openLibrary()
-        openMuscle("Biceps", in: "Arms", region: "region-arms")
+        app.openMuscle("Biceps", in: "Arms", region: "region-arms")
     }
 
     private func openLibrary() {
@@ -791,21 +791,6 @@ final class OwnerRequestedFeaturesUITests: XCTestCase {
         choose.tap()
         XCTAssertTrue(app.navigationBars["Choose Exercise"].waitForExistence(timeout: 10),
                       "the exercise picker did not open")
-    }
-
-    /// The `index`th exercise on the picker's page: its row, its history button,
-    /// and its name, which only the history button's label gives without the
-    /// equipment after it.
-    private func pickerExercise(_ index: Int) -> (row: XCUIElement, history: XCUIElement, name: String) {
-        let prefix = "exercise-history-", spoken = "History for "
-        let button = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", prefix))
-            .element(boundBy: index)
-        XCTAssertTrue(button.waitForExistence(timeout: 5),
-                      "the picker's page has no history button number \(index + 1)")
-        let identifier = button.identifier, label = button.label
-        XCTAssertTrue(label.hasPrefix(spoken), "a history button does not say whose it is: \(label)")
-        return (app.buttons["exercise-row-\(identifier.dropFirst(prefix.count))"], app.buttons[identifier],
-                String(label.dropFirst(spoken.count)))
     }
 
     /// The log form's exercise row once `name` is chosen: the name, then the
@@ -847,22 +832,6 @@ final class OwnerRequestedFeaturesUITests: XCTestCase {
         XCTAssertTrue(row.waitForExistence(timeout: 10), "\(name) is missing from the exercise picker")
         row.tap()
         assertTheLogFormShows(name)
-    }
-
-    /// From the browser's first page, in the library or in a picker, checking
-    /// that each tap pushes a page titled with what was tapped.
-    private func openMuscle(_ muscle: String, in area: String, region: String) {
-        let areaRow = app.element(region)
-        XCTAssertTrue(app.reveal(areaRow), "the exercise browser does not list \(area)")
-        areaRow.tap()
-        XCTAssertTrue(app.navigationBars[area].waitForExistence(timeout: 10),
-                      "tapping \(area) did not push a page of its muscles")
-
-        let muscleRow = app.element("muscle-\(muscle)")
-        XCTAssertTrue(app.reveal(muscleRow), "\(area) does not list \(muscle)")
-        muscleRow.tap()
-        XCTAssertTrue(app.navigationBars[muscle].waitForExistence(timeout: 10),
-                      "tapping \(muscle) did not push a page of its exercises")
     }
 
     /// Searches the open browser. The comma is what VoiceOver reads between the

@@ -170,6 +170,33 @@ final class TrainingProgramUITests: XCTestCase {
         }, "finishing the session did not advance the rotation")
     }
 
+    /// The day's picker has the library's pages. A choice made three pages deep
+    /// closes all of them and opens the pool editor for that exercise, which
+    /// then joins the day. The day is never started, so nothing is logged.
+    func testAProgramDayExerciseIsPickedByBodyArea() {
+        openPrograms()
+        let dayLabel = unique("Body area day")
+        ensureDay(named: dayLabel)
+        openDay(named: dayLabel)
+
+        let addExercise = app.element("add-pool-exercise")
+        XCTAssertTrue(app.reveal(addExercise), "the day offers no way to add an exercise")
+        addExercise.tap()
+        XCTAssertTrue(app.navigationBars["Choose Exercise"].waitForExistence(timeout: 5),
+                      "the exercise catalog did not open")
+        app.openMuscle("Biceps", in: "Arms", region: "region-arms")
+        let exercise = app.pickerExercise(0)
+        XCTAssertTrue(app.reveal(exercise.row), "\(exercise.name) cannot be reached in the picker")
+        exercise.row.tap()
+
+        let save = app.buttons["save-pool-item"]
+        XCTAssertTrue(save.waitForExistence(timeout: 5), "the pool editor did not open")
+        save.tap()
+        XCTAssertTrue(save.waitForNonExistence(timeout: 5), "saving the pool item did not close the editor")
+        XCTAssertTrue(app.navigationBars[dayLabel].exists, "saving the pool item did not return to the day")
+        XCTAssertTrue(app.reveal(app.staticTexts[exercise.name]), "the day does not list \(exercise.name)")
+    }
+
     // MARK: - 7.10 / 7.11: the readiness question, with a score to answer it
 
     /// Choosing **Yes** scales the session for today's band, and every field

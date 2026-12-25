@@ -105,6 +105,44 @@ final class TrainingHistoryUITests: XCTestCase {
         }
     }
 
+    /// The template editor's picker has the library's pages. A choice made three
+    /// pages deep closes all of them and opens the numbers for that exercise,
+    /// which then joins the template's list. The template is not saved.
+    func testATemplateExerciseIsPickedByBodyArea() {
+        openTraining()
+        let link = app.buttons["training-templates-link"]
+        XCTAssertTrue(app.reveal(link), "Templates is missing from the Training screen")
+        app.waitUntilSettled(link)
+        link.tap()
+        app.buttons["Add template"].tap()
+        let editor = app.navigationBars["New template"]
+        XCTAssertTrue(editor.waitForExistence(timeout: 5), "the template editor did not open")
+
+        let add = app.element("template-add-exercise")
+        XCTAssertTrue(app.reveal(add), "the template editor offers no way to add an exercise")
+        add.tap()
+        XCTAssertTrue(app.navigationBars["Choose Exercise"].waitForExistence(timeout: 5),
+                      "the exercise catalog did not open")
+        app.openMuscle("Biceps", in: "Arms", region: "region-arms")
+        let exercise = app.pickerExercise(0)
+        let id = exercise.row.identifier.dropFirst("exercise-row-".count)
+        XCTAssertTrue(app.reveal(exercise.row), "\(exercise.name) cannot be reached in the picker")
+        exercise.row.tap()
+
+        let save = app.element("template-item-save")
+        XCTAssertTrue(save.waitForExistence(timeout: 5), "the exercise's numbers did not open")
+        XCTAssertTrue(app.staticTexts[exercise.name].waitForExistence(timeout: 5),
+                      "the numbers that opened are not for \(exercise.name)")
+        save.tap()
+        XCTAssertTrue(save.waitForNonExistence(timeout: 5), "adding the exercise did not close its editor")
+        let item = app.buttons["template-item-\(id)"]
+        XCTAssertTrue(item.waitForExistence(timeout: 5), "\(exercise.name) is not in the template's list")
+        XCTAssertTrue(item.label.contains(exercise.name), "the template lists another exercise: \(item.label)")
+
+        editor.buttons["Cancel"].tap()
+        XCTAssertTrue(editor.waitForNonExistence(timeout: 5), "the template editor did not close")
+    }
+
     // MARK: - Applying a template (owner, 2026-10-06)
 
     /// A template's exercises become today's starting point, and the session

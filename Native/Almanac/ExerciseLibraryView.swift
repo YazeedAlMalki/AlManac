@@ -254,5 +254,7 @@ private struct LibraryRow: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(title), \(count) exercises")
+        // The label replaces the combined text, and the note with it.
+        .accessibilityValue(detail ?? "")
     }
 }

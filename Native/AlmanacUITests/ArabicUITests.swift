@@ -88,7 +88,9 @@ final class ArabicUITests: XCTestCase {
     /// Deletes today's bouts of `exercise`, if any, on the open Training screen.
     private func deleteTodaysBouts(of exercise: String, in app: XCUIApplication) {
         let bout = todaysBout(of: exercise, in: app)
-        while bout.waitForExistence(timeout: 3) {
+        // The list is lazy, so a row below the visible part has to be scrolled
+        // to. A few swipes: usually there is none, and that is the slow answer.
+        while bout.waitForExistence(timeout: 3) || app.reveal(bout, maxSwipes: 4) {
             XCTAssertTrue(app.reveal(bout), "today's \(exercise) cannot be reached")
             app.waitUntilSettled(bout)
             let identifier = bout.identifier
