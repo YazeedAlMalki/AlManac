@@ -25,6 +25,9 @@ import AlmanacCore
 struct ExerciseProgressGraphsView: View {
     let db: Database?
     let exercise: ExerciseCatalogEntry
+    /// What the page around this has read. The graphs read their own points,
+    /// and read them again when this changes.
+    let history: [ExerciseProgressPoint]
 
     @State private var mode: EquipmentVariantDisplay = .separate
     @State private var showsWeight = true
@@ -57,6 +60,7 @@ struct ExerciseProgressGraphsView: View {
         }
         .task { load() }
         .onChange(of: mode) { _, _ in load() }
+        .onChange(of: history) { load() }
     }
 
     // MARK: - Controls

@@ -10,10 +10,9 @@ import AlmanacCore
 /// on a muscle's list now.
 struct ExerciseLibraryView: View {
     let model: TrainingModel
-    var onPick: ((ExerciseCatalogEntry) -> Void)?
 
     var body: some View {
-        ExerciseBrowser(model: model, action: .open(onLog: onPick))
+        ExerciseBrowser(model: model, action: .open)
             .navigationTitle("Exercises")
             .navigationBarTitleDisplayMode(.inline)
     }
@@ -201,22 +200,25 @@ private struct RegionPage: View {
 /// Last page: one exercise — its history and graph, and the way to log it.
 /// Putting "Log this" here rather than on the row means a tap on an exercise
 /// always does the same thing (open it), and logging is a deliberate second tap.
+/// The form opens over this page, which is still there when it closes.
 struct ExerciseDetailPage: View {
-    @ObservedObject var model: TrainingModel
+    let model: TrainingModel
     let exercise: ExerciseCatalogEntry
-    var onPick: ((ExerciseCatalogEntry) -> Void)?
+
+    @State private var logging = false
 
     var body: some View {
         ExerciseProgressView(model: model, exercise: exercise)
             .safeAreaInset(edge: .bottom) {
-                if let onPick {
-                    Button("Log this exercise") { onPick(exercise) }
-                        .buttonStyle(AlmanacPrimaryButtonStyle())
-                        .padding(.horizontal, AlmanacMetrics.screenInset)
-                        .padding(.vertical, 12)
-                        .background(AlmanacPalette.canvas)
-                        .accessibilityIdentifier("log-this-exercise")
-                }
+                Button("Log this exercise") { logging = true }
+                    .buttonStyle(AlmanacPrimaryButtonStyle())
+                    .padding(.horizontal, AlmanacMetrics.screenInset)
+                    .padding(.vertical, 12)
+                    .background(AlmanacPalette.canvas)
+                    .accessibilityIdentifier("log-this-exercise")
+            }
+            .sheet(isPresented: $logging) {
+                LogBoutView(model: model, preselected: exercise)
             }
     }
 }

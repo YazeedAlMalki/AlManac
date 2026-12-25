@@ -19,7 +19,7 @@ import AlmanacCore
 /// (`almanac-tech-spec-v1_0.md` §types), which is exactly the trap a naive
 /// "is this going up?" chart falls into.
 struct ExerciseProgressView: View {
-    let model: TrainingModel
+    @ObservedObject var model: TrainingModel
     let exercise: ExerciseCatalogEntry
 
     @State private var history: [ExerciseProgressPoint] = []
@@ -35,7 +35,7 @@ struct ExerciseProgressView: View {
                 } else if history.isEmpty {
                     emptyState
                 } else {
-                    ExerciseProgressGraphsView(db: model.database, exercise: exercise)
+                    ExerciseProgressGraphsView(db: model.database, exercise: exercise, history: history)
                     figures
                     AlmanacSectionHeader(title: String(localized: "Logged"), detail: String(localized: "\(history.count) sessions"))
                     AlmanacCard {
@@ -58,10 +58,15 @@ struct ExerciseProgressView: View {
         .almanacModuleSurface()
         .navigationTitle(exercise.name)
         .navigationBarTitleDisplayMode(.inline)
-        .task {
-            history = model.progress(for: exercise.id)
-            loaded = true
-        }
+        .onAppear { load() }
+        // Training can be logged over this page, from its own form or from
+        // Quick Log, and a sheet that closes makes no page appear again.
+        .onChange(of: model.todaysBouts) { load() }
+    }
+
+    private func load() {
+        history = model.progress(for: exercise.id)
+        loaded = true
     }
 
     // MARK: - Pieces

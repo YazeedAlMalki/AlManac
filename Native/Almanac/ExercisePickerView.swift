@@ -36,7 +36,7 @@ struct ExercisePickerView: View {
 /// What tapping an exercise does: the library opens its page, a picker chooses
 /// it.
 enum ExerciseRowAction {
-    case open(onLog: ((ExerciseCatalogEntry) -> Void)?)
+    case open
     case choose((ExerciseCatalogEntry) -> Void)
 }
 
@@ -253,10 +253,10 @@ struct ExerciseRows: View {
         // The switch is around the loops, not in one: every row of a loop is
         // then the same kind of view, which keeps a list of a thousand lazy.
         switch action {
-        case .open(let onLog):
+        case .open:
             ForEach(exercises) { exercise in
                 NavigationLink {
-                    ExerciseDetailPage(model: model, exercise: exercise, onPick: onLog)
+                    ExerciseDetailPage(model: model, exercise: exercise)
                 } label: {
                     ExerciseRowLabel(exercise: exercise, showsMuscle: showsMuscle)
                 }

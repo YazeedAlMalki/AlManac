@@ -205,6 +205,59 @@ final class OwnerRequestedFeaturesUITests: XCTestCase {
         deleteTodaysBouts(of: [first, second], mustExist: true)
     }
 
+    /// "Log this exercise" opens the form on that exercise, and the page under
+    /// it follows what is saved: from its own form, and from Quick Log over it.
+    ///
+    /// A cancelled form logs nothing, and what the page chose does not reach
+    /// the empty form behind Training's "+".
+    ///
+    /// The bouts are deleted at both ends, for the reasons
+    /// `testTheLibraryFollowsWhatIsLoggedOverIt` gives.
+    func testLogThisExerciseLogsAndThePageFollows() {
+        let name = "Barbell Seated Calf Raise"
+        deleteTodaysBouts(of: [name], mustExist: false)
+
+        openLibrary()
+        openMuscle("Calves", in: "Legs", region: "region-legs")
+        let row = libraryRow(where: "label CONTAINS '\(name)'")
+        XCTAssertTrue(app.reveal(row), "Calves does not list \(name)")
+        app.waitUntilSettled(row)
+        row.tap()
+        let nothingLogged = app.staticTexts["No history yet"]
+        XCTAssertTrue(nothingLogged.waitForExistence(timeout: 10), "\(name) has a history before it was logged")
+
+        logFromItsOwnPage(name, closingWith: "Cancel")
+        XCTAssertTrue(nothingLogged.exists, "cancelling the form logged \(name)")
+
+        logFromItsOwnPage(name, closingWith: "Save")
+        XCTAssertTrue(nothingLogged.waitForNonExistence(timeout: 5),
+                      "\(name) was logged over its page, which still says there is no history")
+        assertTheExercisePageCounts(1)
+
+        // Hidden before the next log: following it must not put the graph back.
+        let loadGraph = app.switches["show-weight-graph"]
+        XCTAssertTrue(app.reveal(loadGraph, direction: .down), "the page cannot hide its load graph")
+        loadGraph.tapSwitchControl()
+        XCTAssertTrue(app.waitUntil(timeout: 5) { loadGraph.value as? String == "0" }, "Load did not turn off")
+
+        logFromItsOwnPage(name, closingWith: "Save")
+        assertTheExercisePageCounts(2)
+        XCTAssertEqual(loadGraph.value as? String, "0", "logging again turned the load graph back on")
+
+        logThroughQuickLog(name)
+        assertTheExercisePageCounts(3)
+
+        deleteTodaysBouts(of: [name], mustExist: true)
+
+        app.buttons["Log training"].tap()
+        let form = app.navigationBars["Log Training"]
+        XCTAssertTrue(form.waitForExistence(timeout: 5), "\"+\" on Training did not open the log form")
+        XCTAssertTrue(app.buttons["Choose an exercise"].waitForExistence(timeout: 5),
+                      "\"+\" on Training opened a form that is already filled in")
+        form.buttons["Cancel"].tap()
+        XCTAssertTrue(form.waitForNonExistence(timeout: 5), "the log form did not close")
+    }
+
     /// Two exercises in the catalogue are "Face Pull" with Cable. In a list of
     /// every muscle's exercises only the muscle tells them apart.
     func testASearchTellsLookalikesApartInTheLibrary() {
@@ -870,6 +923,28 @@ final class OwnerRequestedFeaturesUITests: XCTestCase {
         let close = app.buttons["Close"]
         if close.waitForExistence(timeout: 3) { close.tap() }
         XCTAssertTrue(app.staticTexts["Quick log"].waitForNonExistence(timeout: 5), "Quick Log did not close")
+    }
+
+    /// Taps "Log this exercise" on `name`'s own page, checks that the form is
+    /// on `name`, and closes it with `button`.
+    private func logFromItsOwnPage(_ name: String, closingWith button: String) {
+        let log = app.buttons["log-this-exercise"]
+        XCTAssertTrue(log.waitForExistence(timeout: 5), "\(name)'s page offers no way to log it")
+        log.tap()
+        let form = app.navigationBars["Log Training"]
+        XCTAssertTrue(form.waitForExistence(timeout: 5), "\"Log this exercise\" did not open the log form")
+        assertTheLogFormShows(name)
+        form.buttons[button].tap()
+        XCTAssertTrue(form.waitForNonExistence(timeout: 5), "the log form did not close with \(button)")
+    }
+
+    /// The open exercise's page has `count` bouts, in its list and in its graph
+    /// of reps, which reads them for itself.
+    private func assertTheExercisePageCounts(_ count: Int) {
+        XCTAssertTrue(app.staticTexts[count == 1 ? "1 session" : "\(count) sessions"].waitForExistence(timeout: 5),
+                      "the page's list does not show \(count) logged")
+        XCTAssertTrue(app.staticTexts["\(count) logged"].waitForExistence(timeout: 5),
+                      "the page's graph does not show \(count) logged")
     }
 
     /// Deletes today's bouts of `names` on the Training screen. Without

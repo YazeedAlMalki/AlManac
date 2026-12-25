@@ -7,7 +7,6 @@ struct TrainingDashboardView: View {
     @ObservedObject var programModel: ProgramModel
     private let embedded: Bool
     @State private var logging = false
-    @State private var pendingExercise: ExerciseCatalogEntry?
     @State private var choosingTemplate = false
     /// The template picked in the chooser, applied once the chooser has gone —
     /// so the "add after?" question is never raised over a closing sheet.
@@ -88,9 +87,7 @@ struct TrainingDashboardView: View {
                 // user browsing by muscle should not have to know they have to
                 // open a form first.
                 NavigationLink {
-                    ExerciseLibraryView(model: model) { exercise in
-                        pendingExercise = exercise
-                    }
+                    ExerciseLibraryView(model: model)
                 } label: {
                     Label("Browse exercises", systemImage: "square.grid.2x2")
                 }
@@ -109,9 +106,7 @@ struct TrainingDashboardView: View {
         .almanacModuleSurface()
         .toolbar { Button("Log training", systemImage: "plus") { logging = true } }
         .sheet(isPresented: $logging) {
-            LogBoutView(model: model, preselected: pendingExercise) {
-                pendingExercise = nil
-            }
+            LogBoutView(model: model)
         }
         .sheet(isPresented: $choosingTemplate, onDismiss: {
             if let template = chosenTemplate {
