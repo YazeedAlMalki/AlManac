@@ -241,6 +241,38 @@ final class OwnerRequestedFeaturesUITests: XCTestCase {
         assertTheLogFormShows(exercise.name)
     }
 
+    /// The form keeps a load when the exercise changes but does not save it for
+    /// a bodyweight one, so it must not count it as volume there either. Going
+    /// back to the first exercise shows the load again.
+    ///
+    /// Both names are the catalogue's own: "Machine Bench Press" is
+    /// `reps_load`, "Suspended Push-Up" is `reps_bodyweight`.
+    func testALoadHiddenByAChangeOfExerciseIsNotShownAsVolume() {
+        let loaded = "Machine Bench Press", bodyweight = "Suspended Push-Up"
+        openPickerFromTheLogForm()
+        chooseBySearch(loaded)
+        let volume = app.staticTexts["Volume"]
+        // Its label also reads out the row's texts, so only the start is fixed.
+        let load = app.steppers.matching(NSPredicate(format: "label BEGINSWITH 'Load'")).firstMatch
+        XCTAssertTrue(app.reveal(load), "\(loaded) offers no load")
+        load.buttons["Increment"].tap()
+        XCTAssertTrue(volume.waitForExistence(timeout: 5), "a load does not show a volume")
+        XCTAssertEqual(load.value as? String, "1 kilograms")
+
+        changeExercise(from: loaded, to: bodyweight)
+        XCTAssertTrue(load.waitForNonExistence(timeout: 5), "\(bodyweight) still asks for a load")
+        XCTAssertTrue(volume.waitForNonExistence(timeout: 5),
+                      "\(bodyweight) shows a volume from a load that is hidden and not saved")
+
+        changeExercise(from: bodyweight, to: loaded)
+        XCTAssertTrue(app.reveal(load), "\(loaded) offers no load after changing back to it")
+        XCTAssertEqual(load.value as? String, "1 kilograms", "changing the exercise and back lost the load")
+
+        let form = app.navigationBars["Log Training"]
+        form.buttons["Cancel"].tap()
+        XCTAssertTrue(form.waitForNonExistence(timeout: 5), "the log form did not close")
+    }
+
     /// Looking back at an exercise is a detour from choosing one. The history
     /// opens over the muscle's page, choosing nothing, and the way back leads to
     /// that page, where an exercise can still be chosen.
@@ -740,6 +772,28 @@ final class OwnerRequestedFeaturesUITests: XCTestCase {
         XCTAssertFalse(app.buttons["Choose an exercise"].exists, "the log form still asks for an exercise")
         XCTAssertTrue(app.navigationBars["Log Training"].buttons["Save"].isEnabled,
                       "\(name) was chosen and the log form cannot be saved")
+    }
+
+    /// Opens the picker again from the log form's exercise row.
+    private func changeExercise(from old: String, to new: String) {
+        let row = formRow(for: old)
+        XCTAssertTrue(app.reveal(row, direction: .down), "the log form's row for \(old) cannot be reached")
+        row.tap()
+        XCTAssertTrue(app.navigationBars["Choose Exercise"].waitForExistence(timeout: 10),
+                      "the exercise picker did not open again")
+        chooseBySearch(new)
+    }
+
+    /// Finds `name` with the open picker's search and chooses it.
+    private func chooseBySearch(_ name: String) {
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "the exercise picker has no search field")
+        field.tap()
+        field.typeText(name)
+        let row = libraryRow(where: "label BEGINSWITH '\(name)'")
+        XCTAssertTrue(row.waitForExistence(timeout: 10), "\(name) is missing from the exercise picker")
+        row.tap()
+        assertTheLogFormShows(name)
     }
 
     /// From the browser's first page, in the library or in a picker, checking

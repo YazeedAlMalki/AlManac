@@ -144,7 +144,6 @@ struct LogBoutView: View {
         case "reps_bodyweight":
             setPicker
             repStepper
-            volumeReadout
         case "distance":
             TextField("Distance (m)", text: $distanceText).keyboardType(.decimalPad)
             optionalSetsField
@@ -199,9 +198,9 @@ struct LogBoutView: View {
     }
 
     /// The load the bout will add to today's total, shown while logging rather
-    /// than only afterwards on the dashboard. Nil — not zero — when the
-    /// numbers don't combine into a volume, so a bodyweight set never claims
-    /// to be "0 kg" of work.
+    /// than only afterwards on the dashboard. Only for a type that shows the
+    /// load: one typed for an earlier exercise stays in the form, hidden and not
+    /// saved. Nothing — not "0 kg" — until a load is set.
     @ViewBuilder
     private var volumeReadout: some View {
         if let tonnage = boutTonnageKg {
