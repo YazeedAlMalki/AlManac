@@ -91,8 +91,10 @@ The template test `testApplyingATemplateFillsTodayAndStaysEditable` failed on a
 simulator holding entries from earlier runs, with and without this work, and
 passed on a clean one.
 
-**Not run when this was written:** the whole UI suite on this version (GitHub
-runs it on push), a real iPhone, and VoiceOver by ear.
+GitHub then ran the app build, the core tests and the whole UI suite on
+`6ffd33c` (run 51749838216), and all three passed.
+
+**Not run:** a real iPhone, and VoiceOver by ear.
 
 ## 2026-12-24 — Training organisation: body area, muscle, exercise
 
