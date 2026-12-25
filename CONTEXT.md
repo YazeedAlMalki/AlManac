@@ -1250,7 +1250,8 @@ Choices made in building it. **None of these has been confirmed.**
   any recorded result, a run timer, or an effort rating
   (`WorkloadComputer.wasPerformed`). A planned row nobody filled in does not
   count, and is not in the exercise's own history either. *Overrule by:*
-  changing `WorkloadComputer.performedSQL`, which both queries use.
+  changing `WorkloadComputer.wasPerformed` and `performedSQL` together: today's
+  load and "Planned" use the first, the two queries the second.
 - **Within a day, "Recently done" goes by when each exercise was last saved**,
   the latest first: the date alone would tie them. Correcting an exercise
   logged earlier that day therefore moves it to the top. *Overrule by:*

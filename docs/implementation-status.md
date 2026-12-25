@@ -63,8 +63,8 @@ Older faults:
 - The log form saves only the fields the chosen exercise shows, and a load
   hidden by a change of exercise no longer shows as volume.
 - A planned exercise that was never done is not in that exercise's history.
-- In Arabic, a row with no numbers names its type in Arabic, on the Training
-  screen and in training history. Foam rolling said "Release".
+- In Arabic, a row with no numbers on the Training screen names its type in
+  Arabic. Foam rolling said "Release".
 
 Left by the training organisation work:
 
@@ -78,6 +78,21 @@ Left by the training organisation work:
 **Open.** The exercise lists are still re-read on each return to the browser's
 first page (34 ms in a container). The owner chose to measure it on an iPhone
 before deciding (2026-12-25).
+
+### What ran
+
+| Check | On | Result |
+|---|---|---|
+| `swift test` (macOS) | `bc7f0b1`, with `master` merged | 453 XCTest (1 skipped) and 1,339 Swift Testing passed |
+| App build for the simulator | `bc7f0b1` | Succeeded |
+| The new UI tests and the ones around them | iPhone 16e simulator, before the merge of `master` | Passed |
+
+The template test `testApplyingATemplateFillsTodayAndStaysEditable` failed on a
+simulator holding entries from earlier runs, with and without this work, and
+passed on a clean one.
+
+**Not run when this was written:** the whole UI suite on this version (GitHub
+runs it on push), a real iPhone, and VoiceOver by ear.
 
 ## 2026-12-24 — Training organisation: body area, muscle, exercise
 
