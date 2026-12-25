@@ -46,6 +46,31 @@ struct ExerciseBrowseTests {
         #expect(biceps.secondary.map(\.name) == [])
     }
 
+    @Test func secondaryMuscleNamesAreTrimmed() throws {
+        let row = try add("Row", "Back")
+        // Two spellings of one muscle are one, and a blank name is none.
+        let pull = try add("Pull", "Back")
+        let index = ExerciseIndex(exercises: try store.all(),
+                                  secondary: [row: [" Biceps "], pull: ["Biceps", "Biceps\n", "  "]], usage: [:])
+
+        #expect(index.results(muscle: "Biceps", filter: ExerciseFilter(), sort: .name)
+            .secondary.map(\.name) == ["Pull", "Row"])
+        #expect(index.muscles(in: .arms).map(\.muscle) == ["Biceps"])
+        #expect(index.muscles(in: .other).map(\.muscle) == [])
+    }
+
+    @Test func aSecondaryThatIsThePrimaryWithSpacesIsNotRepeated() throws {
+        let id = try add("Curl")
+        let index = ExerciseIndex(exercises: try store.all(), secondary: [id: [" Biceps"]], usage: [:])
+
+        let biceps = index.results(muscle: "Biceps", filter: ExerciseFilter(), sort: .name)
+        #expect(biceps.primary.map(\.name) == ["Curl"])
+        #expect(biceps.secondary.map(\.name) == [])
+        #expect(index.muscles(in: .arms).map(\.muscle) == ["Biceps"])
+        // Untrimmed, it would be a muscle of its own, and unknown ones go here.
+        #expect(index.muscles(in: .other).map(\.muscle) == [])
+    }
+
     @Test func noMuscleMeansEveryExerciseAndNoSecondary() throws {
         try add("Bench", "Chest", also: ["Triceps"])
         try add("Mystery", nil)
@@ -220,6 +245,16 @@ struct ExerciseBrowseTests {
         #expect(index.equipmentOptions(muscle: "Biceps", keeping: []) == ["Barbell", "cable", "Wall", "Unspecified"])
         #expect(index.equipmentOptions(muscle: nil, keeping: [])
                 == ["Barbell", "cable", "Machine", "Wall", "Unspecified"])
+    }
+
+    /// A set's order changes from one to the next, so one index would not show it.
+    @Test func equipmentDifferingOnlyInCaseHasOneOrder() throws {
+        try add("A", equipment: "cable")
+        try add("B", equipment: "Cable")
+
+        for _ in 0..<20 {
+            #expect(try index().equipmentOptions(muscle: "Biceps", keeping: []) == ["Cable", "cable"])
+        }
     }
 
     @Test func selectedOptionWithNoMatchIsKept() throws {

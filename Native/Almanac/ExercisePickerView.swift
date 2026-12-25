@@ -316,8 +316,7 @@ private struct ExerciseRowLabel: View {
 
     /// Nil for a value that is missing or blank.
     private func name(of stored: String?, _ displayName: (String) -> String) -> String? {
-        let stored = stored?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        return stored.isEmpty ? nil : displayName(stored)
+        tidied(stored).map(displayName)
     }
 
     var body: some View {

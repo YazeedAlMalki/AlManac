@@ -50,7 +50,8 @@ public struct ExerciseIndex: Sendable {
         for exercise in all {
             let main = Self.value(exercise.category, or: "Unassigned")
             byPrimary[main, default: []].append(exercise)
-            for muscle in secondary[exercise.id] ?? [] where muscle != main {
+            // Tidied first, so names that differ only in spaces are one muscle.
+            for muscle in Set((secondary[exercise.id] ?? []).compactMap(tidied)) where muscle != main {
                 bySecondary[muscle, default: []].append(exercise)
             }
         }
@@ -123,7 +124,11 @@ public struct ExerciseIndex: Sendable {
         let present = Set(everything(for: muscle).map(Self.equipment(of:)))
         return present.union(selected).sorted { a, b in
             if a == "Unspecified" || b == "Unspecified" { return b == "Unspecified" && a != b }
-            return a.caseInsensitiveCompare(b) == .orderedAscending
+            switch a.caseInsensitiveCompare(b) {
+            case .orderedAscending: return true
+            case .orderedDescending: return false
+            case .orderedSame: return a < b
+            }
         }
     }
 
@@ -151,9 +156,15 @@ public struct ExerciseIndex: Sendable {
     }
 
     private static func value(_ stored: String?, or missing: String) -> String {
-        let trimmed = stored?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        return trimmed.isEmpty ? missing : trimmed
+        tidied(stored) ?? missing
     }
+}
+
+/// A stored name without the spaces and newlines around it; nil when nothing is
+/// left.
+public func tidied(_ stored: String?) -> String? {
+    let trimmed = stored?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    return trimmed.isEmpty ? nil : trimmed
 }
 
 /// A stored equipment name as shown. The stored value stays English; a name not
