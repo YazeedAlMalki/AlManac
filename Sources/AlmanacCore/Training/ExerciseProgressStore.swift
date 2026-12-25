@@ -32,7 +32,9 @@ public struct ExerciseProgressStore: @unchecked Sendable {
     }
 
     /// An exercise's logged history, oldest session first. Only live
-    /// (not soft-deleted) bouts and sessions are included.
+    /// (not soft-deleted) bouts and sessions are included, and only bouts that
+    /// were performed (`WorkloadComputer.performedSQL`): a plan never done is
+    /// not history.
     public func history(exerciseCatalogId: Int64) throws -> [ExerciseProgressPoint] {
         try history(exerciseCatalogIds: [exerciseCatalogId])[exerciseCatalogId] ?? []
     }
@@ -61,6 +63,7 @@ public struct ExerciseProgressStore: @unchecked Sendable {
         JOIN workoutSession s ON s.id = b.sessionId
         WHERE b.exerciseCatalogId IN (\(placeholders))
           AND b.deletedAt IS NULL AND s.deletedAt IS NULL
+          AND \(WorkloadComputer.performedSQL)
         ORDER BY s.date, b.id;
         """, unique.map { SQLValue.integer($0) })
 

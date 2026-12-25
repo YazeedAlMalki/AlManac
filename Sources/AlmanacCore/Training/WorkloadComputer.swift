@@ -55,12 +55,21 @@ public struct WorkoutLoadSummary: Sendable, Hashable {
 /// Trusts its input: filtering out soft-deleted bouts is
 /// `WorkoutBoutStore.bouts(sessionId:)`'s job, not this function's.
 public enum WorkloadComputer {
-    /// True when anything about the bout was recorded as done.
+    /// True when anything about the bout was recorded as done. `performedSQL`
+    /// is the same rule for a query: change the two together.
     public static func wasPerformed(_ bout: WorkoutBoutEntry) -> Bool {
         bout.actualSets != nil || bout.actualReps != nil || bout.actualLoadKg != nil
             || bout.actualDurationSeconds != nil || bout.actualDistanceMeters != nil
             || bout.actualRounds != nil || bout.elapsedSeconds != nil || bout.rpe != nil
     }
+
+    /// `wasPerformed` as a SQL condition, for the stores that filter in the
+    /// query. The query must alias `workoutBout` as `b`.
+    static let performedSQL = """
+        COALESCE(b.actualSets, b.actualReps, b.actualLoadKg,
+                 b.actualDurationSeconds, b.actualDistanceMeters, b.actualRounds,
+                 b.elapsedSeconds, b.rpe) IS NOT NULL
+        """
 
     public static func summary(for bouts: [WorkoutBoutEntry]) -> WorkoutLoadSummary {
         var tonnage: Double?

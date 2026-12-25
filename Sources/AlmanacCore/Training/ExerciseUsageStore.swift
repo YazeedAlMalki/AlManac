@@ -29,8 +29,7 @@ public struct ExerciseUsageStore: @unchecked Sendable {
     /// cannot ask once per row. Exercises never done are absent.
     ///
     /// Done means a live bout in a live session that was performed, as
-    /// `WorkloadComputer.wasPerformed` defines it: the query mirrors that list,
-    /// so change the two together. A plan alone is not enough.
+    /// `WorkloadComputer.performedSQL` defines it. A plan alone is not enough.
     ///
     /// Within a day, last means saved last: a template's rows exist before they
     /// are done, so the order they were created in says nothing. `updatedAt`
@@ -45,9 +44,7 @@ public struct ExerciseUsageStore: @unchecked Sendable {
             FROM workoutBout b
             JOIN workoutSession s ON s.id = b.sessionId
             WHERE b.deletedAt IS NULL AND s.deletedAt IS NULL
-              AND COALESCE(b.actualSets, b.actualReps, b.actualLoadKg,
-                           b.actualDurationSeconds, b.actualDistanceMeters, b.actualRounds,
-                           b.elapsedSeconds, b.rpe) IS NOT NULL
+              AND \(WorkloadComputer.performedSQL)
         )
         GROUP BY exerciseCatalogId;
         """)
