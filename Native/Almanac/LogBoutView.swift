@@ -131,6 +131,8 @@ struct LogBoutView: View {
         PrescriptionKind(rawValue: prescriptionType)?.displayName ?? readable(prescriptionType)
     }
 
+    /// `BoutActuals.shown(for:)` mirrors this table to decide what is saved:
+    /// change both together.
     @ViewBuilder
     private func detailFields(for prescriptionType: String) -> some View {
         switch prescriptionType {
@@ -242,14 +244,19 @@ struct LogBoutView: View {
         // the repeat-multiplier types carry it only when one was chosen.
         let isRepsType = selectedExercise.prescriptionType == "reps_load"
             || selectedExercise.prescriptionType == "reps_bodyweight"
+        // Fields hidden by a change of exercise keep their text, so only the
+        // ones shown for this exercise are saved.
+        let actuals = BoutActuals(
+            sets: isRepsType ? sets : repeatSets, reps: reps, loadKg: load > 0 ? load : nil,
+            durationSeconds: Double(userInput: durationText), distanceMeters: Double(userInput: distanceText),
+            rounds: Int(userInput: roundsText)
+        ).shown(for: selectedExercise.prescriptionType)
         do {
             try model.logBout(
                 exercise: selectedExercise,
-                sets: isRepsType ? sets : repeatSets,
-                reps: isRepsType ? reps : nil,
-                loadKg: selectedExercise.prescriptionType == "reps_load" && load > 0 ? load : nil,
-                durationSeconds: Double(userInput: durationText), distanceMeters: Double(userInput: distanceText),
-                rounds: Int(userInput: roundsText), rpe: rpe, notes: optionalText(notes))
+                sets: actuals.sets, reps: actuals.reps, loadKg: actuals.loadKg,
+                durationSeconds: actuals.durationSeconds, distanceMeters: actuals.distanceMeters,
+                rounds: actuals.rounds, rpe: rpe, notes: optionalText(notes))
             onSaved()
             dismiss()
         } catch { self.error = String(describing: error) }
