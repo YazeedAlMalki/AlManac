@@ -26,6 +26,7 @@ final class TrainingHistoryUITests: XCTestCase {
         openTraining()
         let link = app.buttons["training-history-link"]
         XCTAssertTrue(app.reveal(link), "Training history is missing from the Training screen")
+        app.waitUntilSettled(link)
         link.tap()
         XCTAssertTrue(app.navigationBars["Training history"].waitForExistence(timeout: 5))
     }
@@ -36,6 +37,7 @@ final class TrainingHistoryUITests: XCTestCase {
         openTraining()
         let link = app.buttons["training-history-link"]
         XCTAssertTrue(app.reveal(link))
+        app.waitUntilSettled(link)
         link.tap()
         XCTAssertTrue(app.navigationBars["Training history"].waitForExistence(timeout: 5))
 
@@ -51,6 +53,7 @@ final class TrainingHistoryUITests: XCTestCase {
         openTraining()
         let link = app.buttons["training-history-link"]
         XCTAssertTrue(app.reveal(link))
+        app.waitUntilSettled(link)
         link.tap()
 
         let period = app.element("training-review-period")

@@ -18,6 +18,7 @@ struct LogBoutView: View {
     /// picker, the set/rep fields and the volume readout all agree from the
     /// first frame instead of flashing empty and filling in.
     @State private var preselect: ExerciseCatalogEntry?
+    @State private var choosingExercise = false
     @State private var sets = 3
     @State private var reps = 6
     @State private var repeatSets: Int?
@@ -54,20 +55,10 @@ struct LogBoutView: View {
         NavigationStack {
             Form {
                 Section("Exercise") {
-                    NavigationLink {
-                        ExercisePickerView(model: model, exercises: model.exercises) { exercise in
-                            selectedExercise = exercise
-                        }
+                    Button {
+                        choosingExercise = true
                     } label: {
-                        if let selectedExercise {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(selectedExercise.name)
-                                Text(readable(selectedExercise.prescriptionType))
-                                    .font(.caption).foregroundStyle(.secondary)
-                            }
-                        } else {
-                            Text("Choose an exercise").foregroundStyle(.secondary)
-                        }
+                        exerciseRow
                     }
                 }
 
@@ -99,8 +90,45 @@ struct LogBoutView: View {
                 }
             }
             .editorError($error)
+            .sheet(isPresented: $choosingExercise) {
+                ExercisePickerView(model: model,
+                                   onSelect: { selectedExercise = $0 },
+                                   onClose: { choosingExercise = false })
+            }
         }
-        .task { selectedExercise = preselect }
+        // Only onto an empty form: a task can run again when a sheet that hid
+        // the form closes, and must not undo what was chosen in it.
+        .task { if selectedExercise == nil { selectedExercise = preselect } }
+    }
+
+    /// Colours are named because a button would tint its text, and the chevron
+    /// is drawn because only a navigation link brings its own.
+    private var exerciseRow: some View {
+        HStack(spacing: 12) {
+            if let selectedExercise {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(selectedExercise.name)
+                        .foregroundStyle(AlmanacPalette.textPrimary)
+                    Text(typeName(selectedExercise.prescriptionType))
+                        .font(.caption)
+                        .foregroundStyle(AlmanacPalette.textSecondary)
+                }
+                .multilineTextAlignment(.leading)
+            } else {
+                Text("Choose an exercise")
+                    .foregroundStyle(AlmanacPalette.textSecondary)
+            }
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.forward")
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(AlmanacPalette.textSecondary)
+                .accessibilityHidden(true)
+        }
+    }
+
+    /// The exercise's type in the app's language.
+    private func typeName(_ prescriptionType: String) -> String {
+        PrescriptionKind(rawValue: prescriptionType)?.displayName ?? readable(prescriptionType)
     }
 
     @ViewBuilder
@@ -124,7 +152,7 @@ struct LogBoutView: View {
         case "work_in_time", "rounds_for_time":
             TextField("Rounds completed", text: $roundsText).keyboardType(.numberPad)
         default:
-            Text("Logged as notes and RPE only — \(readable(prescriptionType)) has no numeric fields yet.")
+            Text("Logged as notes and RPE only — \(typeName(prescriptionType)) has no numeric fields yet.")
                 .font(.caption).foregroundStyle(.secondary)
         }
     }

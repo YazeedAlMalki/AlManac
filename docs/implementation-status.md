@@ -1,4 +1,5 @@
 # Almanac implementation status
+Updated 2026-12-24 (latest): training organisation (branch `claude/training-organisation`): one exercise browser by body area, muscle and exercise, with filters and sort, in the library and every exercise picker, and a grouped Training screen; not re-scored, and not yet run on a device.
 
 Updated 2026-12-23 (latest): TestFlight blockers fixed (app and widget privacy manifests, Health read text, export compliance), SQLite 3.55.0, and the two restore hardenings merged into one; not re-scored, and not yet run on a device.
 Updated 2026-11-21: the security audit's non-duplicate work merged onto master (restore refuses a foreign schema, SQLite built without FTS5 and extension loading, Almanac's own Bristol wording, a privacy notice, export and erase in Settings); not re-scored, and not yet run on a device.
@@ -46,6 +47,43 @@ Quick Log are also live.
 The canonical product requirements are now `docs/brd-v1_6.md`. The v1.5
 Monthly Achievement Calendar is superseded by the v1.6 Activity Rings Calendar
 and is not a current implementation target.
+
+## 2026-12-24 — Training organisation: body area, muscle, exercise
+
+**Outcome.** An exercise is found by body area, then muscle, then name, with
+filters (equipment, type, done before) and a remembered sort. The library and
+every "choose exercise" screen use the same browser. The Training screen is
+grouped into Workouts and Library. No migration, and no change to exercise ids
+or stored values. The tracker is **not re-scored**. Plan:
+`docs/superpowers/plans/2026-12-24-training-organisation.md`; decisions:
+`CONTEXT.md`, "Finding an exercise: body area, muscle, exercise".
+
+Two faults found on the way are fixed here: the open library did not follow a
+workout logged over it, and the 302 line drawings were white on white in light
+mode.
+
+### What ran
+
+| Check | On | Result |
+|---|---|---|
+| `swift test` (Linux container) | `5fa92ce` | 443 XCTest and 1,322 Swift Testing passed |
+| CI: core tests, app and widget build | `ee9c9e6` | passed |
+| CI: whole UI suite, split over four machines | `ee9c9e6` | 132 of 132 passed (131, and one temporary screenshot test since removed) |
+| Merge with `master` at `54aa32c` (Linux container, core only) | `0740f8c` | merged cleanly; 452 XCTest (1 skipped) and 1,327 Swift Testing passed |
+| Screenshots looked at: Arabic, and English at the largest text size | `ee9c9e6` | every page readable, every row in reach |
+
+Only the temporary test, its workflow file and this page changed after
+`ee9c9e6`.
+
+### What did not run
+
+- **UNRUN: a real iPhone.** Everything above is a simulator or a container.
+- **UNRUN: VoiceOver.** Labels were read in the code, not listened to.
+- **UNRUN: dark mode** for the line drawings. They use the palette's text
+  colour, which has a dark value.
+- **UNRUN: a native Arabic reader.** 55 new strings are drafts.
+- **UNRUN: speed on a phone.** Loading the index took 34 ms in a debug
+  container.
 
 ## 2026-11-03 — Fresh re-score of `ede0763`; both UI failures root-caused
 

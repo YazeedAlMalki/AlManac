@@ -119,6 +119,8 @@ final class TrainingProgramUITests: XCTestCase {
         addExercise.tap()
         XCTAssertTrue(app.navigationBars["Choose Exercise"].waitForExistence(timeout: 5),
                       "the exercise catalog did not open after tapping Add exercise")
+        // Its first page lists body areas. A search puts exercises on it.
+        app.narrowCatalog(to: 1)
         let row = app.firstElement(identifierPrefix: "exercise-row-")
         XCTAssertTrue(app.reveal(row), "the catalog lists no exercises to choose")
         row.tap()
@@ -666,8 +668,8 @@ final class TrainingProgramUITests: XCTestCase {
 
         let startWorkout = app.buttons["training-programs-link"]
         XCTAssertTrue(app.reveal(startWorkout), "Start workout is missing from the Training screen")
-        // The row sits directly above "Templates" in the same List section, so a
-        // tap synthesised from a stale frame would open the template editor and
+        // The row sits directly above "Start from a template" in the same List
+        // section, so a tap synthesised from a stale frame would open that and
         // the assert below would report a missing picker. Wait for the frame to
         // stop moving so the tap hits the row that is actually there.
         XCTAssertTrue(app.waitUntilSettled(startWorkout),

@@ -1221,6 +1221,58 @@ its weekly/monthly phase. The readiness cap is reachable for one-day shifts and
 rotations without creating a saved pattern. Saving in the shift editor now
 reconciles reminders immediately rather than waiting for foreground.
 
+### Finding an exercise: body area, muscle, exercise (2026-12-24)
+
+**Asked by the owner, 2026-12-24:** "Add filters and sort by. Let users drill
+down into muscle groups, e.g. arms > biceps > preacher curl." The plan is
+`docs/superpowers/plans/2026-12-24-training-organisation.md`.
+
+Choices named in the owner's handoff. **None of these has been confirmed in
+the running app.**
+
+- **Equipment is a filter, not a level.** This changes the 2026-09-26 layout
+  "muscle, then method" (`docs/features/owner-decisions-2026-09-26.md`, item
+  10). It is now a filter and the line under each name. *Overrule by:* adding
+  an equipment page between the muscle page and its list.
+- **Preacher curl variants stay separate rows**, one for each record in the
+  catalogue. *Overrule by:* merging them, which needs a rule for whose history
+  a merged row shows.
+- **The broad labels "Back" and "Legs" stay under their own names**, beside
+  the exact muscles in the same body area. *Overrule by:* re-tagging those
+  exercises in the catalogue's source data.
+- **An exercise that works a muscle second is listed apart**, under "Also
+  works ...", below the ones that work it first, and is not in the count.
+  *Overrule by:* joining `ExerciseResults.primary` and `.secondary`.
+
+Choices made in building it. **None of these has been confirmed.**
+
+- **"Done before" means what the training load already calls performed**:
+  any recorded result, a run timer, or an effort rating
+  (`WorkloadComputer.wasPerformed`). A planned row nobody filled in does not
+  count. *Overrule by:* changing the query in `ExerciseUsageStore`.
+- **Within a day, "Recently done" goes by when each exercise was last saved**,
+  the latest first: the date alone would tie them. Correcting an exercise
+  logged earlier that day therefore moves it to the top. *Overrule by:*
+  changing the order in `ExerciseUsageStore`'s query.
+- **Search results and "Recently done" name the main muscle after the
+  equipment** ("Cable · Upper Back"), because the catalogue has two "Face Pull"
+  with Cable and two "Inchworm" with Bodyweight. A muscle's own page does not.
+  *Overrule by:* dropping `showsMuscle: true` in `ExerciseLibraryView.swift`.
+- **An area with one muscle opens its list at once** (Chest, Core, and Other,
+  which holds only Mobility in the shipped catalogue), with no page holding a
+  single row. *Overrule by:* removing the one-muscle case in
+  `ExerciseLibraryView.swift`.
+- **The sort is remembered; the filters are not.** Leaving a muscle's page
+  clears them. *Overrule by:* storing `ExerciseFilter` as the sort is stored.
+- **A muscle name the app does not know goes under Other**, so an exercise
+  never disappears. *Overrule by:* adding the name to `BodyRegion`.
+- **The Training screen is ordered by purpose.** After today's load and today's
+  rows come "Workouts" (Start workout, Start from a template, Templates) and
+  then "Library" (Browse exercises, Training history). The footer about muscle
+  and method is gone. *Overrule by:* reordering the two sections in
+  `TrainingDashboardView.swift`.
+- **The new Arabic strings are drafts**, not reviewed by a native speaker.
+
 ### Weighing
 
 **Meter fraction**:
