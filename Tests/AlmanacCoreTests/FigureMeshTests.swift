@@ -58,6 +58,25 @@ struct FigureMeshTests {
         }
     }
 
+    @Test("The size never turns a corner from one ring to the next",
+          arguments: [(65.0, 130.0), (90, 100), (115, 105), (125, 80)])
+    func theTorsoHasNoCreases(waist: Double, chest: Double) throws {
+        let torso = torso(waist: waist, chest: chest)
+        let neck = try #require(torso.rings.firstIndex { $0.part == .neck })
+        let hips = try #require(torso.rings.firstIndex { $0.part == .hips })
+        let rings = torso.rings[neck...hips].map { ring in
+            let points = Array(torso.positions[ring.start..<ring.start + FigureMesh.pointsPerRing])
+            let edges = points.indices.map { i -> Double in
+                let edge = points[i] - points[(i + 1) % points.count]
+                return Double((edge * edge).sum().squareRoot())
+            }
+            return (height: Double(points[0].y) * 100, tape: edges.reduce(0, +) * 100)
+        }
+        // Centimetres of tape gained or lost for each centimetre of height.
+        let slopes = zip(rings, rings.dropFirst()).map { ($1.tape - $0.tape) / ($0.height - $1.height) }
+        for (above, below) in zip(slopes, slopes.dropFirst()) { #expect(abs(below - above) < 2) }
+    }
+
     @Test("Every piece is a closed surface", arguments: [(65.0, 130.0), (90, 100), (125, 80)])
     func theSurfaceIsClosed(waist: Double, chest: Double) {
         let shape = FigureShape.testBody(waistCm: waist, chestCm: chest)
