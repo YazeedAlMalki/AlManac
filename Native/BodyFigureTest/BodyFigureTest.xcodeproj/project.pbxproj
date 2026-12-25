@@ -1,0 +1,24 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 77;
+	objects = {
+		F10000000000000000000001 = { isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BodyFigureTest.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F10000000000000000000002 = { isa = PBXFileSystemSynchronizedRootGroup; path = App; sourceTree = "<group>"; };
+		F10000000000000000000003 = { isa = PBXFileSystemSynchronizedRootGroup; name = BodyFigure; path = ../../Sources/AlmanacCore/BodyFigure; sourceTree = "<group>"; };
+		F10000000000000000000004 = { isa = PBXGroup; children = (F10000000000000000000002, F10000000000000000000003, F10000000000000000000005); sourceTree = "<group>"; };
+		F10000000000000000000005 = { isa = PBXGroup; children = (F10000000000000000000001); name = Products; sourceTree = "<group>"; };
+		F10000000000000000000006 = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		F10000000000000000000007 = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		F10000000000000000000008 = { isa = PBXNativeTarget; buildConfigurationList = F1000000000000000000000A; buildPhases = (F10000000000000000000006, F10000000000000000000007); buildRules = (); dependencies = (); fileSystemSynchronizedGroups = (F10000000000000000000002, F10000000000000000000003); name = BodyFigureTest; productName = BodyFigureTest; productReference = F10000000000000000000001; productType = "com.apple.product-type.application"; };
+		F10000000000000000000009 = { isa = PBXProject; attributes = { BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 2630; }; buildConfigurationList = F1000000000000000000000B; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base); mainGroup = F10000000000000000000004; productRefGroup = F10000000000000000000005; projectDirPath = ""; projectRoot = ""; targets = (F10000000000000000000008); };
+		F1000000000000000000000A = { isa = XCConfigurationList; buildConfigurations = (F1000000000000000000000C, F1000000000000000000000D); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		F1000000000000000000000B = { isa = XCConfigurationList; buildConfigurations = (F1000000000000000000000E, F1000000000000000000000F); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		F1000000000000000000000C = { isa = XCBuildConfiguration; buildSettings = { CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_CFBundleDisplayName = "Figure Test"; INFOPLIST_KEY_UILaunchScreen_Generation = YES; INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait; MARKETING_VERSION = 0.1.0; PRODUCT_BUNDLE_IDENTIFIER = com.almanac.personal.figuretest; PRODUCT_NAME = "$(TARGET_NAME)"; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = 1; }; name = Debug; };
+		F1000000000000000000000D = { isa = XCBuildConfiguration; buildSettings = { CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_CFBundleDisplayName = "Figure Test"; INFOPLIST_KEY_UILaunchScreen_Generation = YES; INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait; MARKETING_VERSION = 0.1.0; PRODUCT_BUNDLE_IDENTIFIER = com.almanac.personal.figuretest; PRODUCT_NAME = "$(TARGET_NAME)"; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = 1; }; name = Release; };
+		F1000000000000000000000E = { isa = XCBuildConfiguration; buildSettings = { CLANG_ENABLE_MODULES = YES; IPHONEOS_DEPLOYMENT_TARGET = 17.0; ONLY_ACTIVE_ARCH = YES; SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; }; name = Debug; };
+		F1000000000000000000000F = { isa = XCBuildConfiguration; buildSettings = { CLANG_ENABLE_MODULES = YES; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"; SWIFT_COMPILATION_MODE = wholemodule; SWIFT_OPTIMIZATION_LEVEL = "-O"; }; name = Release; };
+	};
+	rootObject = F10000000000000000000009;
+}
