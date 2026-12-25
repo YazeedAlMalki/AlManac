@@ -159,9 +159,8 @@ struct TrainingSessionReviewView: View {
                     .foregroundStyle(AlmanacPalette.textPrimary)
                     .multilineTextAlignment(.trailing)
             }
-            let kind = PrescriptionKind(rawValue: bout.prescriptionType)
             HStack(spacing: 6) {
-                Text(kind?.displayName ?? readable(bout.prescriptionType))
+                Text(prescriptionTypeName(bout.prescriptionType))
                 if let prescribed = prescribedLabel(bout) {
                     Text("·")
                     Text("prescribed \(prescribed)")

@@ -10,9 +10,9 @@ import XCTest
 /// to left, so the reading order Today, Trends, the action, Journal, Settings
 /// runs from the right edge to the left.
 ///
-/// Every other UI suite pins `-AppleLanguages (en)`, so this one launch is the
-/// only Arabic one, and PR #2's ASCII day keys keep it from writing anything the
-/// English suites would then misread.
+/// Arabic comes only from each launch's arguments, so it does not carry over to
+/// the suites that run in English, and PR #2's ASCII day keys keep it from
+/// writing anything the English suites would then misread.
 final class ArabicUITests: XCTestCase {
     func testTheAppRunsInArabicRightToLeft() {
         let app = XCUIApplication()
@@ -39,6 +39,95 @@ final class ArabicUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["المفكرة"].waitForExistence(timeout: 10),
                       "the Journal screen's title is not in Arabic: "
                       + "\(app.navigationBars.allElementsBoundByIndex.map(\.identifier))")
+    }
+
+    /// An exercise's type on a Training row is written by AlmanacCore, not
+    /// spelled out from the stored English value. "Calves-SMR" is a foam-rolling
+    /// exercise (type `release`), which has no numbers, so its row on today says
+    /// only its type. The exercise's own name is stored English.
+    ///
+    /// It writes one bout and deletes it, before checking what its row said, so
+    /// a wrong word does not leave the bout on today.
+    func testAFoamRollingRowIsInArabic() {
+        continueAfterFailure = false
+        let exercise = "Calves-SMR"
+        let app = XCUIApplication()
+        app.launchArguments += ["-AppleLanguages", "(ar)", "-AppleLocale", "ar_SA"]
+        app.launch()
+
+        // Left by an earlier run that stopped halfway.
+        openTraining(app)
+        deleteTodaysBouts(of: exercise, in: app)
+
+        logThroughQuickLog(exercise, in: app)
+
+        openTraining(app)
+        let row = todaysBout(of: exercise, in: app)
+        XCTAssertTrue(app.reveal(row), "\(exercise) was logged and is not on today")
+        let said = row.label
+        deleteTodaysBouts(of: exercise, in: app)
+
+        XCTAssertTrue(said.contains("إرخاء"), "the row does not give its type in Arabic: \(said)")
+        XCTAssertFalse(said.contains("Release"), "the row gives its type in English: \(said)")
+    }
+
+    /// Journal > Training, from a fresh launch.
+    private func openTraining(_ app: XCUIApplication) {
+        openJournalRoot(app)
+        let training = app.buttons["التدريب"]
+        XCTAssertTrue(app.reveal(training), "Training is missing from Journal")
+        training.tap()
+        XCTAssertTrue(app.navigationBars["التدريب"].waitForExistence(timeout: 10), "Training did not open")
+    }
+
+    private func todaysBout(of exercise: String, in app: XCUIApplication) -> XCUIElement {
+        app.buttons.matching(
+            NSPredicate(format: "identifier BEGINSWITH 'today-bout-' AND label CONTAINS %@", exercise)).firstMatch
+    }
+
+    /// Deletes today's bouts of `exercise`, if any, on the open Training screen.
+    private func deleteTodaysBouts(of exercise: String, in app: XCUIApplication) {
+        let bout = todaysBout(of: exercise, in: app)
+        while bout.waitForExistence(timeout: 3) {
+            XCTAssertTrue(app.reveal(bout), "today's \(exercise) cannot be reached")
+            app.waitUntilSettled(bout)
+            let identifier = bout.identifier
+            // Right to left, a row's delete is on its left.
+            bout.swipeRight()
+            let delete = app.buttons["حذف"]
+            XCTAssertTrue(delete.waitForExistence(timeout: 5), "today's \(exercise) offers no delete")
+            delete.tap()
+            XCTAssertTrue(app.buttons[identifier].waitForNonExistence(timeout: 5),
+                          "the deleted \(exercise) is still on today")
+        }
+    }
+
+    /// Quick Log > Training > `exercise` > Save, with what the form opens on.
+    private func logThroughQuickLog(_ exercise: String, in app: XCUIApplication) {
+        app.buttons["quick-log"].tap()
+        let card = app.buttons["quicklog-destination-training"]
+        XCTAssertTrue(card.waitForExistence(timeout: 10), "Quick Log did not open")
+        XCTAssertTrue(app.reveal(card), "Quick Log does not offer training")
+        // Near its top: a card low in the sheet can sit partly under the bar.
+        card.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25)).tap()
+        let form = app.navigationBars["تسجيل التدريب"]
+        XCTAssertTrue(form.waitForExistence(timeout: 10), "the training form did not open")
+
+        app.buttons["اختر تمرينًا"].tap()
+        let picker = app.navigationBars["اختر تمرينًا"]
+        XCTAssertTrue(picker.waitForExistence(timeout: 10), "the exercise picker did not open")
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "the exercise picker has no search field")
+        field.tap()
+        field.typeText(exercise)
+        let choice = app.buttons.matching(
+            NSPredicate(format: "identifier BEGINSWITH 'exercise-row-' AND label CONTAINS %@", exercise)).firstMatch
+        XCTAssertTrue(choice.waitForExistence(timeout: 10), "\(exercise) is missing from the exercise picker")
+        choice.tap()
+        XCTAssertTrue(picker.waitForNonExistence(timeout: 5), "choosing \(exercise) did not close the picker")
+
+        form.buttons["حفظ"].tap()
+        XCTAssertTrue(form.waitForNonExistence(timeout: 5), "the training form did not close after saving")
     }
 
     // MARK: - The screenshot pass

@@ -559,6 +559,10 @@ func dateLabel(_ date: PartialDateTime) -> String {
     date.isKnown ? date.text : String(localized: "Date unknown")
 }
 func readable(_ raw: String) -> String { raw.replacingOccurrences(of: "_", with: " ").capitalized }
+/// An exercise's type in the app's language, from its stored English value.
+func prescriptionTypeName(_ raw: String) -> String {
+    PrescriptionKind(rawValue: raw)?.displayName ?? readable(raw)
+}
 
 extension View {
     /// One error surface for every editor. The alert used to be titled "Could

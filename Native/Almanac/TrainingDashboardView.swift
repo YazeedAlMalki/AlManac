@@ -211,15 +211,15 @@ struct TrainingDashboardView: View {
             return String(localized: "\(count(sets)) x \(count(reps))")
         case "distance":
             let distance = bout.actualDistanceMeters ?? bout.prescribedDistanceMeters
-            return distance.map { String(localized: "\(Int($0)) m") } ?? readable(bout.prescriptionType)
+            return distance.map { String(localized: "\(Int($0)) m") } ?? prescriptionTypeName(bout.prescriptionType)
         case "duration", "time_under_load", "hold_stretch":
             let duration = bout.actualDurationSeconds ?? bout.prescribedDurationSeconds
-            return duration.map(durationLabel) ?? readable(bout.prescriptionType)
+            return duration.map(durationLabel) ?? prescriptionTypeName(bout.prescriptionType)
         case "work_in_time", "rounds_for_time":
             let rounds = bout.actualRounds ?? bout.prescribedRounds
-            return rounds.map { String(localized: "\($0) rounds") } ?? readable(bout.prescriptionType)
+            return rounds.map { String(localized: "\($0) rounds") } ?? prescriptionTypeName(bout.prescriptionType)
         default:
-            return readable(bout.prescriptionType)
+            return prescriptionTypeName(bout.prescriptionType)
         }
     }
 

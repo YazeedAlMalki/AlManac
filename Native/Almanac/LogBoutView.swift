@@ -109,7 +109,7 @@ struct LogBoutView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(selectedExercise.name)
                         .foregroundStyle(AlmanacPalette.textPrimary)
-                    Text(typeName(selectedExercise.prescriptionType))
+                    Text(prescriptionTypeName(selectedExercise.prescriptionType))
                         .font(.caption)
                         .foregroundStyle(AlmanacPalette.textSecondary)
                 }
@@ -124,11 +124,6 @@ struct LogBoutView: View {
                 .foregroundStyle(AlmanacPalette.textSecondary)
                 .accessibilityHidden(true)
         }
-    }
-
-    /// The exercise's type in the app's language.
-    private func typeName(_ prescriptionType: String) -> String {
-        PrescriptionKind(rawValue: prescriptionType)?.displayName ?? readable(prescriptionType)
     }
 
     /// `BoutActuals.shown(for:)` mirrors this table to decide what is saved:
@@ -153,7 +148,7 @@ struct LogBoutView: View {
         case "work_in_time", "rounds_for_time":
             TextField("Rounds completed", text: $roundsText).keyboardType(.numberPad)
         default:
-            Text("Logged as notes and RPE only — \(typeName(prescriptionType)) has no numeric fields yet.")
+            Text("Logged as notes and RPE only — \(prescriptionTypeName(prescriptionType)) has no numeric fields yet.")
                 .font(.caption).foregroundStyle(.secondary)
         }
     }
