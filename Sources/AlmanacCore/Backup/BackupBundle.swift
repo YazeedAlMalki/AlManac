@@ -193,43 +193,53 @@ public extension BackupService {
         let restoredFile = tmpDir.appendingPathComponent("restored.sqlite")
         try Data(dbBytes).write(to: restoredFile, options: .atomic)
         let restored: Database
-        do { restored = try Database(path: restoredFile.path) }
-        catch { throw BackupError.corruptBundle(reason: "database payload is not an Almanac database") }
+        do {
+            restored = try Database(path: restoredFile.path)
+            try Self.distrustSchema(of: restored)
+        } catch {
+            throw BackupError.corruptBundle(reason: "database payload is not an Almanac database")
+        }
         // The payload's schema is compared with this app's own **before** any
         // statement that could evaluate it. The checksums only prove the bundle
-        // is intact, not who made it, and a restore swaps the whole file in, so
-        // anything the payload defines beyond what the migrations define
-        // (triggers, views, expression indexes, loosened CHECK constraints,
-        // virtual tables) would become part of the live database. Reading
-        // `sqlite_master` evaluates none of them. (Audit finding S-01.)
+        // is intact, not who made it, and the swap below is a page-level copy:
+        // it brings the payload's tables, indexes, constraints and virtual
+        // tables along with its rows. So the payload may carry exactly the
+        // schema objects this app version defines — not merely the same
+        // triggers and views. Reading `sqlite_master` evaluates none of them,
+        // while even the migration head could be a view that runs whatever its
+        // SELECT says. (Audit findings A-01 and S-01.)
+        let payloadSchema: Set<String>
         do {
-            guard try schemaObjects(of: restored) == schemaObjects(of: db) else {
-                throw BackupError.corruptBundle(
-                    reason: "database payload is not an Almanac database this app version can restore: "
-                        + "it carries triggers, views, indexes or tables this app version does not define")
-            }
-        } catch let error as BackupError {
-            throw error
+            payloadSchema = try schemaObjects(of: restored)
         } catch {
             throw BackupError.corruptBundle(reason: "database payload is not an Almanac database")
         }
-        let payloadVersion: Int64
-        let integrity: String?
-        do {
-            payloadVersion = try restored.query(
-                "SELECT COALESCE(MAX(version), 0) AS v FROM schema_migrations;").first?.int("v") ?? 0
-            integrity = try restored.query("PRAGMA quick_check;").first?.string("quick_check")
-        } catch {
-            throw BackupError.corruptBundle(reason: "database payload is not an Almanac database")
-        }
-        guard integrity == "ok" else {
-            throw BackupError.corruptBundle(reason: "database payload failed its integrity check")
+        guard payloadSchema == (try schemaObjects(of: db)) else {
+            throw BackupError.corruptBundle(
+                reason: "database payload is not an Almanac database this app version can restore: "
+                    + "it carries triggers, views, indexes or tables this app version does not define")
         }
         // `bundle_meta.schema_version` is the bundle's claim about its payload;
         // the payload's own migration head is the fact. A bundle whose two
         // disagree is refused rather than swapped in over a live database.
+        let payloadVersion: Int64
+        do {
+            payloadVersion = try restored.query(
+                "SELECT COALESCE(MAX(version), 0) AS v FROM schema_migrations;").first?.int("v") ?? 0
+        } catch {
+            throw BackupError.corruptBundle(reason: "database payload is not an Almanac database")
+        }
         guard payloadVersion == expected else {
             throw BackupError.incompatibleSchemaVersion(found: payloadVersion, expected: expected)
+        }
+        let integrity: String?
+        do {
+            integrity = try restored.query("PRAGMA quick_check;").first?.string("quick_check")
+        } catch {
+            throw BackupError.corruptBundle(reason: "database payload failed its integrity check")
+        }
+        guard integrity == "ok" else {
+            throw BackupError.corruptBundle(reason: "database payload failed its integrity check")
         }
         try HydrationStore(db: restored).reconcileAfterRestore()
         // Spec line 1942 step 6d: "Rebuild nutrition_window assignments for
@@ -340,21 +350,51 @@ public extension BackupService {
         }
     }
 
-    /// Every schema object in `database` that the migrations are responsible
-    /// for, by type, name, table and exact definition. SQLite's own bookkeeping
-    /// (`sqlite_sequence`, `sqlite_stat1`, …) is left out, as are the implicit
-    /// indexes it creates for UNIQUE/PRIMARY KEY constraints (no stored `sql`):
-    /// both follow from the definitions that are compared.
+    /// Every schema object in `database` — tables, indexes (including the
+    /// automatic ones a `UNIQUE` or `PRIMARY KEY` makes), triggers, views and
+    /// virtual tables — by type, name, owning table and definition.
     ///
-    /// Both databases are at the same migration head when this is compared, and
-    /// no code outside the migrations creates schema, so equality is the right
-    /// test: a legitimate backup differs from the live database in rows only.
+    /// Two of SQLite's own tables are left out because they hold no
+    /// definition anyone wrote: `sqlite_sequence` (AUTOINCREMENT counters,
+    /// created on demand) and `sqlite_stat*` (planner statistics, present only
+    /// where `ANALYZE` has run). They are skipped by exact type *and* name, so
+    /// a trigger or view smuggled in under a reserved `sqlite_` name (possible
+    /// by editing the schema table directly) is still compared, and refused.
+    /// Everything else must match exactly; the definitions are compared as
+    /// SQLite stored them, which is the text the migrations ran, so two
+    /// databases built by the same migrations agree.
     private func schemaObjects(of database: Database) throws -> Set<String> {
         Set(try database.query("""
-            SELECT type || char(31) || name || char(31) || tbl_name || char(31) || sql AS k
+            SELECT type || char(31) || name || char(31) || tbl_name || char(31) || COALESCE(sql, '') AS k
             FROM sqlite_master
-            WHERE name NOT LIKE 'sqlite!_%' ESCAPE '!' AND sql IS NOT NULL;
+            WHERE NOT (type = 'table' AND name IN
+                       ('sqlite_sequence', 'sqlite_stat1', 'sqlite_stat2', 'sqlite_stat3', 'sqlite_stat4'));
             """).compactMap { $0.string("k") })
+    }
+
+    /// A file somebody else made: schema-defined code may not call anything
+    /// SQLite has not marked harmless (`trusted_schema = OFF`), and the
+    /// connection checks each page's cell sizes as it reads them, so a
+    /// malformed page is refused as corruption rather than walked.
+    static func distrustSchema(of database: Database) throws {
+        try database.execute("PRAGMA trusted_schema = OFF;")
+        try database.execute("PRAGMA cell_size_check = ON;")
+    }
+
+    /// The container's own schema: its three tables (and the automatic index
+    /// `bundle_files`' primary key makes), nothing else. A view named
+    /// `bundle_meta` would otherwise answer the metadata query with whatever
+    /// its `SELECT` computes, and a trigger or virtual table has no business in
+    /// a file that is only ever read.
+    private static func containerHasOnlyBundleTables(_ container: Database) throws -> Bool {
+        let allowed: Set<String> = [
+            "table:bundle_meta", "table:bundle_db", "table:bundle_files",
+            "index:sqlite_autoindex_bundle_files_1",
+        ]
+        let present = Set(try container.query("SELECT type || ':' || name AS k FROM sqlite_master;")
+            .compactMap { $0.string("k") })
+        return present.isSubset(of: allowed) && present.contains("table:bundle_meta")
+            && present.contains("table:bundle_db") && present.contains("table:bundle_files")
     }
 
     private func validatedDocumentTarget(relativePath: String, under root: URL) throws -> URL {
@@ -484,8 +524,13 @@ public extension BackupService {
     private func openValidBundle(at path: String) throws -> (Database, BundleMeta, [UInt8]) {
         guard FileManager.default.fileExists(atPath: path) else { throw BackupError.notABackupFile(path) }
         let container: Database
-        do { container = try Database(path: path) }
-        catch { throw BackupError.notABackupFile(path) }
+        do {
+            container = try Database(path: path)
+            try Self.distrustSchema(of: container)
+            guard try Self.containerHasOnlyBundleTables(container) else { throw BackupError.notABackupFile(path) }
+        } catch {
+            throw BackupError.notABackupFile(path)
+        }
 
         let rows: [Row]
         do { rows = try container.query("SELECT format, created_at, schema_version, note, db_sha256 FROM bundle_meta;") }
