@@ -1249,7 +1249,8 @@ Choices made in building it. **None of these has been confirmed.**
 - **"Done before" means what the training load already calls performed**:
   any recorded result, a run timer, or an effort rating
   (`WorkloadComputer.wasPerformed`). A planned row nobody filled in does not
-  count. *Overrule by:* changing the query in `ExerciseUsageStore`.
+  count, and is not in the exercise's own history either. *Overrule by:*
+  changing `WorkloadComputer.performedSQL`, which both queries use.
 - **Within a day, "Recently done" goes by when each exercise was last saved**,
   the latest first: the date alone would tie them. Correcting an exercise
   logged earlier that day therefore moves it to the top. *Overrule by:*
@@ -1271,6 +1272,9 @@ Choices made in building it. **None of these has been confirmed.**
   then "Library" (Browse exercises, Training history). The footer about muscle
   and method is gone. *Overrule by:* reordering the two sections in
   `TrainingDashboardView.swift`.
+- **The log form saves only the fields the chosen exercise shows**
+  (2026-12-25). What was typed for an earlier choice stays in the form, so
+  changing back shows it again. *Overrule by:* `BoutActuals.shown(for:)`.
 - **The new Arabic strings are drafts**, not reviewed by a native speaker.
 
 ### Weighing

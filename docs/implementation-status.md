@@ -1,4 +1,5 @@
 # Almanac implementation status
+Updated 2026-12-25 (latest): training follow-ups (branch `claude/training-organisation`): "Log this exercise" works, an exercise's page follows a new log, plans never done stay out of history; not re-scored, and not yet run on a device.
 Updated 2026-12-24 (latest): training organisation (branch `claude/training-organisation`): one exercise browser by body area, muscle and exercise, with filters and sort, in the library and every exercise picker, and a grouped Training screen; not re-scored, and not yet run on a device.
 
 Updated 2026-12-23 (latest): TestFlight blockers fixed (app and widget privacy manifests, Health read text, export compliance), SQLite 3.55.0, and the two restore hardenings merged into one; not re-scored, and not yet run on a device.
@@ -47,6 +48,36 @@ Quick Log are also live.
 The canonical product requirements are now `docs/brd-v1_6.md`. The v1.5
 Monthly Achievement Calendar is superseded by the v1.6 Activity Rings Calendar
 and is not a current implementation target.
+
+## 2026-12-25 — Training follow-ups
+
+**Outcome.** The gaps left by the training organisation work, and five older
+faults, are closed. No migration, and no change to stored values. The tracker is
+**not re-scored**. Plan:
+`docs/superpowers/plans/2026-12-25-training-follow-ups.md`.
+
+Older faults:
+
+- "Log this exercise" opens the log form on that exercise. It did nothing.
+- An exercise's page follows a workout logged over it, graphs included.
+- The log form saves only the fields the chosen exercise shows, and a load
+  hidden by a change of exercise no longer shows as volume.
+- A planned exercise that was never done is not in that exercise's history.
+- In Arabic, a row with no numbers names its type in Arabic, on the Training
+  screen and in training history. Foam rolling said "Release".
+
+Left by the training organisation work:
+
+- VoiceOver reads "Nothing here is primarily this muscle". No shipped muscle
+  shows the line, so it was checked with the line forced on, through the
+  accessibility value a UI test reads, and no kept test covers it.
+- Extra spaces in secondary muscle names are removed, equipment names that
+  differ only in capitals have a fixed order, and one rule tidies both.
+- UI tests pick an exercise by body area in the template and program screens.
+
+**Open.** The exercise lists are still re-read on each return to the browser's
+first page (34 ms in a container). The owner chose to measure it on an iPhone
+before deciding (2026-12-25).
 
 ## 2026-12-24 — Training organisation: body area, muscle, exercise
 
