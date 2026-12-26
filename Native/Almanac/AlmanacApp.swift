@@ -308,7 +308,7 @@ struct AlmanacApp: App {
             }
         case .bodyCircumference:
             if let db = model.db {
-                BodyCircumferenceView(db: db, healthModel: healthModel)
+                BodyCircumferenceView(db: db, healthModel: healthModel, notificationModel: notificationModel)
             }
         case .bodyComposition:
             MeasurementsView(db: model.db, trackingModel: trackingModel)
