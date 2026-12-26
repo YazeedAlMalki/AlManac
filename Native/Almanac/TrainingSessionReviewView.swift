@@ -184,14 +184,14 @@ struct TrainingSessionReviewView: View {
     // MARK: - Labelling
 
     private func sessionTitle(_ session: WorkoutSessionEntry) -> String {
-        if let type = session.sessionType { return readable(type) }
+        if let type = session.sessionType { return WorkoutActivity.displayName(forStored: type) }
         if session.prescribedWorkoutId != nil { return String(localized: "Templated session") }
         return String(localized: "Training")
     }
 
     private func sessionCountLabel(for day: String) -> String? {
         guard let count = sessionsByDay[day]?.count, count > 1 else { return nil }
-        return "\(count) sessions"
+        return String(localized: "\(count) sessions")
     }
 
     /// What was actually done, in the words its prescription type calls for.
@@ -204,47 +204,18 @@ struct TrainingSessionReviewView: View {
             // so rather than printing nothing that reads as "did nothing".
             return String(localized: "Unrecognised type")
         }
-        var parts: [String] = []
-        if let sets = bout.actualSets { parts.append(String(localized: "\(sets)×")) }
-        if kind.recordsReps, let reps = bout.actualReps { parts.append(NumberDisplay.localized(String(reps))) }
-        if kind.recordsRounds, let rounds = bout.actualRounds { parts.append(String(localized: "\(rounds) rounds")) }
-        if kind.recordsLoad, let load = bout.actualLoadKg {
-            parts.append(String(localized: "\(AlmanacNumber.compact(load)) kg"))
-        }
-        if kind.recordsDuration, let seconds = bout.actualDurationSeconds {
-            parts.append(durationLabel(seconds))
-        }
-        if kind.recordsDistance, let meters = bout.actualDistanceMeters {
-            parts.append(String(localized: "\(AlmanacNumber.compact(meters)) m"))
-        }
-        if parts.isEmpty { return String(localized: "Not recorded") }
-        return parts.joined(separator: " ")
+        let values = BoutActuals(sets: bout.actualSets, reps: bout.actualReps, loadKg: bout.actualLoadKg,
+                                 durationSeconds: bout.actualDurationSeconds,
+                                 distanceMeters: bout.actualDistanceMeters, rounds: bout.actualRounds)
+        return performanceLabel(kind, values) ?? String(localized: "Not recorded")
     }
 
     private func prescribedLabel(_ bout: WorkoutBoutEntry) -> String? {
         guard let kind = PrescriptionKind(rawValue: bout.prescriptionType) else { return nil }
-        var parts: [String] = []
-        if let sets = bout.prescribedSets { parts.append(String(localized: "\(sets)×")) }
-        if kind.recordsReps, let reps = bout.prescribedReps { parts.append(NumberDisplay.localized(String(reps))) }
-        if kind.recordsRounds, let rounds = bout.prescribedRounds { parts.append(String(localized: "\(rounds) rounds")) }
-        if kind.recordsLoad, let load = bout.prescribedLoadKg {
-            parts.append(String(localized: "\(AlmanacNumber.compact(load)) kg"))
-        }
-        if kind.recordsDuration, let seconds = bout.prescribedDurationSeconds {
-            parts.append(durationLabel(seconds))
-        }
-        if kind.recordsDistance, let meters = bout.prescribedDistanceMeters {
-            parts.append(String(localized: "\(AlmanacNumber.compact(meters)) m"))
-        }
-        return parts.isEmpty ? nil : parts.joined(separator: " ")
-    }
-
-    private func durationLabel(_ seconds: Double) -> String {
-        let total = Int(saturating: seconds.rounded())
-        if total < 60 { return String(localized: "\(total)s") }
-        let minutes = total / 60
-        let rest = total % 60
-        return rest == 0 ? String(localized: "\(minutes) min") : String(localized: "\(minutes)m \(rest)s")
+        return performanceLabel(kind, BoutActuals(
+            sets: bout.prescribedSets, reps: bout.prescribedReps, loadKg: bout.prescribedLoadKg,
+            durationSeconds: bout.prescribedDurationSeconds,
+            distanceMeters: bout.prescribedDistanceMeters, rounds: bout.prescribedRounds))
     }
 
     // MARK: - Load

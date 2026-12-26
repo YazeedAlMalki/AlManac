@@ -213,6 +213,32 @@ final class OwnerRequestedFeaturesUITests: XCTestCase {
     ///
     /// The bouts are deleted at both ends, for the reasons
     /// `testTheLibraryFollowsWhatIsLoggedOverIt` gives.
+    func testAnExercisesPageShowsATimedLog() {
+        let name = "Elliptical Trainer"
+        deleteTodaysBouts(of: [name], mustExist: false)
+
+        openPickerFromTheLogForm()
+        chooseBySearch(name)
+        let duration = app.textFields["Duration (seconds)"]
+        XCTAssertTrue(app.reveal(duration), "\(name)'s form asks for no duration")
+        duration.tap()
+        duration.typeText("90")
+        app.navigationBars["Log Training"].buttons["Save"].tap()
+
+        openLibrary()
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "the exercise browser has no search field")
+        field.tap()
+        field.typeText(name)
+        let row = libraryRow(where: "label BEGINSWITH '\(name)'")
+        XCTAssertTrue(row.waitForExistence(timeout: 10), "\(name) is missing from the browser")
+        row.tap()
+        let logged = app.staticTexts.matching(NSPredicate(format: "label CONTAINS '1m 30s'")).firstMatch
+        XCTAssertTrue(app.reveal(logged), "\(name)'s page does not show the time logged")
+
+        deleteTodaysBouts(of: [name], mustExist: true)
+    }
+
     func testLogThisExerciseLogsAndThePageFollows() {
         let name = "Barbell Seated Calf Raise"
         deleteTodaysBouts(of: [name], mustExist: false)

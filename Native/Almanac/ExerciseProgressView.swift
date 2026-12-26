@@ -182,6 +182,12 @@ struct ExerciseProgressView: View {
     }
 
     private func detail(_ point: ExerciseProgressPoint) -> String {
+        if let kind = PrescriptionKind(rawValue: point.prescriptionType), kind != .repsLoad {
+            let values = BoutActuals(sets: point.actualSets, reps: point.actualReps, loadKg: point.actualLoadKg,
+                                     durationSeconds: point.actualDurationSeconds,
+                                     distanceMeters: point.actualDistanceMeters, rounds: point.actualRounds)
+            return performanceLabel(kind, values) ?? String(localized: "Not recorded")
+        }
         let sets = point.actualSets.map(String.init) ?? "—"
         let reps = point.actualReps.map(String.init) ?? "—"
         let load = point.actualLoadKg.map { String(localized: "\(AlmanacNumber.compact($0)) kg") } ?? "—"

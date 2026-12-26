@@ -563,6 +563,28 @@ func prescriptionTypeName(_ raw: String) -> String {
     PrescriptionKind(rawValue: raw)?.displayName ?? readable(raw)
 }
 
+/// One bout's numbers in the words its prescription type calls for, or nil when
+/// it records none of them: a timed hold has no load in it.
+func performanceLabel(_ kind: PrescriptionKind, _ values: BoutActuals) -> String? {
+    var parts: [String] = []
+    if let sets = values.sets { parts.append(String(localized: "\(sets)×")) }
+    if kind.recordsReps, let reps = values.reps { parts.append(NumberDisplay.localized(String(reps))) }
+    if kind.recordsRounds, let rounds = values.rounds { parts.append(String(localized: "\(rounds) rounds")) }
+    if kind.recordsLoad, let load = values.loadKg {
+        parts.append(String(localized: "\(AlmanacNumber.compact(load)) kg"))
+    }
+    if kind.recordsDuration, let seconds = values.durationSeconds {
+        let total = Int(saturating: seconds.rounded())
+        let minutes = total / 60, rest = total % 60
+        parts.append(total < 60 ? String(localized: "\(total)s")
+            : rest == 0 ? String(localized: "\(minutes) min") : String(localized: "\(minutes)m \(rest)s"))
+    }
+    if kind.recordsDistance, let meters = values.distanceMeters {
+        parts.append(String(localized: "\(AlmanacNumber.compact(meters)) m"))
+    }
+    return parts.isEmpty ? nil : parts.joined(separator: " ")
+}
+
 extension View {
     /// One error surface for every editor. The alert used to be titled "Could
     /// not complete the action" for everything — a bad number, a duplicate

@@ -207,16 +207,10 @@ final class HealthKitProvider: HealthProvider, HealthWriter, @unchecked Sendable
         return nil
     }
 
-    /// `HKWorkoutActivityType.running` → `"running"`.
-    ///
-    /// `rawValue` is an `NSUInteger` enum index, which is stable but means
-    /// nothing to a reader, so the case name is used instead. Safe because the
-    /// identifier only ever becomes a *display label* in
-    /// `workoutSession.sessionType` — a workout is identified by its UUID, never
-    /// by its activity — so a change in how Swift reflects the case could at
-    /// worst alter a label, never a stored link.
+    /// `HKWorkoutActivityType.running` → `"running"`. From the number: printing
+    /// the case gives `HKWorkoutActivityType(rawValue: 37)`.
     private static func activityIdentifier(_ type: HKWorkoutActivityType) -> String {
-        String(describing: type)
+        WorkoutActivity.identifier(rawValue: Int(type.rawValue)) ?? "other"
     }
 
     /// Apple's sleep vocabulary → Almanac's `SleepStage`.

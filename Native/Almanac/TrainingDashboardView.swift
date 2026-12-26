@@ -185,7 +185,7 @@ struct TrainingDashboardView: View {
     private func boutRow(_ bout: WorkoutBoutEntry) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(model.exerciseName(for: bout.exerciseCatalogId))
-            Text(isPlannedOnly(bout) ? "Planned · \(boutDetailLabel(bout))" : boutDetailLabel(bout))
+            Text(isPlannedOnly(bout) ? String(localized: "Planned · \(boutDetailLabel(bout))") : boutDetailLabel(bout))
                 .font(.caption).foregroundStyle(.secondary)
         }
     }
@@ -269,7 +269,7 @@ private struct TemplateChooser: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(template.name).foregroundStyle(.primary)
                             let count = counts[template.id] ?? 0
-                            Text(count == 1 ? "1 exercise" : "\(count) exercises")
+                            Text("\(count) exercises")
                                 .font(.caption).foregroundStyle(.secondary)
                         }
                     }

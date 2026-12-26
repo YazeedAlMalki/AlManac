@@ -1,6 +1,56 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Planned · %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مخطط · %@"
+          }
+        }
+      }
+    },
+    "No numbers set": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تُحدَّد أرقام"
+          }
+        }
+      }
+    },
+    "%@ s": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ث"
+          }
+        }
+      }
+    },
+    "%lld reps": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld تكرار"
+          }
+        }
+      }
+    },
+    "Distance (metres)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المسافة (بالأمتار)"
+          }
+        }
+      }
+    },
     "%+d min": {
       "localizations": {
         "ar": {

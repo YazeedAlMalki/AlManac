@@ -19,6 +19,22 @@ struct ExerciseProgressStoreTests {
                                   prescriptionType: "reps_load", licenseGroup: "cc0"))
     }
 
+    @Test("History carries duration, distance and rounds, with the bout's type")
+    func historyCarriesEveryMeasure() throws {
+        let exerciseId = try makeExercise()
+        let session = try makeSession(date: "2026-09-10")
+        try boutStore.log(WorkoutBoutDraft(sessionId: session, exerciseCatalogId: exerciseId,
+                                            prescriptionType: "distance", actualDurationSeconds: 90,
+                                            actualDistanceMeters: 400, actualRounds: 3))
+
+        let point = try #require(try progressStore.history(exerciseCatalogId: exerciseId).first)
+
+        #expect(point.prescriptionType == "distance")
+        #expect(point.actualDurationSeconds == 90)
+        #expect(point.actualDistanceMeters == 400)
+        #expect(point.actualRounds == 3)
+    }
+
     @Test("History for an exercise with no logged bouts is empty")
     func emptyHistory() throws {
         let exerciseId = try makeExercise()
