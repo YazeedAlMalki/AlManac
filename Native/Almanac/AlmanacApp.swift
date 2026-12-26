@@ -453,17 +453,13 @@ final class LaboratoryModel: ObservableObject {
             // install's Application Support copy on first launch.
             try AppGroupDatabase.adoptLegacyData()
             let db = try AppGroupDatabase.open()
-            let catalog = LabCatalogStore(db: db)
-            try LabCatalogSeed.seed(into: catalog)
-            let exercises = ExerciseCatalogStore(db: db)
-            try WorkoutGuideSeed.seed(into: exercises)
-            try ExerciseLibrarySeed.seed(into: exercises)
-            // Both content rules are checked here as well as in the test suite:
-            // shipping an uncredited source, or an exercise with no
-            // demonstration graphic, must not reach a user's device.
+            // Restore rehearses this same call on a backup before swapping it
+            // in, so a step that can fail on stored data goes inside it.
+            try LaunchContent.load(into: db)
+            // Checked here as well as in the test suite: shipping an uncredited
+            // source must not reach a user's device.
             try AttributionAudit.assertAttributed(AttributionCatalog.bundledSourceIds)
-            try ExerciseGraphicAudit.assertEveryExerciseHasGraphic(try exercises.all())
-            self.catalog = catalog
+            self.catalog = LabCatalogStore(db: db)
             self.db = db
             let store = LabStore(db: db)
             self.store = store
