@@ -11,11 +11,16 @@ import WidgetKit
 /// After mutating state every intent asks WidgetKit for a timeline reload, so
 /// the widget (and its sibling in the same bundle) re-reads the database
 /// right away instead of waiting for its next scheduled refresh.
+///
+/// Each one also asks for an unlocked phone. Siri and Shortcuts can run an
+/// intent on a locked one, and the system's default allows it, so anyone
+/// holding the phone could have changed these records. (Audit finding S-16.)
 
 struct LogWaterIntent: AppIntent {
     static let title: LocalizedStringResource = "Log 250 ml of water"
     static let description = IntentDescription("Adds one large glass (250 ml) to today's water total.")
     static let openAppWhenRun = false
+    static let authenticationPolicy = IntentAuthenticationPolicy.requiresAuthentication
 
     func perform() async throws -> some IntentResult {
         let db = try AppGroupDatabase.open()
@@ -32,6 +37,7 @@ struct StartFastIntent: AppIntent {
     static let title: LocalizedStringResource = "Start fasting"
     static let description = IntentDescription("Starts a fasting session now.")
     static let openAppWhenRun = false
+    static let authenticationPolicy = IntentAuthenticationPolicy.requiresAuthentication
 
     func perform() async throws -> some IntentResult {
         let db = try AppGroupDatabase.open()
@@ -55,6 +61,7 @@ struct EndFastIntent: AppIntent {
     static let title: LocalizedStringResource = "End fast"
     static let description = IntentDescription("Ends the current intermittent fast.")
     static let openAppWhenRun = false
+    static let authenticationPolicy = IntentAuthenticationPolicy.requiresAuthentication
 
     func perform() async throws -> some IntentResult {
         let db = try AppGroupDatabase.open()
