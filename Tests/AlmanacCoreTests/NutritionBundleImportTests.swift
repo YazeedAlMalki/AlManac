@@ -91,10 +91,9 @@ final class NutritionBundleImportTests: XCTestCase {
     func testThirtyRegionalDishesShipAndTheSecondFifteenAreSearchable() throws {
         let db = try migrated()
         _ = try XCTUnwrap(NutritionReferenceBundle.installIfNeeded(into: db))
-        let shipped = try db.query(
-            "SELECT food_ref FROM nutrition_food WHERE food_ref LIKE 'almanac:regional-%'"
-        ) { $0.string(0) ?? "" }
-        XCTAssertEqual(shipped.count, 30)
+        XCTAssertEqual(try db.query(
+            "SELECT COUNT(*) AS n FROM nutrition_food WHERE food_ref LIKE 'almanac:regional-%';"
+        ).first?.int("n"), 30)
 
         let catalog = NutritionCatalog(db: db)
         let names: [(String, [String])] = [

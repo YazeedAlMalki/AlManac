@@ -282,6 +282,9 @@ neutral words — `NEUTRAL` — whose nutrient profiles agree within
 beyond the tolerance are listed as conflicts; both stay. The record is the
 USDA member if any (Foundation, SR Legacy, FNDDS), then CoFID, CIQUAL, AFCD.
 `almanac:` dishes are never merged. Re-run `merge` after every `bundle`.
+After `rebuild_from_bundle.py`, pass `--bundle` with the shipped
+`almanac.sqlite`: without it `merge` reads the lake's older build, and
+`food-merges.json` then carries that file's hash.
 
 ## Energy: stored vs calculated
 
