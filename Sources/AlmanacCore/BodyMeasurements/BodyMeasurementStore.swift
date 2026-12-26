@@ -156,6 +156,12 @@ public struct BodyMeasurementStore: Sendable {
                      [.text(logicalDay)]).compactMap(rowToEntry)
     }
 
+    /// Every reading up to and including a day, oldest first.
+    func entries(through day: LogicalDay) throws -> [BodyMeasurement] {
+        try db.query("SELECT * FROM \(Self.all) WHERE logical_day <= ? ORDER BY logical_day, measured_at, id;",
+                     [.text(day.value)]).compactMap(rowToEntry)
+    }
+
     public func entries(from: Date, to: Date) throws -> [BodyMeasurement] {
         let iso = ISO8601DateFormatter()
         return try db.query("""
