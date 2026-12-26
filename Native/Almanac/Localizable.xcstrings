@@ -13790,6 +13790,486 @@
           }
         }
       }
+    },
+    "Body figure": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مجسّم الجسم"
+          }
+        }
+      }
+    },
+    "See your measurements on a figure, and how they change between dates.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شاهد قياساتك على مجسّم، وكيف تتغيّر بين التواريخ."
+          }
+        }
+      }
+    },
+    "Set up body figure": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إعداد مجسّم الجسم"
+          }
+        }
+      }
+    },
+    "This figure is an estimate, not an accurate picture of your body.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا المجسّم تقديري، وليس صورة دقيقة لجسمك."
+          }
+        }
+      }
+    },
+    "The figure can't be drawn at these sizes. Check the measurements below.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يمكن رسم المجسّم بهذه المقاسات. راجع القياسات أدناه."
+          }
+        }
+      }
+    },
+    "Body figure. Every part is in the list below.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مجسّم الجسم. كل الأجزاء في القائمة أدناه."
+          }
+        }
+      }
+    },
+    "Lighter grey parts are estimated, not measured.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأجزاء ذات الرمادي الأفتح تقديرية، وليست مقيسة."
+          }
+        }
+      }
+    },
+    "Parts": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأجزاء"
+          }
+        }
+      }
+    },
+    "Figure settings": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إعدادات المجسّم"
+          }
+        }
+      }
+    },
+    "Show real left and right": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إظهار الأيمن والأيسر كما هما"
+          }
+        }
+      }
+    },
+    "Body type": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نوع الجسم"
+          }
+        }
+      }
+    },
+    "That's quite a change. Want to check it with another reading in a day or two?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا تغيّر ملحوظ. هل تودّ التحقق منه بقراءة أخرى بعد يوم أو يومين؟"
+          }
+        }
+      }
+    },
+    "Your body fat has changed since you picked your body type. Does it still fit? You can pick another under Figure settings.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تغيّرت نسبة الدهون في جسمك منذ اخترت نوع جسمك. هل ما زال مناسبًا؟ يمكنك اختيار نوع آخر من إعدادات المجسّم."
+          }
+        }
+      }
+    },
+    "Keep my type": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإبقاء على نوعي"
+          }
+        }
+      }
+    },
+    "First date": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التاريخ الأول"
+          }
+        }
+      }
+    },
+    "Second date": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التاريخ الثاني"
+          }
+        }
+      }
+    },
+    "Compare two dates": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المقارنة بين تاريخين"
+          }
+        }
+      }
+    },
+    "Show outline of the older body": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إظهار حدود الجسم الأقدم"
+          }
+        }
+      }
+    },
+    "%@ · left": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · الأيسر"
+          }
+        }
+      }
+    },
+    "%@ · right": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · الأيمن"
+          }
+        }
+      }
+    },
+    "Measured %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قيس في %@"
+          }
+        }
+      }
+    },
+    "Last measured %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آخر قياس في %@"
+          }
+        }
+      }
+    },
+    "Estimated": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تقديري"
+          }
+        }
+      }
+    },
+    "Not measured on both dates": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يُقَس في كلا التاريخين"
+          }
+        }
+      }
+    },
+    "Log today's measurement": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تسجيل قياس اليوم"
+          }
+        }
+      }
+    },
+    "Left and right are logged together. To log each side, turn on side tracking in Settings.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُسجَّل الأيمن والأيسر معًا. لتسجيل كل جانب، فعّل تتبّع الجانبين في الإعدادات."
+          }
+        }
+      }
+    },
+    "A second measurement on the same day corrects the first.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "القياس الثاني في اليوم نفسه يصحّح الأول."
+          }
+        }
+      }
+    },
+    "Figure shape": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شكل المجسّم"
+          }
+        }
+      }
+    },
+    "Choose": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر"
+          }
+        }
+      }
+    },
+    "Male": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ذكر"
+          }
+        }
+      }
+    },
+    "Female": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أنثى"
+          }
+        }
+      }
+    },
+    "Which figure shape should we use?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أي شكل نستخدم للمجسّم؟"
+          }
+        }
+      }
+    },
+    "Only for this figure. Your profile stays as it is.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لهذا المجسّم فقط. يبقى ملفك الشخصي كما هو."
+          }
+        }
+      }
+    },
+    "About you": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عنك"
+          }
+        }
+      }
+    },
+    "Weight (kg)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الوزن (كغ)"
+          }
+        }
+      }
+    },
+    "Shapes only the parts you don't measure. You can change it at any time.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يحدّد شكل الأجزاء التي لا تقيسها فقط. يمكنك تغييره في أي وقت."
+          }
+        }
+      }
+    },
+    "Your measurements (cm)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قياساتك (سم)"
+          }
+        }
+      }
+    },
+    "Skip any you like. Skipped parts are estimated and drawn in a lighter grey.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يمكنك تخطّي ما تشاء. الأجزاء المتخطّاة تُقدَّر وتُرسم برمادي أفتح."
+          }
+        }
+      }
+    },
+    "Some measurements look unusually low or high": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تبدو بعض القياسات منخفضة أو مرتفعة على غير المعتاد"
+          }
+        }
+      }
+    },
+    "Choose which figure shape to use.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر شكل المجسّم."
+          }
+        }
+      }
+    },
+    "Enter your height in centimeters, from 100 to 230.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أدخل طولك بالسنتيمتر، من 100 إلى 230."
+          }
+        }
+      }
+    },
+    "Enter your weight in kilograms, from 25 to 350.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أدخل وزنك بالكيلوغرام، من 25 إلى 350."
+          }
+        }
+      }
+    },
+    "Choose the body type closest to yours.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر نوع الجسم الأقرب إلى جسمك."
+          }
+        }
+      }
+    },
+    "Check %@: enter a number in centimeters, or leave it empty.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "راجع %@: أدخل رقمًا بالسنتيمتر، أو اتركه فارغًا."
+          }
+        }
+      }
+    },
+    "See all": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عرض الكل"
+          }
+        }
+      }
+    },
+    "All entries": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل الإدخالات"
+          }
+        }
+      }
+    },
+    "Measure again": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "القياس من جديد"
+          }
+        }
+      }
+    },
+    "Three months after your last body measurement, once.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بعد ثلاثة أشهر من آخر قياس لجسمك، مرة واحدة."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

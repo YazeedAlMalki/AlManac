@@ -1,4 +1,5 @@
 # Almanac implementation status
+Updated 2026-12-26 (latest): body figure (branch `worktree-body-figure`): a figure drawn from circumference readings on any date, two dates compared, estimates for parts not measured, setup, body type questions and a three-month reminder (migration 072); not re-scored, and not yet run on a device.
 Updated 2026-12-25 (latest): training follow-ups (branch `claude/training-organisation`): "Log this exercise" works, an exercise's page follows a new log, plans never done stay out of history; not re-scored, and not yet run on a device.
 Updated 2026-12-24 (latest): training organisation (branch `claude/training-organisation`): one exercise browser by body area, muscle and exercise, with filters and sort, in the library and every exercise picker, and a grouped Training screen; not re-scored, and not yet run on a device.
 

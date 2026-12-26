@@ -7,12 +7,13 @@ struct BodyCircumferenceView: View {
     let db: Database
     @ObservedObject var healthModel: HealthModel
     @State private var entries: [BodyMeasurement] = []
+    @State private var refresh = 0
     @State private var adding = false
     @State private var editing: BodyMeasurement?
     @State private var error: String?
 
     var body: some View {
-        List {
+        BodyFigureView(db: db, refresh: refresh, onLogged: saved) {
             Button("Log circumference") { adding = true }
             // One row, not the list of points: the points and their charts are
             // their own screen, so this screen's recent entries stay where a
@@ -26,25 +27,14 @@ struct BodyCircumferenceView: View {
             Text("Centimeters only. Waist can sync with Apple Health; other points are manual.")
             if let problem = healthModel.problem { Text(problem) }
             Section("Recent entries") {
-                ForEach(entries) { entry in
-                    VStack(alignment: .leading) {
-                        Text("\(entry.measurementType.title)\(entry.side.map { " · " + $0.rawValue } ?? ""): \(entry.valueCm.formatted()) cm")
-                        Text(entry.measuredAt.almanacFormatted(date: .abbreviated, time: .shortened))
-                        if entry.source == .healthkit { Text("Synced from Health") }
-                        if let note = entry.note { Text(note) }
+                ForEach(entries.prefix(3)) { entry in
+                    CircumferenceEntryRow(entry: entry, onEdit: { editing = entry }, onDelete: { delete(entry) })
+                }
+                if entries.count > 3 {
+                    NavigationLink("See all") {
+                        AllCircumferencesView(db: db, onChanged: saved)
                     }
-                    .swipeActions {
-                        if entry.source == .manual {
-                            Button("Delete", role: .destructive) { delete(entry) }
-                            Button("Edit") { editing = entry }
-                        }
-                    }
-                    .contextMenu {
-                        if entry.source == .manual {
-                            Button("Edit") { editing = entry }
-                            Button("Delete", role: .destructive) { delete(entry) }
-                        }
-                    }
+                    .accessibilityIdentifier("circumference-see-all")
                 }
             }
         }
@@ -61,8 +51,9 @@ struct BodyCircumferenceView: View {
     }
 
     private func reload() {
-        do { entries = try BodyMeasurementStore(db: db).recentEntries() }
+        do { entries = try BodyMeasurementStore(db: db).recentEntries(limit: 4) }
         catch { self.error = error.localizedDescription }
+        refresh += 1
     }
 
     private func saved() {
@@ -76,8 +67,37 @@ struct BodyCircumferenceView: View {
     }
 }
 
+/// One reading, with edit and delete for the ones typed in here.
 @MainActor
-private struct CircumferenceEditor: View {
+struct CircumferenceEntryRow: View {
+    let entry: BodyMeasurement
+    let onEdit: () -> Void
+    let onDelete: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading) {
+            Text("\(entry.measurementType.title)\(entry.side.map { " · " + $0.rawValue } ?? ""): \(entry.valueCm.formatted()) cm")
+            Text(entry.measuredAt.almanacFormatted(date: .abbreviated, time: .shortened))
+            if entry.source == .healthkit { Text("Synced from Health") }
+            if let note = entry.note { Text(note) }
+        }
+        .swipeActions {
+            if entry.source == .manual {
+                Button("Delete", role: .destructive, action: onDelete)
+                Button("Edit", action: onEdit)
+            }
+        }
+        .contextMenu {
+            if entry.source == .manual {
+                Button("Edit", action: onEdit)
+                Button("Delete", role: .destructive, action: onDelete)
+            }
+        }
+    }
+}
+
+@MainActor
+struct CircumferenceEditor: View {
     let db: Database
     let entry: BodyMeasurement?
     let onSaved: () -> Void

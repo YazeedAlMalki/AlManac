@@ -62,6 +62,20 @@ struct AttributionTests {
         }
     }
 
+    /// The body figure's shapes are adapted from MakeHuman's CC0 files, and its
+    /// guesses for parts not measured were fitted to ANSUR II. The survey itself
+    /// is not in the app, so its entry says so instead of naming a licence.
+    @Test("The body figure's shapes and estimates credit MakeHuman and ANSUR II")
+    func bodyFigureIsCredited() throws {
+        #expect(Set(["makehuman", "ansur-ii"]).isSubset(of: AttributionCatalog.bundledSourceIds))
+        let shapes = try #require(AttributionCatalog.entry(for: "makehuman"))
+        #expect(shapes.licenses == [AttributionCatalog.cc0])
+        #expect(shapes.isModified)
+        let survey = try #require(AttributionCatalog.entry(for: "ansur-ii"))
+        #expect(survey.licenses.map(\.name) == ["Cleared for unlimited public release; no survey data in the app"])
+        #expect(try #require(survey.modificationNote).contains("soldiers"))
+    }
+
     /// The digestion screens use the seven-type scale of Lewis & Heaton (1997),
     /// so the scale is a bundled source and needs an entry like any dataset. The
     /// type names and summaries are Almanac's own words (audit P0-1, 2026-10-22);

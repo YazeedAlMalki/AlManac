@@ -27,3 +27,16 @@ Army's ANSUR II survey: 4,082 men and 1,986 women, measured in 2012.
 - **Limits.** It measured soldiers, so it does not stand for civilians or for
   people in Saudi Arabia. Arm and forearm were measured flexed.
 - **Body types** move an estimate by amounts chosen by eye, not measured.
+
+## On the screen
+
+Bottom of Body circumferences (`Native/Almanac/BodyFigureView.swift`). Every
+part is also in the list under the figure, which is how VoiceOver and anyone who
+cannot tap the figure reaches it.
+
+- The figure and the list show the later of two compared dates. The outline is
+  always the earlier one, whichever was picked first.
+- `BodyFigureView` is the whole list, with the screen's other rows passed in.
+  Sheets attached to a group of sections open once per section and fail.
+- UI tests plant readings on past days with `-AlmanacSeedFigure`
+  (`FigureSeedPlan`), in debug builds only.
