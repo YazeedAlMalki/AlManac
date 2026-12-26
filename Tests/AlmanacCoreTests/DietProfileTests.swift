@@ -125,7 +125,8 @@ struct DietProfileTests {
         try planner().setGoal(.cut, activity: .moderate, goalWeightKg: nil, ownCalories: nil)
         let tomorrow = try #require(try targets("2026-09-11"))
         #expect(tomorrow[.carbs]?.value == 30 && tomorrow[.calories]?.direction == .cap)
-        #expect(tomorrow[.calories] == (try targets("2026-09-10"))?[.calories])
+        let today = try targets("2026-09-10")
+        #expect(tomorrow[.calories] == today?[.calories])
     }
 
     @Test("The person's own numbers need a Keep or a Drop, and the snapshot remembers which")

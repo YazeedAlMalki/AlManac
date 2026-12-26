@@ -25,6 +25,9 @@ public struct DayIntake: Sendable, Hashable {
     /// marks this incomplete: here the amount can be too high, never too low.
     public internal(set) var netCarbs = IntakeAmount()
 
+    /// A day with nothing logged.
+    public init() {}
+
     public func amount(of kind: TargetKind, netCarbs countsNet: Bool = false) -> IntakeAmount {
         switch kind {
         case .calories: return calories
