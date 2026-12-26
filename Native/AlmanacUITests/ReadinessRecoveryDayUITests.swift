@@ -100,18 +100,70 @@ final class ReadinessRecoveryDayUITests: XCTestCase {
         // Training test does before its tap.
         XCTAssertTrue(app.waitUntilSettled(toggle),
                       "the recovery-day switch's frame kept moving; Today had not settled")
-        toggle.tapSwitchControl()
-        // One retry, for a tap that is dropped even on a settled screen. If
-        // the app itself snapped the switch back, the second tap fails the
-        // same way and the assertion below still reports it.
-        if !app.waitUntil(timeout: 2, { toggle.value as? String == wanted }) {
-            _ = app.waitUntilSettled(toggle)
-            toggle.tapSwitchControl()
-        }
+        _ = tapAndLog(toggle, wanted: wanted, helper: "now")
         let card = app.staticTexts["readiness-recommendation"]
         XCTAssertTrue(app.waitUntil(timeout: 5) { toggle.value as? String == wanted },
                       "the recovery-day switch did not move to \(wanted): value \(String(describing: toggle.value)), "
                       + "frame \(toggle.frame), alerts \(app.alerts.allElementsBoundByIndex.map(\.label)), "
                       + "card \(card.exists ? card.label : "absent")")
+    }
+
+    // MARK: - The experiment (scratch branch only)
+
+    /// Taps with today's helper, and with the one from before 6ca04a8, which
+    /// measured the "Today" tab instead of the bar around it. Nothing is
+    /// retried: a dropped tap is logged with where everything was.
+    func testEveryTapIsLoggedWithTodaysHelper() { logTaps(helper: "now", rounds: 6) }
+    func testEveryTapIsLoggedWithTheOldHelper() { logTaps(helper: "old", rounds: 6) }
+
+    private func logTaps(helper: String, rounds: Int) {
+        openToday()
+        let toggle = app.element("recovery-day-toggle")
+        var taps = 0, dropped = 0
+        for _ in 0..<rounds {
+            // From the top each time, so the row comes to rest afresh.
+            for _ in 0..<4 { app.swipeDown() }
+            if helper == "old" { revealTheOldWay(toggle) } else { XCTAssertTrue(app.reveal(toggle)) }
+            for _ in 0..<2 {
+                let wanted = toggle.value as? String == "1" ? "0" : "1"
+                taps += 1
+                if !tapAndLog(toggle, wanted: wanted, helper: helper) { dropped += 1; openToday() }
+                if !toggle.exists { break }
+            }
+        }
+        log("total helper=\(helper) taps=\(taps) dropped=\(dropped)")
+        // Leave the day undeclared for the other suites.
+        openToday()
+        XCTAssertTrue(app.reveal(toggle))
+        if toggle.value as? String == "1" { toggle.tapSwitchControl() }
+    }
+
+    private func revealTheOldWay(_ element: XCUIElement) {
+        for _ in 0..<24 {
+            let tab = app.buttons["Today"].firstMatch
+            let floor = tab.exists ? tab.frame.minY : app.frame.maxY
+            if element.exists, element.frame.height > 1, element.frame.midY < floor - 8 { return }
+            app.swipeUp()
+        }
+    }
+
+    private func tapAndLog(_ toggle: XCUIElement, wanted: String, helper: String) -> Bool {
+        let bar = app.descendants(matching: .any)["almanac-tab-bar"].firstMatch
+        let before = toggle.frame, barTop = bar.exists ? bar.frame.minY : -1
+        let card = app.staticTexts["readiness-recommendation"], cardBefore = card.exists ? card.frame : .zero
+        toggle.tapSwitchControl()
+        let after = toggle.exists ? toggle.frame : .zero
+        let moved = app.waitUntil(timeout: 5) { toggle.exists && toggle.value as? String == wanted }
+        log("tap helper=\(helper) wanted=\(wanted) \(moved ? "ok" : "DROPPED") midY=\(before.midY) after=\(after.midY) "
+            + "height=\(before.height) barTop=\(barTop) belowBarTop=\(barTop > 0 && before.midY >= barTop) "
+            + "card=\(cardBefore.minY)+\(cardBefore.height) cardAfter=\(card.exists ? card.frame.minY : -1)+\(card.exists ? card.frame.height : -1) "
+            + "alerts=\(app.alerts.count) sheets=\(app.sheets.count) nav=\(app.navigationBars.firstMatch.identifier)")
+        return moved
+    }
+
+    /// An activity as well as a print: activities are always in xcodebuild's log.
+    private func log(_ line: String) {
+        XCTContext.runActivity(named: "RECOVERYTAP \(line)") { _ in }
+        print("RECOVERYTAP \(line)")
     }
 }
