@@ -9,6 +9,9 @@ public enum ExerciseGraphics {
     public static let directory = "workout-guide"
 
     public static func url(named name: String) -> URL? {
+        // The path comes from the database, which a restored backup can supply.
+        // It names a file inside a folder, never a way out. (Audit finding S-19.)
+        guard !name.split(separator: "/").contains("..") else { return nil }
         let parts = name.split(separator: "/", maxSplits: 1).map(String.init)
         let (folder, file) = parts.count == 2 ? (parts[0], parts[1]) : (directory, name)
         return Bundle.module.url(forResource: file, withExtension: nil, subdirectory: folder)

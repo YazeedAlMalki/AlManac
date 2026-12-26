@@ -420,6 +420,7 @@
 "The passphrase is wrong, or the file was changed after it was encrypted." = "عبارة المرور غير صحيحة، أو تغيّر الملف بعد تشفيره.";
 "This backup was encrypted by a newer version of Almanac." = "شُفّرت هذه النسخة الاحتياطية بإصدار أحدث من Almanac.";
 "This backup is not encrypted." = "هذه النسخة الاحتياطية غير مشفّرة.";
+"This file is too large for Almanac to open as a backup." = "هذا الملف أكبر من أن يفتحه Almanac كنسخة احتياطية.";
 
 /* Digestion advisory follow-up, 2026-11-09. Arabic draft, pending native clinical review. */
 "You recorded black stool. Foods, iron tablets and some medicines can darken stool, but bleeding can also cause it. Do not assume a food or medicine explains it; seek urgent medical advice." = "سجّلت برازًا أسود. قد تُغمّق الأطعمة وأقراص الحديد وبعض الأدوية لون البراز، لكن النزيف قد يسبّب ذلك أيضًا. لا تفترض أن الطعام أو الدواء هو السبب؛ اطلب مشورة طبية عاجلة.";

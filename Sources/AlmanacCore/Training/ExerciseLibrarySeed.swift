@@ -81,6 +81,15 @@ public enum ExerciseLibrarySeed {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
         let now = ISO8601DateFormatter().string(from: Date())
+        // Before 2026-12-26 the library credited two wger authors by their email
+        // address. A copy stored then keeps the name and loses the address.
+        let addresses = "licenseAuthor LIKE '_%@_%.%' AND licenseAuthor NOT LIKE '% %'"
+        if try store.db.query("SELECT 1 FROM exerciseSource WHERE \(addresses) LIMIT 1;").first != nil {
+            try store.db.run("""
+            UPDATE exerciseSource SET licenseAuthor = substr(licenseAuthor, 1, instr(licenseAuthor, '@') - 1)
+            WHERE \(addresses);
+            """)
+        }
         let records = loadRecords()
         // This runs at every launch: once every source row is in, there is
         // nothing to do, so skip the write transaction on the main thread.
