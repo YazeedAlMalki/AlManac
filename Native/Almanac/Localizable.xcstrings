@@ -2173,6 +2173,16 @@
         }
       }
     },
+    "Almanac asked for access. If nothing appears from Health, check iOS Settings → Privacy & Security → Health → Almanac.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "طلب Almanac الإذن. إذا لم يظهر شيء من الصحة فتحقق من إعدادات iOS ← الخصوصية والأمن ← صحتي ← Almanac."
+          }
+        }
+      }
+    },
     "Almanac could not open": {
       "localizations": {
         "ar": {
@@ -10259,6 +10269,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "الصوديوم (ملغ)"
+          }
+        }
+      }
+    },
+    "Some Health access is off. To turn it on, open iOS Settings → Privacy & Security → Health → Almanac.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بعض أذونات الصحة متوقفة. لتفعيلها افتح إعدادات iOS ← الخصوصية والأمن ← صحتي ← Almanac."
           }
         }
       }
