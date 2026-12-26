@@ -29,6 +29,17 @@ struct AttributionsView: View {
                 }
             }
 
+            Section("Calculations") {
+                ForEach(AttributionCatalog.methods) { method in
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(method.use).font(.headline)
+                        Text(method.citation).font(.caption).foregroundStyle(.secondary)
+                        if let url = URL(string: method.url) { Link(method.url, destination: url).font(.footnote) }
+                    }
+                    .padding(.vertical, 2)
+                }
+            }
+
             ForEach(AttributionCatalog.entries, id: \.sourceId) { entry in
                 if let credits = authors[entry.sourceId], !credits.isEmpty {
                     Section("\(entry.title) — exercise authors") {

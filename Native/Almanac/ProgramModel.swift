@@ -338,7 +338,9 @@ final class ProgramModel: ObservableObject {
         let rotationIndex = try rotation.nextRotationIndex(programDayId: programDayId)
 
         let sessionId = try sessionStore.log(WorkoutSessionDraft(
-            date: today, startTimestamp: now, endTimestamp: now,
+            // Its own minutes long, ending now, so the same workout imported from
+            // Health overlaps it and is joined to it rather than counted again.
+            date: today, startTimestamp: now.addingTimeInterval(-Double(durationMinutes ?? 0) * 60), endTimestamp: now,
             durationMinutes: durationMinutes, rpe: rpe, notes: notes,
             programDayId: programDayId, rotationIndex: rotationIndex,
             readinessAdjusted: readinessAdjusted))

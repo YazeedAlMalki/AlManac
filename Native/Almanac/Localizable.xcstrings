@@ -15700,6 +15700,56 @@
           }
         }
       }
+    },
+    "Estimate: %@ active, from Apple Health": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تقدير: %@ نشطة، من تطبيق الصحة"
+          }
+        }
+      }
+    },
+    "Estimate: %@ active, from your heart rate": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تقدير: %@ نشطة، من نبض قلبك"
+          }
+        }
+      }
+    },
+    "Estimate: %@ active, from your weight, time and effort": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تقدير: %@ نشطة، من وزنك والوقت والجهد"
+          }
+        }
+      }
+    },
+    "Calories are estimates of what a workout used above rest. They are never added to your calorie target. An effort of 5 or 6 counts as moderate, 7 or more as vigorous. There is no published figure for lighter effort, so none is shown.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السعرات تقدير لما استهلكه التمرين فوق الراحة، ولا تُضاف أبدًا إلى هدف سعراتك. الجهد ٥ أو ٦ متوسط، و٧ فأكثر شديد. ولا يوجد رقم منشور للجهد الأخف، فلا يظهر له رقم."
+          }
+        }
+      }
+    },
+    "Calculations": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الحسابات"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

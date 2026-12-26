@@ -224,17 +224,47 @@ search field over every exercise and up to five "Recently done". The Training
 screen shows today's load and today's rows, then "Workouts" (Start workout, Start
 from a template, Templates) and "Library" (Browse exercises, Training history).
 
-**Calorie burn from training load.** No MET or Compendium-derived
-calorie-burn code exists anywhere in this repo (confirmed absent by grep,
-not merely undocumented) — blocked on an unresolved licensing question
-(Compendium publishes no licence terms; three provenance/licence emails —
-SFDA, Compendium authors, yuhonas/wrkout — were still unsent as of
-2026-09-16 per `Claude outputs/almanac-project-status-2026-09-16.md`, and
-this repo has no way to verify whether that has since changed — it's
-out-of-band, personal correspondence). `WorkloadComputer` deliberately
-reports tonnage/distance/duration, never an energy estimate.
+**Workout calories — decided 2026-12-27, built.** The owner chose to build them
+in version 1 from Apple Health, a heart rate formula, and weight and time. This
+replaces the 6 October "on hold". No Compendium table is used or copied.
 
-**2026-10-06 — on hold, owner's decision:** he will try to build his own data first. If that fails, the licensed sources are the fallback — SFDA, the Compendium (MET values) and yuhonas/wrkout (exercise library) — and the three emails above are how that fallback starts. They are not to be drafted or sent meanwhile, and nothing is to be built that assumes those datasets.
+*One number per workout, from the best source there is. Never a sum.*
+
+| Order | Source | Used when | Calculation |
+|---|---|---|---|
+| 1 | Apple Health | the imported workout has active calories | Apple's own figure |
+| 2 | Heart rate | every exercise in the workout has an average heart rate and a time; weight, birth date and sex (male or female) are known | Keytel et al. 2005, the equation without VO2max, less rest |
+| 3 | Weight × time × effort | the workout has minutes and an effort of 5 or more; weight is known | (METs − 1) × kg × hours |
+
+- **All three are active calories**, above rest, like Apple's. Rest is 1 MET,
+  1 kcal per kg per hour (WHO, GPAQ Analysis Guide, p. 3).
+- **Heart rate** (kJ a minute): men −55.0969 + 0.6309 × bpm + 0.1988 × kg +
+  0.2017 × age; women −20.4022 + 0.4472 × bpm − 0.1263 × kg + 0.074 × age.
+  Checked in L. Keytel's doctoral thesis (University of Cape Town, 2004, ch. 4,
+  p. 117 and table 4.5), which is the paper's own study; the journal's page could
+  not be opened. It comes from 115 people who exercise regularly, on treadmills
+  and bikes, so it is used only inside what was studied: ages 19 to 53, 47 to 116
+  kg, and 110 bpm or more. **The 110 is Almanac's own reading:** the lightest
+  stage was 41 % of VO2max, about 60 % of the group's mean maximum of 187. In the
+  17 people it was checked on, the error was about 6 ± 10 kJ a minute, or 90 ±
+  140 kcal an hour, so it stays an estimate.
+- **Effort:** 5 or 6 out of 10 is moderate and 7 or more vigorous (CDC, "How to
+  Measure Physical Activity Intensity"). WHO counts moderate as 4 METs and
+  vigorous as 8 (GPAQ Analysis Guide, p. 3). **Joining the two is Almanac's own
+  step:** the CDC scale is how hard it felt, METs are energy.
+- **Effort below 5 gives no number.** Neither source has a value for light
+  activity, and none was made up. The owner is told.
+- **Nothing is shown when something is missing.**
+- **Counted once.** An imported workout is joined to the one logged by hand when
+  their times overlap. When they could not be joined, the hand-logged one shows
+  no calories if it overlaps an imported workout, or has no times and one was
+  imported that day. A program session is now saved as ending now and starting
+  its own minutes earlier; it used to start and end at the same moment, so it
+  could never be joined.
+- **Never added to the day's calorie target**, and there is no day total.
+- Workouts imported before this are read again once, to pick up their calories.
+
+`WorkloadComputer` still reports tonnage, distance and duration only.
 
 **`program`/multi-week structure** — **built 2026-10-02**, see
 `docs/features/training-program.md`. This section listed it as an absence in
@@ -308,10 +338,8 @@ windows, which one wins," not where the candidates come from.
    both on the Training tab and (when today has one) as a section on
    `ReadinessDashboardView`. **The three things left open in this item are
    now built (2026-09-28)** — see "Training history and templates" below.
-3. Calorie burn — blocked on the Compendium/MET licensing question; not
-   scheduled. **2026-10-06:** on hold — the owner is building his own data
-   first; the Compendium email is the fallback (see "Calorie burn from
-   training load" above).
+3. Calorie burn — **built 2026-12-27** without the Compendium (see "Workout
+   calories" above).
 
 ### Training history and templates (2026-09-28)
 

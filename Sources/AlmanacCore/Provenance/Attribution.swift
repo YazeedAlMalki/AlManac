@@ -68,6 +68,34 @@ extension AttributionCatalog {
     }
 }
 
+/// A published method a calculation follows. Only its numbers are used, nothing is
+/// copied from it, so there is a reference to give and no licence.
+public struct MethodReference: Sendable, Hashable, Identifiable {
+    public let id: String
+    public let use: String
+    public let citation: String
+    public let url: String
+}
+
+extension AttributionCatalog {
+    public static var methods: [MethodReference] {
+        [
+            MethodReference(
+                id: "keytel-2005", use: localized("Workout calories from heart rate"),
+                citation: "Keytel LR, Goedecke JH, Noakes TD, et al. Prediction of energy expenditure from heart rate monitoring during submaximal exercise. J Sports Sci. 2005;23(3):289–97.",
+                url: "https://doi.org/10.1080/02640410470001730089"),
+            MethodReference(
+                id: "who-gpaq", use: localized("Workout calories from weight, time and effort"),
+                citation: "World Health Organization. Global Physical Activity Questionnaire (GPAQ) Analysis Guide.",
+                url: "https://www.who.int/docs/default-source/ncds/ncd-surveillance/gpaq-analysis-guide.pdf"),
+            MethodReference(
+                id: "cdc-intensity", use: localized("What counts as moderate or vigorous effort"),
+                citation: "Centers for Disease Control and Prevention. How to Measure Physical Activity Intensity.",
+                url: "https://www.cdc.gov/physical-activity-basics/measuring/index.html"),
+        ]
+    }
+}
+
 public struct MissingAttribution: Error, CustomStringConvertible, Sendable {
     public let sourceId: String
     public init(sourceId: String) { self.sourceId = sourceId }

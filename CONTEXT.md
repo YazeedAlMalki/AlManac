@@ -1454,3 +1454,31 @@ The owner decided that each person sets the limits, with no ring until they do.
 - **"Nutrition targets met" keeps its old rule**: calories, every other target
   and hydration, all on the same day. It can appear for the first time now that
   the first two are real. *Overrule by:* `AchievementEngine.badges(for:)`.
+
+### Workout calories (2026-12-27)
+
+The owner asked for one estimate built from Apple Health, a heart rate formula,
+and weight and time. The design, with every number's source, is in
+`docs/features/training.md`. **None of these calls has been confirmed.**
+
+- **"All combined" means the best source available, not a sum**, in the order
+  the owner listed them. *Overrule by:* `WorkoutCalorieEstimator.calories(for:)`.
+- **All three give active calories**, above rest, because Apple's figure does.
+  *Overrule by:* the two places that take rest off in `WorkoutCalories.swift`.
+- **Effort below 5 shows no calories.** WHO and the CDC give no figure for light
+  activity. *Overrule by:* `WorkoutCalorieEstimator.mets(effort:)`, with a source.
+- **The heart rate formula is not used below 110 bpm**, under 19 or over 53, or
+  outside 47 to 116 kg: it was never tested there, and at a resting pulse it
+  reads three times too high. The workout then goes by effort. *Overrule by:*
+  the limits in `Keytel2005`.
+- **Heart rate is the average typed in for an exercise.** Almanac does not ask
+  Apple Health for heart rate during workouts, which would be a new permission
+  for a case that is rare: a workout with heart rate but no calories. *Overrule
+  by:* adding `.heartRate` to `HealthKitProvider`.
+- **Effort can be set on any workout in Training history, imported ones too.**
+  It is how the workout felt, which no watch records. It also moves a
+  Carb-Periodized day's level. *Overrule by:* `sessionSection`.
+- **A hand-logged workout that is probably the imported one shows no calories**,
+  so nothing is counted twice. *Overrule by:* `isLikelyImported`.
+- **Workouts already imported are read from Health again, once**, to pick up
+  their calories. Nothing is deleted. *Overrule by:* not possible once shipped.
