@@ -30,6 +30,7 @@ jobs:
     runs-on: macos-26
     strategy:
       fail-fast: false
+      max-parallel: 1
       matrix:
         run: [1, 2, 3]
     steps:
