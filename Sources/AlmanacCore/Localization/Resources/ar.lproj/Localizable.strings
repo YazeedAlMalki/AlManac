@@ -69,7 +69,7 @@
 "Checked recipe and ingredient names only — a name can be silent about an allergen, so Almanac cannot confirm a recipe is allergen-free." = "فُحصت أسماء الوصفات ومكوّناتها فقط — قد لا يذكر الاسم مسبّب الحساسية، لذا لا يستطيع Almanac أن يؤكد خلوّ وصفة منه.";
 "Chest" = "الصدر";
 "Chocolate Milk" = "حليب بالشوكولاتة";
-"Choose a side for arm or thigh when side tracking is on; otherwise leave it unset." = "اختر جانبًا للذراع أو الفخذ عند تفعيل تتبّع الجانبين؛ وإلا فاتركه دون تحديد.";
+"Choose a side for arm, forearm or thigh when side tracking is on; otherwise leave it unset." = "اختر جانبًا للذراع أو الساعد أو الفخذ عند تفعيل تتبّع الجانبين؛ وإلا فاتركه دون تحديد.";
 "Circuit" = "دائرة";
 "Coconut Water" = "ماء جوز الهند";
 "Colour grade %@ of 8, %@" = "درجة اللون %@ من ٨، %@";
@@ -445,3 +445,14 @@
 "Liquid, with no solid pieces" = "سائل بلا قطع صلبة";
 "Could not write the export at %@" = "تعذّرت كتابة ملف التصدير في %@";
 "Could not remove: %@" = "تعذّرت الإزالة: %@";
+"Waist" = "الخصر";
+"Arm" = "الذراع";
+"Thigh" = "الفخذ";
+"Calf" = "ربلة الساق";
+"Forearm" = "الساعد";
+"Lean" = "نحيف";
+"Average" = "متوسط";
+"Muscular" = "عضلي";
+"Skinny fat" = "نحيف مع دهون";
+"Higher body fat" = "دهون أعلى";
+"Much higher body fat" = "دهون أعلى بكثير";

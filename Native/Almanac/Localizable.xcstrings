@@ -6783,12 +6783,12 @@
         }
       }
     },
-    "Name, for example forearm": {
+    "Name, for example wrist": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الاسم، مثلًا الساعد"
+            "value": "الاسم، مثلًا المعصم"
           }
         }
       }
@@ -11441,12 +11441,12 @@
         }
       }
     },
-    "Track left/right arms and thighs": {
+    "Track left/right arms, forearms and thighs": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تتبّع الذراعين والفخذين يمينًا ويسارًا"
+            "value": "تتبّع الذراعين والساعدين والفخذين يمينًا ويسارًا"
           }
         }
       }

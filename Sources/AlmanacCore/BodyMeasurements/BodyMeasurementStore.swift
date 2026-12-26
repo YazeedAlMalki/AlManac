@@ -1,9 +1,29 @@
 import Foundation
 
 public enum BodyMeasurementType: String, CaseIterable, Sendable, Codable {
-    case waist, chest, hips, neck, arm, thigh, calf
+    case waist, chest, hips, neck, arm, thigh, calf, shoulders, forearm
 
-    public var supportsSides: Bool { self == .arm || self == .thigh }
+    public var supportsSides: Bool { self == .arm || self == .thigh || self == .forearm }
+
+    /// The point's name as shown. Never stored: rows keep `rawValue`.
+    public var title: String {
+        switch self {
+        case .waist: return localized("Waist")
+        case .chest: return localized("Chest")
+        case .hips: return localized("Hips")
+        case .neck: return localized("Neck")
+        case .arm: return localized("Arm")
+        case .thigh: return localized("Thigh")
+        case .calf: return localized("Calf")
+        case .shoulders: return localized("Shoulders")
+        case .forearm: return localized("Forearm")
+        }
+    }
+
+    /// Migration 072 added two points, in a table of their own.
+    var table: String {
+        self == .shoulders || self == .forearm ? "body_measurement_added" : "body_measurement"
+    }
 
     /// Draft M8 defaults, awaiting owner confirmation (OI-5). Warning only.
     public var plausibleRange: ClosedRange<Double> {
@@ -13,6 +33,8 @@ public enum BodyMeasurementType: String, CaseIterable, Sendable, Codable {
         case .neck, .calf: return 20...60
         case .arm: return 15...70
         case .thigh: return 25...100
+        case .shoulders: return 70...200
+        case .forearm: return 15...50
         }
     }
 }
@@ -61,7 +83,7 @@ public enum BodyMeasurementError: Error, LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .invalidValue: return localized("Enter a finite, positive circumference in cm.")
-        case .invalidSide: return localized("Choose a side for arm or thigh when side tracking is on; otherwise leave it unset.")
+        case .invalidSide: return localized("Choose a side for arm, forearm or thigh when side tracking is on; otherwise leave it unset.")
         case .unusuallySized: return localized("That looks unusually low or high. Save anyway?")
         case .notManual: return localized("Only manual measurements can be corrected here.")
         }
@@ -86,7 +108,7 @@ public struct BodyMeasurementStore: Sendable {
         guard needsSide == (draft.side != nil) else { throw BodyMeasurementError.invalidSide }
         return try db.transaction {
             try db.run("""
-            INSERT INTO body_measurement
+            INSERT INTO \(draft.measurementType.table)
                 (measured_at, logical_day, measurement_type, side, value_cm, source, note)
             VALUES (?, ?, ?, ?, ?, 'manual', ?);
             """, [.text(ISO8601DateFormatter().string(from: draft.measuredAt)),
@@ -97,39 +119,63 @@ public struct BodyMeasurementStore: Sendable {
         }
     }
 
+    /// Logging from the body figure. A second manual reading of the same point
+    /// and side on one logical day corrects the first; anything else is a new
+    /// row. The correction keeps the first reading's instant, and its note
+    /// unless a new one is given. An Apple Health row is never touched.
+    @discardableResult
+    public func logFromFigure(_ draft: BodyMeasurementDraft, allowUnusualValue: Bool = false) throws -> Int64 {
+        let sameReading = try entries(for: timeModel.logicalDay(draft.measuredAt).value).last {
+            $0.source == .manual && $0.measurementType == draft.measurementType && $0.side == draft.side
+        }
+        guard let sameReading else { return try log(draft, allowUnusualValue: allowUnusualValue) }
+        try edit(id: sameReading.id, valueCm: draft.valueCm, note: draft.note ?? sameReading.note,
+                 allowUnusualValue: allowUnusualValue)
+        return sameReading.id
+    }
+
     /// Corrections retain the original point, side and instant, including sides saved before toggle-off.
     public func edit(id: Int64, valueCm: Double, note: String?, allowUnusualValue: Bool = false) throws {
         guard let entry = try entry(id: id), entry.source == .manual else { throw BodyMeasurementError.notManual }
         try validateValue(valueCm, type: entry.measurementType, allowUnusualValue: allowUnusualValue)
-        try db.run("UPDATE body_measurement SET value_cm = ?, note = ?, is_edited = 1 WHERE id = ?;",
+        try db.run("UPDATE \(entry.measurementType.table) SET value_cm = ?, note = ?, is_edited = 1 WHERE id = ?;",
                    [.real(valueCm), note.map(SQLValue.text) ?? .null, .integer(id)])
     }
 
     public func delete(id: Int64) throws {
         guard let entry = try entry(id: id), entry.source == .manual else { throw BodyMeasurementError.notManual }
-        try db.run("DELETE FROM body_measurement WHERE id = ?;", [.integer(id)])
+        try db.run("DELETE FROM \(entry.measurementType.table) WHERE id = ?;", [.integer(id)])
     }
 
     public func entry(id: Int64) throws -> BodyMeasurement? {
-        try db.query("SELECT * FROM body_measurement WHERE id = ?;", [.integer(id)]).first.flatMap(rowToEntry)
+        try db.query("SELECT * FROM \(Self.all) WHERE id = ?;", [.integer(id)]).first.flatMap(rowToEntry)
     }
 
     public func entries(for logicalDay: String) throws -> [BodyMeasurement] {
-        try db.query("SELECT * FROM body_measurement WHERE logical_day = ? ORDER BY measured_at, id;",
+        try db.query("SELECT * FROM \(Self.all) WHERE logical_day = ? ORDER BY measured_at, id;",
                      [.text(logicalDay)]).compactMap(rowToEntry)
     }
 
     public func entries(from: Date, to: Date) throws -> [BodyMeasurement] {
         let iso = ISO8601DateFormatter()
         return try db.query("""
-            SELECT * FROM body_measurement WHERE measured_at >= ? AND measured_at < ? ORDER BY measured_at, id;
+            SELECT * FROM \(Self.all) WHERE measured_at >= ? AND measured_at < ? ORDER BY measured_at, id;
             """, [.text(iso.string(from: from)), .text(iso.string(from: to))]).compactMap(rowToEntry)
     }
 
     public func recentEntries(limit: Int = 100) throws -> [BodyMeasurement] {
-        try db.query("SELECT * FROM body_measurement ORDER BY measured_at DESC, id DESC LIMIT ?;",
+        try db.query("SELECT * FROM \(Self.all) ORDER BY measured_at DESC, id DESC LIMIT ?;",
                      [.integer(Int64(max(0, limit)))]).compactMap(rowToEntry)
     }
+
+    /// Both tables as one. Ids never overlap, so they still name one reading.
+    private static let all = """
+        (SELECT id, measured_at, logical_day, measurement_type, side, value_cm, source,
+                source_identifier, note, is_edited FROM body_measurement
+         UNION ALL
+         SELECT id, measured_at, logical_day, measurement_type, side, value_cm, source,
+                source_identifier, note, is_edited FROM body_measurement_added)
+        """
 
     private func validateValue(_ value: Double, type: BodyMeasurementType, allowUnusualValue: Bool) throws {
         guard value.isFinite, value > 0 else { throw BodyMeasurementError.invalidValue }

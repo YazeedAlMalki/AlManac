@@ -21,7 +21,7 @@ struct BodyMeasurementTests {
         // the point of the test more plainly — these are the migrations a
         // profile predating 041 has to be upgraded through, and adding a
         // migration should make a human edit this line on purpose.
-        #expect(try runner.migrate(existing) == [41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71])
+        #expect(try runner.migrate(existing) == [41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72])
         #expect(try runner.migrate(existing).isEmpty)
         let profile = try ProfileStore(db: existing).profile()
         #expect(profile.displayName == "Existing user")
@@ -35,7 +35,7 @@ struct BodyMeasurementTests {
         #expect(profile.allergens.isEmpty)
     }
 
-    @Test("Toggle off uses unsided rows; on requires a side for arms and thighs only")
+    @Test("Toggle off uses unsided rows; on requires a side for arms, forearms and thighs only")
     func sideToggle() throws {
         let profile = ProfileStore(db: db)
         #expect(try profile.profile().bodyMeasurementTrackSides == false)
@@ -171,6 +171,6 @@ struct BodyMeasurementTests {
         _ = try bridge.apply(.init(added: [waist("exported")], deletedExternalIDs: ["exported"], nextAnchor: nil), in: db)
         let entry = try #require(try store.entry(id: id))
         #expect(entry.source == .manual && entry.sourceIdentifier == "exported" && entry.valueCm == 86)
-        #expect(try store.recentEntries().count == 8)
+        #expect(try store.recentEntries().count == 10)
     }
 }

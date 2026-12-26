@@ -28,7 +28,7 @@ struct BodyCircumferenceView: View {
             Section("Recent entries") {
                 ForEach(entries) { entry in
                     VStack(alignment: .leading) {
-                        Text("\(entry.measurementType.rawValue.capitalized)\(entry.side.map { " · " + $0.rawValue } ?? ""): \(entry.valueCm.formatted()) cm")
+                        Text("\(entry.measurementType.title)\(entry.side.map { " · " + $0.rawValue } ?? ""): \(entry.valueCm.formatted()) cm")
                         Text(entry.measuredAt.almanacFormatted(date: .abbreviated, time: .shortened))
                         if entry.source == .healthkit { Text("Synced from Health") }
                         if let note = entry.note { Text(note) }
@@ -101,7 +101,7 @@ private struct CircumferenceEditor: View {
         NavigationStack {
             Form {
                 if let entry {
-                    Text("\(entry.measurementType.rawValue.capitalized)\(entry.side.map { " · " + $0.rawValue } ?? "")")
+                    Text("\(entry.measurementType.title)\(entry.side.map { " · " + $0.rawValue } ?? "")")
                     Text("Corrections and deletions here do not change previously exported Apple Health samples.")
                 } else if loaded && points.isEmpty {
                     // Every built-in hidden and no point of the owner's own:
@@ -221,7 +221,7 @@ struct CircumferencePointsView: View {
                 Text("Hiding a point keeps its readings. Owner points are in centimetres and have no sides.")
             }
             Section("Add a point") {
-                TextField("Name, for example forearm", text: $newName)
+                TextField("Name, for example wrist", text: $newName)
                     .accessibilityIdentifier("circumference-new-point")
                 Button("Add point") { add() }
                     .disabled(newName.trimmingCharacters(in: .whitespaces).isEmpty)
@@ -229,7 +229,7 @@ struct CircumferencePointsView: View {
             }
             Section("Built-in points") {
                 ForEach(BodyMeasurementType.allCases, id: \.self) { type in
-                    Toggle(type.rawValue.capitalized, isOn: Binding(
+                    Toggle(type.title, isOn: Binding(
                         get: { !hidden.contains(type) },
                         set: { setShown(type, $0) }))
                     .accessibilityIdentifier("circumference-show-\(type.rawValue)")

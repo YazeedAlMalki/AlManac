@@ -182,6 +182,18 @@ private struct TrackingSupplementProvider: TimelineProviding {
             }
         }
 
+        // The points migration 072 took over from people's own points, which the
+        // timeline already showed.
+        for record in try BodyMeasurementStore(db: db, timeModel: timeModel).entries(for: day)
+        where [.shoulders, .forearm].contains(record.measurementType) {
+            result.append(makeEntry(
+                kind: "circumference", table: record.measurementType.table, id: String(record.id),
+                occurrence: occurrence(record.measuredAt, fallback: day),
+                title: record.measurementType.title, detail: record.note,
+                value: .quantity(text: numberText(record.valueCm), unit: "cm")
+            ))
+        }
+
         let customStore = CustomMeasurementStore(db: db)
         for definition in try customStore.definitions() {
             for record in try customStore.history(definitionId: definition.id, from: day, to: nextDay) {
