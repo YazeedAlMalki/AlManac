@@ -28,6 +28,9 @@ struct InsightsView: View {
     @State private var trends: [TrendSummary] = []
     @State private var correlations: [CorrelationSummary] = []
     @State private var todaysBadges: Set<AchievementBadge> = []
+    /// Staying under a calorie target is only certain once the day is over, so
+    /// that badge would never be seen on a card that shows today alone.
+    @State private var yesterdaysBadges: Set<AchievementBadge> = []
     @State private var error: String?
     @State private var readProblem: String?
     @State private var loaded = false
@@ -109,9 +112,15 @@ struct InsightsView: View {
             }
 
             Section {
-                badgeRow
+                badgeRow(todaysBadges, none: "No badges today.")
             } header: {
                 AlmanacSectionHeader(title: String(localized: "Today"))
+            }
+
+            Section {
+                badgeRow(yesterdaysBadges, none: "No badges yesterday.")
+            } header: {
+                AlmanacSectionHeader(title: String(localized: "Yesterday"))
             } footer: {
                 Text("Badges are recomputed each time this screen opens. “Perfect log” is not awarded: what a perfect log means is not decided.")
             }
@@ -195,10 +204,10 @@ struct InsightsView: View {
         .accessibilityElement(children: .combine)
     }
 
-    private var badgeRow: some View {
-        let earned = AchievementBadge.allCases.filter { todaysBadges.contains($0) }
+    private func badgeRow(_ badges: Set<AchievementBadge>, none: LocalizedStringKey) -> some View {
+        let earned = AchievementBadge.allCases.filter { badges.contains($0) }
         if earned.isEmpty {
-            return AnyView(Text("No badges today.")
+            return AnyView(Text(none)
                 .font(AlmanacTypography.font(.body))
                 .foregroundStyle(AlmanacPalette.textSecondary))
         }
@@ -260,6 +269,7 @@ struct InsightsView: View {
         case .stepsTargetMet: return String(localized: "Steps recorded")
         case .highLoadDay: return String(localized: "Heavy training day")
         case .fastedDay: return String(localized: "Dry fast")
+        case .calorieTargetMet: return String(localized: "Calorie target met")
         case .nutritionTargetsMet: return String(localized: "Nutrition targets met")
         case .perfectLog: return String(localized: "Perfect log")
         }
@@ -288,7 +298,9 @@ struct InsightsView: View {
             }
             trends = built.sorted { $0.metric.displayName < $1.metric.displayName }
             correlations = try query.allDefaultCorrelations(dayCount: days)
-            todaysBadges = try query.recomputeAchievements(for: timeModel.logicalDay(Date()).value)
+            let today = timeModel.logicalDay(Date())
+            todaysBadges = try query.recomputeAchievements(for: today.value)
+            yesterdaysBadges = try timeModel.day(before: today).map { try query.recomputeAchievements(for: $0.value) } ?? []
 
             readProblem = firstFailure.map { _ in
                 "Some figures could not be read and are missing from this window."

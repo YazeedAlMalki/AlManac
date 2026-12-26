@@ -15680,6 +15680,26 @@
           }
         }
       }
+    },
+    "Calorie target met": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحقق هدف السعرات"
+          }
+        }
+      }
+    },
+    "No badges yesterday.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا شارات أمس."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

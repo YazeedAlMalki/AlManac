@@ -159,7 +159,7 @@ public struct InsightsQuery: @unchecked Sendable {
 
     // MARK: - Achievements
 
-    /// Recomputes a day's badges and persists all five rows.
+    /// Recomputes a day's badges and persists one row for each.
     ///
     /// `isPerfectLog` is **false for every day**, and that is a recorded gap
     /// rather than a computed one. `AchievementEngine`'s own header says the
@@ -167,7 +167,7 @@ public struct InsightsQuery: @unchecked Sendable {
     /// logged?" undecided — and a badge that claims a perfect log on a day the
     /// definition of which nobody has signed off is exactly the kind of invented
     /// precision this app refuses elsewhere. `.perfectLog` therefore never
-    /// appears, and `docs/features/insights.md` records that the other four do.
+    /// appears, and `docs/features/insights.md` records that the others do.
     public func recomputeAchievements(for day: String) throws -> Set<AchievementBadge> {
         let earned = AchievementEngine.badges(for: try achievementInputs(for: day))
         try AchievementRecordStore(db: db).recompute(logicalDay: day, earned: earned)
@@ -176,13 +176,15 @@ public struct InsightsQuery: @unchecked Sendable {
 
     /// The engine's inputs, assembled from the real tables.
     ///
-    /// Three of the nine inputs are **not** derived, and each says why in place
-    /// rather than being quietly defaulted. They are the ones a badge would
-    /// otherwise claim a fact about: the two nutrition targets need a Diet
-    /// Profile that does not exist, `isPerfectLog` needs a definition nobody
-    /// has signed off, and the two thresholds need target values that are not
-    /// specified anywhere in this codebase. Inventing them would make
+    /// Three of the nine inputs are **not** derived. They are the ones a badge
+    /// would otherwise claim a fact about: `isPerfectLog` needs a definition
+    /// nobody has signed off, and the two thresholds need target values that are
+    /// not specified anywhere in this codebase. Inventing them would make
     /// `achievement_record` non-empty and wrong, which is worse than empty.
+    ///
+    /// The two nutrition targets are the Nutrition ring's own verdicts, so a
+    /// badge and the ring cannot disagree. With no food, no goal or no ring
+    /// limits there are no verdicts, and so no badge.
     public func achievementInputs(for day: String) throws -> DailyAchievementInputs {
         let hydration = try HydrationStore(db: db)
             .total(from: day, to: boundsEnd(after: day))
@@ -192,6 +194,8 @@ public struct InsightsQuery: @unchecked Sendable {
             for: try WorkoutBoutStore(db: db).bouts(sessionId: sessionId(for: day) ?? -1))
         let steps = try VitalsRecordStore(db: db).records(metric: "steps", logicalDays: [day])
             .reduce(0.0) { $0 + $1.value }
+        let nutrition = try NutritionRingReader(db: db, timeModel: timeModel, clock: clock).day(LogicalDay(day))
+        let otherTargets = nutrition.values.filter { $0.kind != .calories }
 
         return DailyAchievementInputs(
             steps: Int(saturating: steps.rounded()),
@@ -199,8 +203,8 @@ public struct InsightsQuery: @unchecked Sendable {
             trainingLoad: summary.totalTonnageKg ?? 0,
             highLoadThreshold: 0,
             isFastedDay: try isFasted(day),
-            calorieTargetMet: false,
-            macroTargetMet: false,
+            calorieTargetMet: nutrition[.calories]?.verdict == .hit,
+            macroTargetMet: !otherTargets.isEmpty && otherTargets.allSatisfy { $0.verdict == .hit },
             hydrationTargetMet: goal.map { hydration >= $0 } ?? false,
             isPerfectLog: false
         )

@@ -90,7 +90,7 @@ satisfied in the copy rather than in arithmetic:
 
 ## 5. What is deliberately not computed
 
-`AchievementEngine` needs nine inputs. Four are derived here; **five are
+`AchievementEngine` needs nine inputs. Six are derived here; **three are
 constants, each for a stated reason**, because a badge that claims a fact nobody
 specified is worse than a badge that never appears.
 
@@ -98,13 +98,26 @@ specified is worse than a badge that never appears.
 |---|---|---|
 | `stepsTarget` | 0 | No step target is defined anywhere in this codebase. 0 means "any steps recorded", which is the only comparison the data supports. |
 | `highLoadThreshold` | 0 | No high-load threshold is specified. |
-| `calorieTargetMet` | false | Needs a Diet Profile resolver, not built. |
-| `macroTargetMet` | false | Same. |
 | `isPerfectLog` | false | The engine's own header says the handoff leaves "all Wellness data filled in, or all recommended entries logged?" undecided. |
 
 So **`.perfectLog` is never awarded**, and a test fails if it ever is. The other
-four badges do appear: a dry fast day is detected from `fasting_session`, and
+five badges do appear: a dry fast day is detected from `fasting_session`, and
 hydration from the user's own `dailyGoalMilliliters`.
+
+**The calorie and other nutrition targets (2026-12-27).** Both come from
+`NutritionRingReader`, the Nutrition ring's own judge, so a badge and the ring
+cannot disagree:
+
+- `calorieTargetMet` is true when the day's calories are a **hit**: within the
+  limit the person set, on the side their goal counts. Losing weight, any amount
+  under the target is met; gaining, any amount over it.
+- `macroTargetMet` is true when every other targeted value is a hit, and there is
+  at least one. With no diet there is none, so it stays false.
+- No food, no goal or no ring limits: neither is true.
+- **"Calorie target met"** is a badge of its own. "Nutrition targets met" still
+  needs calories, the other targets and hydration together.
+- Staying under a target is only certain once the day is over, so the screen
+  shows yesterday's badges as well as today's.
 
 ## 6. Still not built
 

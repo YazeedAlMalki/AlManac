@@ -1,10 +1,12 @@
 import Foundation
 
-/// BRD §6.16's five achievement-calendar badges.
+/// The badges a day can earn: BRD §6.16's five, and the calorie target on its
+/// own (owner, 2026-12-27).
 public enum AchievementBadge: String, Sendable, CaseIterable {
     case stepsTargetMet
     case highLoadDay
     case fastedDay
+    case calorieTargetMet
     case nutritionTargetsMet
     case perfectLog
 }
@@ -49,6 +51,7 @@ public enum AchievementEngine {
         if inputs.steps > inputs.stepsTarget { earned.insert(.stepsTargetMet) }
         if inputs.trainingLoad > inputs.highLoadThreshold { earned.insert(.highLoadDay) }
         if inputs.isFastedDay { earned.insert(.fastedDay) }
+        if inputs.calorieTargetMet { earned.insert(.calorieTargetMet) }
         if inputs.calorieTargetMet && inputs.macroTargetMet && inputs.hydrationTargetMet {
             earned.insert(.nutritionTargetsMet)
         }

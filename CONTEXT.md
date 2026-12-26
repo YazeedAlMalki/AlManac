@@ -1444,3 +1444,13 @@ The owner decided that each person sets the limits, with no ring until they do.
 - **A fast day's ring counts food from Maghrib to Fajr**, like the targets, so
   suhoor shows on the day of the fast. Hydration still uses the 04:00 day.
   *Overrule by:* `DayIntakeReader`.
+
+### The "Calorie target met" badge (2026-12-27)
+
+- **Insights shows yesterday's badges under today's.** A target to stay under is
+  met only when the day is over, so a card showing today alone would never show
+  this badge to someone losing weight. **Not confirmed by the owner.** *Overrule
+  by:* removing the "Yesterday" section in `InsightsView`.
+- **"Nutrition targets met" keeps its old rule**: calories, every other target
+  and hydration, all on the same day. It can appear for the first time now that
+  the first two are real. *Overrule by:* `AchievementEngine.badges(for:)`.
