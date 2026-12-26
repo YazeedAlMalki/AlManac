@@ -368,9 +368,9 @@ extension XCUIApplication {
     /// `List` that frame can go stale in the moment between the check and the
     /// tap: a row parked just above the custom bottom bar is re-laid-out as the
     /// list winds down, and a tap synthesized from the stale frame lands on the
-    /// row next door. On the Training screen "Start workout" and "Templates"
-    /// are adjacent rows, so that stale tap opens the template editor instead
-    /// of the program picker — which the test then reports as a missing
+    /// row next door. On the Training screen "Start workout" and "Start from a
+    /// template" are adjacent rows, so that stale tap opens the template chooser
+    /// instead of the program picker — which the test then reports as a missing
     /// feature. Waiting for the position to stop changing closes the window:
     /// every poll re-reads the frame, and the tap that follows targets the
     /// *actual* rendered row.
@@ -436,6 +436,27 @@ extension XCUIElement {
 }
 
 extension XCUIApplication {
+    /// Taps the destructive button in the confirmation an app-initiated delete
+    /// raises.
+    ///
+    /// Deletions of stored records now ask first (`almanacDestructiveConfirmation`
+    /// in `DesignSystem.swift`), so a swipe-to-delete is two taps: the row's
+    /// own Delete, then the alert's. The alert's confirm button is labelled the
+    /// same as the row's, so this looks for it in the alert rather than at
+    /// screen level — where both would match and the tap could land on the row
+    /// of the *next* swipe.
+    @discardableResult
+    func confirmDeletion(buttonLabel: String = "Delete", timeout: TimeInterval = 5) -> Bool {
+        let alert = alerts.firstMatch
+        guard alert.waitForExistence(timeout: timeout) else { return false }
+        let confirm = alert.buttons[buttonLabel].firstMatch
+        guard confirm.waitForExistence(timeout: timeout) else { return false }
+        confirm.tap()
+        return true
+    }
+}
+
+extension XCUIApplication {
     /// The element with `identifier`, whichever control type SwiftUI happened
     /// to expose it as.
     ///
@@ -492,39 +513,66 @@ extension XCUIApplication {
 
 
 extension XCUIApplication {
-    /// Taps the Modules tab and waits for the Modules list.
+    /// Taps the Journal tab and waits for the Journal index.
     ///
     /// Three tests failed on 2026-10-16 and 17 (AllergenFilter, NotificationSettings,
     /// TrainingProgram), each a few seconds after a fresh launch and each passing
-    /// on the same commit in the other run. All three tapped Modules and went on
+    /// on the same commit in the other run. All three tapped the tab and went on
     /// without checking it opened, so they failed later, on a row that was not
     /// there, with messages that blamed the row ("Settings is not offered", after
     /// three minutes of swiping). Checking here names the step that failed: the
     /// tab tap, or the row.
-    func openModulesTab(file: StaticString = #filePath, line: UInt = #line) {
-        let modules = buttons["tab-modules"].exists ? buttons["tab-modules"] : buttons["Modules"].firstMatch
-        XCTAssertTrue(modules.waitForExistence(timeout: 10), "no Modules tab", file: file, line: line)
-        modules.tap()
-        XCTAssertTrue(navigationBars["Modules"].waitForExistence(timeout: 5),
-                      "the Modules tab did not open; navigation bars: \(navigationBars.allElementsBoundByIndex.map(\.identifier))",
+    ///
+    /// Tapping the tab already showing pops it to its root, so this also brings
+    /// a test back to the index from inside a module.
+    func openJournalTab(file: StaticString = #filePath, line: UInt = #line) {
+        openTab("tab-journal", showing: "Journal", file: file, line: line)
+    }
+
+    /// Taps the Settings tab and waits for Settings' root.
+    func openSettingsTab(file: StaticString = #filePath, line: UInt = #line) {
+        openTab("tab-settings", showing: "Settings", file: file, line: line)
+    }
+
+    /// Settings → Profile, the only way into Profile since it left the
+    /// Journal index.
+    func openProfile(file: StaticString = #filePath, line: UInt = #line) {
+        openSettingsTab(file: file, line: line)
+        let row = buttons["settings-profile"]
+        XCTAssertTrue(row.waitForExistence(timeout: 5), "no Profile row in Settings", file: file, line: line)
+        row.tap()
+        XCTAssertTrue(navigationBars["Profile"].waitForExistence(timeout: 10),
+                      "Profile never opened: \(navigationBars.allElementsBoundByIndex.map(\.identifier))",
                       file: file, line: line)
     }
 
-    /// Modules → Profile → `row`, checked at each step. Shifts & rhythm, Body
+    private func openTab(_ identifier: String, showing title: String,
+                         file: StaticString, line: UInt) {
+        let tab = buttons[identifier]
+        XCTAssertTrue(tab.waitForExistence(timeout: 10), "no \(identifier) in the bar", file: file, line: line)
+        tab.tap()
+        XCTAssertTrue(navigationBars[title].waitForExistence(timeout: 5),
+                      "the \(title) tab did not open; navigation bars: \(navigationBars.allElementsBoundByIndex.map(\.identifier))",
+                      file: file, line: line)
+    }
+
+    /// Settings → Profile → `row`, checked at each step. Shifts & rhythm, Body
     /// composition, Body circumferences and the body logger are Profile rows,
-    /// not Modules rows.
+    /// not Journal rows, and Profile is reached from Settings (owner,
+    /// 2026-10-22).
     ///
-    /// The Modules bar is waited on by `firstMatch`, not by its title, and the
-    /// two labels are parameters, so the Arabic run can use it too.
+    /// The Settings bar is waited on by `firstMatch`, not by its title, and the
+    /// Profile row by its identifier, and the Profile title is a parameter, so
+    /// the Arabic run can use it too.
     func openProfileRow(_ row: String, title: String? = nil, profile: String = "Profile",
                         file: StaticString = #filePath, line: UInt = #line) {
-        let modules = buttons["tab-modules"]
-        XCTAssertTrue(modules.waitForExistence(timeout: 10), "no Modules tab", file: file, line: line)
-        modules.tap()
+        let settings = buttons["tab-settings"]
+        XCTAssertTrue(settings.waitForExistence(timeout: 10), "no Settings tab", file: file, line: line)
+        settings.tap()
         XCTAssertTrue(navigationBars.firstMatch.waitForExistence(timeout: 10),
-                      "the Modules menu did not open", file: file, line: line)
-        let profileRow = buttons[profile]
-        XCTAssertTrue(reveal(profileRow), "no \(profile) row in Modules", file: file, line: line)
+                      "the Settings tab did not open", file: file, line: line)
+        let profileRow = buttons["settings-profile"]
+        XCTAssertTrue(reveal(profileRow), "no \(profile) row in Settings", file: file, line: line)
         profileRow.tap()
         XCTAssertTrue(navigationBars[profile].waitForExistence(timeout: 10),
                       "\(profile) did not open", file: file, line: line)
@@ -560,5 +608,41 @@ extension XCUIApplication {
         XCTAssertTrue(field.waitForExistence(timeout: 5), "the exercise catalog has no search field")
         field.tap()
         field.typeText(name)
+    }
+}
+
+extension XCUIApplication {
+    /// From the browser's first page, in the library or in a picker, checking
+    /// that each tap pushes a page titled with what was tapped.
+    func openMuscle(_ muscle: String, in area: String, region: String,
+                    file: StaticString = #filePath, line: UInt = #line) {
+        let areaRow = element(region)
+        XCTAssertTrue(reveal(areaRow), "the exercise browser does not list \(area)", file: file, line: line)
+        areaRow.tap()
+        XCTAssertTrue(navigationBars[area].waitForExistence(timeout: 10),
+                      "tapping \(area) did not push a page of its muscles", file: file, line: line)
+
+        let muscleRow = element("muscle-\(muscle)")
+        XCTAssertTrue(reveal(muscleRow), "\(area) does not list \(muscle)", file: file, line: line)
+        muscleRow.tap()
+        XCTAssertTrue(navigationBars[muscle].waitForExistence(timeout: 10),
+                      "tapping \(muscle) did not push a page of its exercises", file: file, line: line)
+    }
+
+    /// The `index`th exercise on the picker's page: its row, its history button,
+    /// and its name, which only the history button's label gives without the
+    /// equipment after it.
+    func pickerExercise(_ index: Int, file: StaticString = #filePath,
+                        line: UInt = #line) -> (row: XCUIElement, history: XCUIElement, name: String) {
+        let prefix = "exercise-history-", spoken = "History for "
+        let button = buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", prefix))
+            .element(boundBy: index)
+        XCTAssertTrue(button.waitForExistence(timeout: 5),
+                      "the picker's page has no history button number \(index + 1)", file: file, line: line)
+        let identifier = button.identifier, label = button.label
+        XCTAssertTrue(label.hasPrefix(spoken), "a history button does not say whose it is: \(label)",
+                      file: file, line: line)
+        return (buttons["exercise-row-\(identifier.dropFirst(prefix.count))"], buttons[identifier],
+                String(label.dropFirst(spoken.count)))
     }
 }

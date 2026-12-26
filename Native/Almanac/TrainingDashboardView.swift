@@ -7,7 +7,6 @@ struct TrainingDashboardView: View {
     @ObservedObject var programModel: ProgramModel
     private let embedded: Bool
     @State private var logging = false
-    @State private var pendingExercise: ExerciseCatalogEntry?
     @State private var choosingTemplate = false
     /// The template picked in the chooser, applied once the chooser has gone —
     /// so the "add after?" question is never raised over a closing sheet.
@@ -17,6 +16,8 @@ struct TrainingDashboardView: View {
     @State private var pendingTemplate: PendingTemplate?
     @State private var editingBout: WorkoutBoutEntry?
     @State private var error: String?
+    /// Bouts a swipe asked to remove, held until confirmed.
+    @State private var pendingDelete: [WorkoutBoutEntry] = []
 
     private struct PendingTemplate: Identifiable {
         let template: PrescribedWorkoutEntry
@@ -57,34 +58,13 @@ struct TrainingDashboardView: View {
                 }
                 .onDelete(perform: delete)
             }
-            Section {
-                // The library is the way *into* logging without a search box, so
-                // it belongs on the training screen rather than behind the log
-                // button — a user browsing by muscle should not have to know
-                // they have to open a form first.
-                NavigationLink {
-                    ExerciseLibraryView(model: model) { exercise in
-                        pendingExercise = exercise
-                    }
-                } label: {
-                    Label("Browse exercises", systemImage: "square.grid.2x2")
-                }
-                .accessibilityIdentifier("exercise-library-link")
-
+            Section("Workouts") {
                 NavigationLink {
                     ProgramListView(model: programModel, trainingModel: model)
                 } label: {
                     Label("Start workout", systemImage: AlmanacIcon.training)
                 }
                 .accessibilityIdentifier("training-programs-link")
-                .disabled(model.database == nil)
-
-                NavigationLink {
-                    TrainingSessionReviewView(db: model.database, model: model)
-                } label: {
-                    Label("Training history", systemImage: AlmanacIcon.timeline)
-                }
-                .accessibilityIdentifier("training-history-link")
                 .disabled(model.database == nil)
 
                 Button {
@@ -102,17 +82,33 @@ struct TrainingDashboardView: View {
                 }
                 .accessibilityIdentifier("training-templates-link")
                 .disabled(model.database == nil)
-            } footer: {
-                Text("Grouped by muscle, then by how you train it — bar, cable, machine, bodyweight.")
+            }
+            Section("Library") {
+                // The library is a way into logging that needs no search, so it
+                // is on the training screen rather than behind the log button: a
+                // user browsing by muscle should not have to know they have to
+                // open a form first.
+                NavigationLink {
+                    ExerciseLibraryView(model: model)
+                } label: {
+                    Label("Browse exercises", systemImage: "square.grid.2x2")
+                }
+                .accessibilityIdentifier("exercise-library-link")
+
+                NavigationLink {
+                    TrainingSessionReviewView(db: model.database, model: model)
+                } label: {
+                    Label("Training history", systemImage: AlmanacIcon.timeline)
+                }
+                .accessibilityIdentifier("training-history-link")
+                .disabled(model.database == nil)
             }
         }
         .navigationTitle("Training")
         .almanacModuleSurface()
         .toolbar { Button("Log training", systemImage: "plus") { logging = true } }
         .sheet(isPresented: $logging) {
-            LogBoutView(model: model, preselected: pendingExercise) {
-                pendingExercise = nil
-            }
+            LogBoutView(model: model)
         }
         .sheet(isPresented: $choosingTemplate, onDismiss: {
             if let template = chosenTemplate {
@@ -139,6 +135,18 @@ struct TrainingDashboardView: View {
         }
         .task { model.refresh() }
         .refreshable { model.refresh() }
+        .almanacDestructiveConfirmation(
+            pendingDelete.count > 1
+                ? String(localized: "Delete \(pendingDelete.count) sessions?")
+                : String(localized: "Delete this session?"),
+            message: String(localized: "Every exercise logged in it is removed, and today's load is recalculated without it."),
+            isPresented: Binding(
+                get: { !pendingDelete.isEmpty },
+                set: { if !$0 { pendingDelete = [] } }
+            ),
+            confirmTitle: String(localized: "Delete"),
+            perform: confirmPendingDelete
+        )
         .editorError($error)
     }
 
@@ -161,10 +169,10 @@ struct TrainingDashboardView: View {
     @ViewBuilder
     private func summaryRows(_ summary: WorkoutLoadSummary) -> some View {
         if let tonnage = summary.totalTonnageKg {
-            summaryRow(String(localized: "Tonnage"), value: String(localized: "\(Int(tonnage.rounded())) kg"))
+            summaryRow(String(localized: "Tonnage"), value: String(localized: "\(Int(saturating: tonnage.rounded())) kg"))
         }
         if let distance = summary.totalDistanceMeters {
-            summaryRow(String(localized: "Distance"), value: String(localized: "\(Int(distance.rounded())) m"))
+            summaryRow(String(localized: "Distance"), value: String(localized: "\(Int(saturating: distance.rounded())) m"))
         }
         if let duration = summary.totalDurationSeconds {
             summaryRow(String(localized: "Time under load"), value: durationLabel(duration))
@@ -191,17 +199,16 @@ struct TrainingDashboardView: View {
     private func boutRow(_ bout: WorkoutBoutEntry) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(model.exerciseName(for: bout.exerciseCatalogId))
-            Text(isPlannedOnly(bout) ? "Planned · \(boutDetailLabel(bout))" : boutDetailLabel(bout))
+            Text(isPlannedOnly(bout) ? String(localized: "Planned · \(boutDetailLabel(bout))") : boutDetailLabel(bout))
                 .font(.caption).foregroundStyle(.secondary)
         }
     }
 
     /// True for a bout a template planned and nothing has been recorded on yet,
-    /// so the row does not read as done.
+    /// so the row does not read as done. The same rule as "Recently done", so
+    /// a row is never planned here and counted as done there.
     private func isPlannedOnly(_ bout: WorkoutBoutEntry) -> Bool {
-        let actuals: [Any?] = [bout.actualSets, bout.actualReps, bout.actualLoadKg,
-                               bout.actualDurationSeconds, bout.actualDistanceMeters, bout.actualRounds]
-        return bout.containerType != nil && actuals.allSatisfy { $0 == nil }
+        bout.containerType != nil && !WorkloadComputer.wasPerformed(bout)
     }
 
     private func boutDetailLabel(_ bout: WorkoutBoutEntry) -> String {
@@ -210,7 +217,7 @@ struct TrainingDashboardView: View {
             let sets = bout.actualSets ?? bout.prescribedSets
             let reps = bout.actualReps ?? bout.prescribedReps
             let load = bout.actualLoadKg ?? bout.prescribedLoadKg
-            let loadText = load.map { String(localized: "\(Int($0)) kg") } ?? "?"
+            let loadText = load.map { String(localized: "\(Int(saturating: $0)) kg") } ?? "?"
             return String(localized: "\(count(sets)) x \(count(reps)) @ \(loadText)")
         case "reps_bodyweight":
             let sets = bout.actualSets ?? bout.prescribedSets
@@ -218,15 +225,15 @@ struct TrainingDashboardView: View {
             return String(localized: "\(count(sets)) x \(count(reps))")
         case "distance":
             let distance = bout.actualDistanceMeters ?? bout.prescribedDistanceMeters
-            return distance.map { String(localized: "\(Int($0)) m") } ?? readable(bout.prescriptionType)
+            return distance.map { String(localized: "\(Int(saturating: $0)) m") } ?? prescriptionTypeName(bout.prescriptionType)
         case "duration", "time_under_load", "hold_stretch":
             let duration = bout.actualDurationSeconds ?? bout.prescribedDurationSeconds
-            return duration.map(durationLabel) ?? readable(bout.prescriptionType)
+            return duration.map(durationLabel) ?? prescriptionTypeName(bout.prescriptionType)
         case "work_in_time", "rounds_for_time":
             let rounds = bout.actualRounds ?? bout.prescribedRounds
-            return rounds.map { String(localized: "\($0) rounds") } ?? readable(bout.prescriptionType)
+            return rounds.map { String(localized: "\($0) rounds") } ?? prescriptionTypeName(bout.prescriptionType)
         default:
-            return readable(bout.prescriptionType)
+            return prescriptionTypeName(bout.prescriptionType)
         }
     }
 
@@ -236,17 +243,22 @@ struct TrainingDashboardView: View {
     }
 
     private func durationLabel(_ seconds: Double) -> String {
-        let total = Int(seconds.rounded())
+        let total = Int(saturating: seconds.rounded())
         let minutes = total / 60
         let secs = total % 60
         return minutes > 0 ? String(localized: "\(minutes)m \(secs)s") : String(localized: "\(secs)s")
     }
 
     private func delete(at offsets: IndexSet) {
-        for index in offsets {
-            do { try model.deleteBout(id: model.todaysBouts[index].id) }
+        pendingDelete = offsets.compactMap { model.todaysBouts.indices.contains($0) ? model.todaysBouts[$0] : nil }
+    }
+
+    private func confirmPendingDelete() {
+        for bout in pendingDelete {
+            do { try model.deleteBout(id: bout.id) }
             catch { self.error = String(describing: error) }
         }
+        pendingDelete = []
     }
 }
 
@@ -276,7 +288,7 @@ private struct TemplateChooser: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(template.name).foregroundStyle(.primary)
                             let count = counts[template.id] ?? 0
-                            Text(count == 1 ? "1 exercise" : "\(count) exercises")
+                            Text("\(count) exercises")
                                 .font(.caption).foregroundStyle(.secondary)
                         }
                     }

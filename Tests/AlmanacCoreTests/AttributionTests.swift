@@ -36,12 +36,7 @@ struct AttributionTests {
                       "Public Health England",
                       "Contains public sector information licensed under the Open Government Licence v3.0. Source: McCance and Widdowson's The Composition of Foods Integrated Dataset 2021, Public Health England.",
                       "https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid",
-                      ["Open Government Licence v3.0": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"], true),
-            "afcd": ("Australian Food Composition Database, Release 3",
-                     "Food Standards Australia New Zealand",
-                     "Food Standards Australia New Zealand. Australian Food Composition Database, Release 3. Licensed under CC BY 4.0. FSANZ does not endorse Almanac or its use of the work.",
-                     "https://www.foodstandards.gov.au/science-data/food-nutrient-databases/afcd",
-                     ["CC BY 4.0": "https://creativecommons.org/licenses/by/4.0/"], true)
+                      ["Open Government Licence v3.0": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"], true)
         ]
 
         #expect(Set(expected.keys).isSubset(of: Set(AttributionCatalog.bundledSourceIds)))
@@ -62,10 +57,11 @@ struct AttributionTests {
         }
     }
 
-    /// The seven Bristol type names are published wording (Lewis & Heaton,
-    /// 1997), shipped in the digestion screens, so the scale is a bundled source
-    /// and needs an entry like any dataset. Its licence has not been
-    /// identified, and the entry says that rather than naming one.
+    /// The digestion screens use the seven-type scale of Lewis & Heaton (1997),
+    /// so the scale is a bundled source and needs an entry like any dataset. The
+    /// type names and summaries are Almanac's own words (audit P0-1, 2026-10-22);
+    /// the entry credits the paper's origin of the scale and says that nothing is
+    /// reproduced, rather than naming a licence nobody granted.
     @Test("The Bristol Stool Form Scale is a bundled source, credited to its paper")
     func bristolScaleIsCredited() throws {
         #expect(AttributionCatalog.bundledSourceIds.contains("bristol-stool-form-scale"))
@@ -75,9 +71,9 @@ struct AttributionTests {
         #expect(entry.sourceURL == "https://doi.org/10.3109/00365529709011203")
         #expect(entry.sourceNotice == "Lewis SJ, Heaton KW. Stool form scale as a useful guide to intestinal "
                 + "transit time. Scandinavian Journal of Gastroenterology. 1997;32(9):920–924.")
-        #expect(entry.licenses.map(\.name) == ["No licence identified"],
-                "the licence is unknown and must say so, not borrow an open licence")
-        #expect(entry.isModified, "the in-app summaries are shortened from the published descriptions")
+        #expect(entry.licenses.map(\.name) == ["Credited as the origin of the scale; no text or images reproduced"],
+                "the entry must not borrow an open licence the paper never granted")
+        #expect(entry.isModified, "the in-app names and summaries are Almanac's own wording")
         try AttributionAudit.assertAttributed(["bristol-stool-form-scale"])
     }
 
@@ -136,6 +132,23 @@ struct AttributionTests {
         #expect(AttributionCatalog.licenseReference(forGroup: "not_a_licence") == nil)
     }
 
+    @Test("Every credit appears on the Data Sources & Licenses page exactly once, in a headed group")
+    func everyEntryIsInExactlyOneSection() {
+        let shown = AttributionCatalog.sections.flatMap { $0.entries.map(\.sourceId) }
+        #expect(shown.sorted() == AttributionCatalog.entries.map(\.sourceId).sorted())
+        #expect(Set(shown).count == shown.count)
+        #expect(AttributionCatalog.sections.map(\.title) == [
+            "Nutrition data", "Packaged products", "Recipes", "Exercises", "Other"])
+        #expect(AttributionCatalog.sections.first?.entries.map(\.sourceId) == ["usda", "ciqual", "cofid"])
+    }
+
+    @Test("AFCD is share-alike, so it can never be a bundled source (docs/adr/0002)")
+    func afcdIsNotShippable() {
+        #expect(SourceIdentifier.Namespace.afcd.licenceGroup == .shareAlike)
+        #expect(SourceIdentifier.Namespace.afcd.licenceGroup.isShippable == false)
+        #expect(AttributionCatalog.bundledSourceIds.contains("afcd") == false)
+    }
+
     @Test("A food names its source as the Attributions page does, and Almanac's own as Almanac")
     func foodSourceNameMatchesItsCredit() {
         func food(_ namespace: SourceIdentifier.Namespace) -> NutritionFood {
@@ -143,7 +156,7 @@ struct AttributionTests {
                           licenceGroup: namespace.licenceGroup, foodGroupCode: "", foodGroupName: "",
                           sourceRecord: "", names: [:], primaryName: "")
         }
-        for namespace: SourceIdentifier.Namespace in [.usda, .ciqual, .cofid, .afcd] {
+        for namespace: SourceIdentifier.Namespace in [.usda, .ciqual, .cofid] {
             #expect(food(namespace).sourceName == AttributionCatalog.entry(for: namespace.rawValue)?.title)
         }
         #expect(food(.ciqual).sourceName == "ANSES-CIQUAL French food composition table 2025")

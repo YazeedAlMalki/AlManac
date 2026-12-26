@@ -119,6 +119,19 @@ _Avoid_: lockout, restriction
 
 ### Navigation
 
+**The bar**:
+Four tabs — Today, Trends, Journal, Settings — and one action, the quick-log
+`+`, third of five equal columns. Owner's decision of 2026-10-22
+(`docs/features/owner-decisions-2026-10-22.md`). Tapping the tab already
+showing pops it to its root.
+_Avoid_: tab bar (it is not a `TabView`), Modules tab
+
+**Journal**:
+The tab holding the index of modules (Training, Hydration, Laboratory, …). Was
+"Modules" until 2026-10-22. A **module** is still one of the things inside it.
+Profile and Settings are not in it: Settings is a tab, Profile is inside it.
+_Avoid_: Modules (as the tab's name), More
+
 **Destination**:
 A screen a person can be sent to from anywhere, naming both the tab that owns
 it and the route inside that tab.
@@ -511,7 +524,7 @@ The two owner gates for this slice (the medical advisory and the digestion ring'
 fill rule) were left blank and are **not** decided here; see
 `docs/features/digestion.md` §3–§4.
 
-**History lives at Modules → Records → Digestion, over 7, 30 or 90 days.** It
+**History lives at Journal → Records → Digestion, over 7, 30 or 90 days.** It
 lists counts by Bristol type (all seven, zeros included), by urine grade (all
 eight), by colour name (only colours that occur), a bar per day, and each day's
 entries. It interprets nothing. *Overrule by:* `AppRoute.digestion`'s section,
@@ -726,7 +739,7 @@ benchmark), and keeps D6 and D7 as built. D3 (how many dishes count as full
 coverage) is still open. The *Overrule by:* lines stay, to show where each one lives.
 
 **A regional dish is a recipe of reference foods, never typed-in values.** Each
-dish lists USDA, CIQUAL, CoFID or AFCD foods by weight, and its values are that
+dish lists USDA, CIQUAL or CoFID foods by weight (never AFCD: it is share-alike, `docs/adr/0002`), and its values are that
 recipe reduced per 100 g (`calculated_recipe`). A figure copied from a cookbook
 or a label has nowhere to go. *Overrule by:* adding a values file to
 `tools/nutrition/native/` and reading it in `sources/almanac.py`.
@@ -1055,7 +1068,7 @@ How the build applies that; **none of these has been confirmed:**
   description names.
 - **A merge is a search-time map, not a rewrite.** Every member keeps its rows,
   values and licence; the search lists the record (USDA first, then CoFID,
-  CIQUAL, AFCD) and finds it by any member's name (Migration 067). A logged
+  CIQUAL) and finds it by any member's name (Migration 067). A logged
   food keeps pointing at the row that was logged.
 - **"Unsure" is narrow.** Names may differ only by neutral words ("fresh",
   "average", "standard"…) with agreeing nutrient profiles. A name-overlap
@@ -1208,6 +1221,63 @@ its weekly/monthly phase. The readiness cap is reachable for one-day shifts and
 rotations without creating a saved pattern. Saving in the shift editor now
 reconciles reminders immediately rather than waiting for foreground.
 
+### Finding an exercise: body area, muscle, exercise (2026-12-24)
+
+**Asked by the owner, 2026-12-24:** "Add filters and sort by. Let users drill
+down into muscle groups, e.g. arms > biceps > preacher curl." The plan is
+`docs/superpowers/plans/2026-12-24-training-organisation.md`.
+
+Choices named in the owner's handoff. **None of these has been confirmed in
+the running app.**
+
+- **Equipment is a filter, not a level.** This changes the 2026-09-26 layout
+  "muscle, then method" (`docs/features/owner-decisions-2026-09-26.md`, item
+  10). It is now a filter and the line under each name. *Overrule by:* adding
+  an equipment page between the muscle page and its list.
+- **Preacher curl variants stay separate rows**, one for each record in the
+  catalogue. *Overrule by:* merging them, which needs a rule for whose history
+  a merged row shows.
+- **The broad labels "Back" and "Legs" stay under their own names**, beside
+  the exact muscles in the same body area. *Overrule by:* re-tagging those
+  exercises in the catalogue's source data.
+- **An exercise that works a muscle second is listed apart**, under "Also
+  works ...", below the ones that work it first, and is not in the count.
+  *Overrule by:* joining `ExerciseResults.primary` and `.secondary`.
+
+Choices made in building it. **None of these has been confirmed.**
+
+- **"Done before" means what the training load already calls performed**:
+  any recorded result, a run timer, or an effort rating
+  (`WorkloadComputer.wasPerformed`). A planned row nobody filled in does not
+  count, and is not in the exercise's own history either. *Overrule by:*
+  changing `WorkloadComputer.wasPerformed` and `performedSQL` together: today's
+  load and "Planned" use the first, the two queries the second.
+- **Within a day, "Recently done" goes by when each exercise was last saved**,
+  the latest first: the date alone would tie them. Correcting an exercise
+  logged earlier that day therefore moves it to the top. *Overrule by:*
+  changing the order in `ExerciseUsageStore`'s query.
+- **Search results and "Recently done" name the main muscle after the
+  equipment** ("Cable · Upper Back"), because the catalogue has two "Face Pull"
+  with Cable and two "Inchworm" with Bodyweight. A muscle's own page does not.
+  *Overrule by:* dropping `showsMuscle: true` in `ExerciseLibraryView.swift`.
+- **An area with one muscle opens its list at once** (Chest, Core, and Other,
+  which holds only Mobility in the shipped catalogue), with no page holding a
+  single row. *Overrule by:* removing the one-muscle case in
+  `ExerciseLibraryView.swift`.
+- **The sort is remembered; the filters are not.** Leaving a muscle's page
+  clears them. *Overrule by:* storing `ExerciseFilter` as the sort is stored.
+- **A muscle name the app does not know goes under Other**, so an exercise
+  never disappears. *Overrule by:* adding the name to `BodyRegion`.
+- **The Training screen is ordered by purpose.** After today's load and today's
+  rows come "Workouts" (Start workout, Start from a template, Templates) and
+  then "Library" (Browse exercises, Training history). The footer about muscle
+  and method is gone. *Overrule by:* reordering the two sections in
+  `TrainingDashboardView.swift`.
+- **The log form saves only the fields the chosen exercise shows**
+  (2026-12-25). What was typed for an earlier choice stays in the form, so
+  changing back shows it again. *Overrule by:* `BoutActuals.shown(for:)`.
+- **The new Arabic strings are drafts**, not reviewed by a native speaker.
+
 ### Weighing
 
 **Meter fraction**:
@@ -1216,3 +1286,19 @@ target, as a fraction of travelled-plus-remaining. `nil` when there is no target
 no reading, fewer than two readings, no span, or the target is met — five
 distinct reasons, none of which is "0%".
 _Avoid_: progress, completion
+
+### Finishing the merge of PR #30 (2026-12-27)
+
+The owner approved merging #30 once every check passes. **None of these build
+calls has been confirmed.**
+
+- **The Today prototypes' 13 untranslated strings got draft Arabic**, and the
+  three unlabelled switches now carry "Recovery day" for VoiceOver. This is what
+  failed "xcodebuild (app + widget)" on 2026-11-21: the app compiled; the
+  "Untranslated strings" step did not pass. The Arabic is a machine draft, not
+  reviewed by a native speaker. *Overrule by:* editing the keys in
+  `Localizable.xcstrings`, or deleting `Native/Almanac/Prototypes/`.
+- **Pull requests that were waiting on each other are tested stacked**: each
+  branch merges the one before it, so its checks run on the exact tree `master`
+  will hold after the merge. Nothing merges until its own checks are green.
+  *Overrule by:* asking for one pull request at a time.

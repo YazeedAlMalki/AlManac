@@ -43,6 +43,28 @@ public enum HealthPermissionGroup: String, CaseIterable, Sendable {
     }
 }
 
+/// What Settings can truthfully say once Apple Health's permission sheet closes.
+/// The sheet closes the same way whatever was chosen on it.
+public enum HealthConnectionStatus: Sendable, Equatable {
+    /// Everything asked to be written may be written.
+    case connected
+    /// Something asked to be written may not be.
+    case refused
+    /// Only reading was asked for. HealthKit never tells an app that reading
+    /// was refused, so neither answer can be claimed.
+    case unknown
+
+    /// - Parameter writeAccess: for each domain asked to be written, whether it
+    ///   may be. Empty when only reading was asked for.
+    public init(writeAccess: [Bool]) {
+        if writeAccess.isEmpty {
+            self = .unknown
+        } else {
+            self = writeAccess.allSatisfy { $0 } ? .connected : .refused
+        }
+    }
+}
+
 public struct HealthSample: Sendable, Hashable {
     public let externalID: String
     public let domain: HealthDomain
@@ -82,11 +104,17 @@ public struct HealthChangeSet: Sendable {
     public let added: [HealthSample]
     public let deletedExternalIDs: [String]
     public let nextAnchor: [UInt8]?
+    /// The provider stopped at its page size and more changes are waiting past
+    /// `nextAnchor`. `HealthSyncService.syncUntilCaughtUp` reads on while this
+    /// is true; a set that does not say so is the whole of what changed.
+    public let hasMore: Bool
 
-    public init(added: [HealthSample], deletedExternalIDs: [String], nextAnchor: [UInt8]?) {
+    public init(added: [HealthSample], deletedExternalIDs: [String], nextAnchor: [UInt8]?,
+                hasMore: Bool = false) {
         self.added = added
         self.deletedExternalIDs = deletedExternalIDs
         self.nextAnchor = nextAnchor
+        self.hasMore = hasMore
     }
 }
 

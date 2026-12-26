@@ -12,9 +12,14 @@ public struct ExerciseProgressPoint: Sendable, Hashable {
     public let sessionId: Int64
     public let date: String
     public let boutId: Int64
+    /// The type the bout was logged as, which says what its numbers mean.
+    public let prescriptionType: String
     public let actualSets: Int?
     public let actualReps: Int?
     public let actualLoadKg: Double?
+    public let actualDurationSeconds: Double?
+    public let actualDistanceMeters: Double?
+    public let actualRounds: Int?
     public let prescribedReps: Int?
 }
 
@@ -32,7 +37,9 @@ public struct ExerciseProgressStore: @unchecked Sendable {
     }
 
     /// An exercise's logged history, oldest session first. Only live
-    /// (not soft-deleted) bouts and sessions are included.
+    /// (not soft-deleted) bouts and sessions are included, and only bouts that
+    /// were performed (`WorkloadComputer.performedSQL`): a plan never done is
+    /// not history.
     public func history(exerciseCatalogId: Int64) throws -> [ExerciseProgressPoint] {
         try history(exerciseCatalogIds: [exerciseCatalogId])[exerciseCatalogId] ?? []
     }
@@ -55,12 +62,17 @@ public struct ExerciseProgressStore: @unchecked Sendable {
         let rows = try db.query("""
         SELECT b.id as boutId, b.sessionId as sessionId, s.date as date,
                b.exerciseCatalogId as exerciseCatalogId,
+               b.prescriptionType as prescriptionType,
+               b.actualDurationSeconds as actualDurationSeconds,
+               b.actualDistanceMeters as actualDistanceMeters,
+               b.actualRounds as actualRounds,
                b.actualSets as actualSets, b.actualReps as actualReps,
                b.actualLoadKg as actualLoadKg, b.prescribedReps as prescribedReps
         FROM workoutBout b
         JOIN workoutSession s ON s.id = b.sessionId
         WHERE b.exerciseCatalogId IN (\(placeholders))
           AND b.deletedAt IS NULL AND s.deletedAt IS NULL
+          AND \(WorkloadComputer.performedSQL)
         ORDER BY s.date, b.id;
         """, unique.map { SQLValue.integer($0) })
 
@@ -76,12 +88,17 @@ public struct ExerciseProgressStore: @unchecked Sendable {
     private static func point(from row: Row) -> ExerciseProgressPoint? {
         guard let boutId = row.int("boutId"),
               let sessionId = row.int("sessionId"),
-              let date = row.string("date") else { return nil }
+              let date = row.string("date"),
+              let prescriptionType = row.string("prescriptionType") else { return nil }
         return ExerciseProgressPoint(
             sessionId: sessionId, date: date, boutId: boutId,
+            prescriptionType: prescriptionType,
             actualSets: row.int("actualSets").map(Int.init),
             actualReps: row.int("actualReps").map(Int.init),
             actualLoadKg: row.double("actualLoadKg"),
+            actualDurationSeconds: row.double("actualDurationSeconds"),
+            actualDistanceMeters: row.double("actualDistanceMeters"),
+            actualRounds: row.int("actualRounds").map(Int.init),
             prescribedReps: row.int("prescribedReps").map(Int.init)
         )
     }

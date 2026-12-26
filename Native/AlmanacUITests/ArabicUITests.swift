@@ -5,13 +5,14 @@ import XCTest
 ///
 /// Two paths carry the text, and this drives both: the bottom bar's labels are
 /// written by AlmanacCore (`AppTab.title`, through its own `ar.lproj` table),
-/// and the Modules screen's title is a SwiftUI literal (the app's
+/// and the Journal screen's title is a SwiftUI literal (the app's
 /// `Localizable.xcstrings`). Then the direction: in Arabic the bar runs right
-/// to left, so Today — the bar's leading tab — sits to the right of Modules.
+/// to left, so the reading order Today, Trends, the action, Journal, Settings
+/// runs from the right edge to the left.
 ///
-/// Every other UI suite pins `-AppleLanguages (en)`, so this one launch is the
-/// only Arabic one, and PR #2's ASCII day keys keep it from writing anything the
-/// English suites would then misread.
+/// Arabic comes only from each launch's arguments, so it does not carry over to
+/// the suites that run in English, and PR #2's ASCII day keys keep it from
+/// writing anything the English suites would then misread.
 final class ArabicUITests: XCTestCase {
     func testTheAppRunsInArabicRightToLeft() {
         let app = XCUIApplication()
@@ -19,23 +20,121 @@ final class ArabicUITests: XCTestCase {
         app.launch()
 
         let today = app.buttons["tab-today"]
-        let modules = app.buttons["tab-modules"]
+        let trends = app.buttons["tab-trends"]
+        let action = app.buttons["quick-log"]
+        let journal = app.buttons["tab-journal"]
+        let settings = app.buttons["tab-settings"]
         XCTAssertTrue(today.waitForExistence(timeout: 15), "no bottom bar")
         XCTAssertEqual(today.label, "اليوم", "the Today tab is not in Arabic")
-        XCTAssertEqual(app.buttons["tab-trends"].label, "الاتجاهات", "the Trends tab is not in Arabic")
-        XCTAssertEqual(modules.label, "الأقسام", "the Modules tab is not in Arabic")
-        XCTAssertGreaterThan(today.frame.minX, modules.frame.minX,
-                             "the bar is not right to left: Today should sit to the right of Modules")
+        XCTAssertEqual(trends.label, "الاتجاهات", "the Trends tab is not in Arabic")
+        XCTAssertEqual(action.label, "إضافة سجل", "the action's label is not in Arabic")
+        XCTAssertEqual(journal.label, "المفكرة", "the Journal tab is not in Arabic")
+        XCTAssertEqual(settings.label, "الإعدادات", "the Settings tab is not in Arabic")
+        let order = [today, trends, action, journal, settings].map(\.frame.midX)
+        XCTAssertEqual(order, order.sorted(by: >),
+                       "the bar is not right to left: Today, Trends, the action, Journal, Settings "
+                       + "should run from the right edge; midX \(order)")
 
-        modules.tap()
-        XCTAssertTrue(app.navigationBars["الأقسام"].waitForExistence(timeout: 10),
-                      "the Modules screen's title is not in Arabic: "
+        journal.tap()
+        XCTAssertTrue(app.navigationBars["المفكرة"].waitForExistence(timeout: 10),
+                      "the Journal screen's title is not in Arabic: "
                       + "\(app.navigationBars.allElementsBoundByIndex.map(\.identifier))")
+    }
+
+    /// An exercise's type on a Training row is written by AlmanacCore, not
+    /// spelled out from the stored English value. "Calves-SMR" is a foam-rolling
+    /// exercise (type `release`), which has no numbers, so its row on today says
+    /// only its type. The exercise's own name is stored English.
+    ///
+    /// It writes one bout and deletes it, before checking what its row said, so
+    /// a wrong word does not leave the bout on today.
+    func testAFoamRollingRowIsInArabic() {
+        continueAfterFailure = false
+        let exercise = "Calves-SMR"
+        let app = XCUIApplication()
+        app.launchArguments += ["-AppleLanguages", "(ar)", "-AppleLocale", "ar_SA"]
+        app.launch()
+
+        // Left by an earlier run that stopped halfway.
+        openTraining(app)
+        deleteTodaysBouts(of: exercise, in: app)
+
+        logThroughQuickLog(exercise, in: app)
+
+        openTraining(app)
+        let row = todaysBout(of: exercise, in: app)
+        XCTAssertTrue(app.reveal(row), "\(exercise) was logged and is not on today")
+        let said = row.label
+        deleteTodaysBouts(of: exercise, in: app)
+
+        XCTAssertTrue(said.contains("إرخاء"), "the row does not give its type in Arabic: \(said)")
+        XCTAssertFalse(said.contains("Release"), "the row gives its type in English: \(said)")
+    }
+
+    /// Journal > Training, from a fresh launch.
+    private func openTraining(_ app: XCUIApplication) {
+        openJournalRoot(app)
+        let training = app.buttons["التدريب"]
+        XCTAssertTrue(app.reveal(training), "Training is missing from Journal")
+        training.tap()
+        XCTAssertTrue(app.navigationBars["التدريب"].waitForExistence(timeout: 10), "Training did not open")
+    }
+
+    private func todaysBout(of exercise: String, in app: XCUIApplication) -> XCUIElement {
+        app.buttons.matching(
+            NSPredicate(format: "identifier BEGINSWITH 'today-bout-' AND label CONTAINS %@", exercise)).firstMatch
+    }
+
+    /// Deletes today's bouts of `exercise`, if any, on the open Training screen.
+    private func deleteTodaysBouts(of exercise: String, in app: XCUIApplication) {
+        let bout = todaysBout(of: exercise, in: app)
+        // The list is lazy, so a row below the visible part has to be scrolled
+        // to. A few swipes: usually there is none, and that is the slow answer.
+        while bout.waitForExistence(timeout: 3) || app.reveal(bout, maxSwipes: 4) {
+            XCTAssertTrue(app.reveal(bout), "today's \(exercise) cannot be reached")
+            app.waitUntilSettled(bout)
+            let identifier = bout.identifier
+            // Right to left, a row's delete is on its left.
+            bout.swipeRight()
+            let delete = app.buttons["حذف"]
+            XCTAssertTrue(delete.waitForExistence(timeout: 5), "today's \(exercise) offers no delete")
+            delete.tap()
+            XCTAssertTrue(app.buttons[identifier].waitForNonExistence(timeout: 5),
+                          "the deleted \(exercise) is still on today")
+        }
+    }
+
+    /// Quick Log > Training > `exercise` > Save, with what the form opens on.
+    private func logThroughQuickLog(_ exercise: String, in app: XCUIApplication) {
+        app.buttons["quick-log"].tap()
+        let card = app.buttons["quicklog-destination-training"]
+        XCTAssertTrue(card.waitForExistence(timeout: 10), "Quick Log did not open")
+        XCTAssertTrue(app.reveal(card), "Quick Log does not offer training")
+        // Near its top: a card low in the sheet can sit partly under the bar.
+        card.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25)).tap()
+        let form = app.navigationBars["تسجيل التدريب"]
+        XCTAssertTrue(form.waitForExistence(timeout: 10), "the training form did not open")
+
+        app.buttons["اختر تمرينًا"].tap()
+        let picker = app.navigationBars["اختر تمرينًا"]
+        XCTAssertTrue(picker.waitForExistence(timeout: 10), "the exercise picker did not open")
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "the exercise picker has no search field")
+        field.tap()
+        field.typeText(exercise)
+        let choice = app.buttons.matching(
+            NSPredicate(format: "identifier BEGINSWITH 'exercise-row-' AND label CONTAINS %@", exercise)).firstMatch
+        XCTAssertTrue(choice.waitForExistence(timeout: 10), "\(exercise) is missing from the exercise picker")
+        choice.tap()
+        XCTAssertTrue(picker.waitForNonExistence(timeout: 5), "choosing \(exercise) did not close the picker")
+
+        form.buttons["حفظ"].tap()
+        XCTAssertTrue(form.waitForNonExistence(timeout: 5), "the training form did not close after saving")
     }
 
     // MARK: - The screenshot pass
 
-    /// Every Modules row, by the Arabic its menu shows (AlmanacCore's
+    /// Every Journal row, by the Arabic its index shows (AlmanacCore's
     /// `ar.lproj`), with a short ASCII name for the attachment. Each is opened
     /// from a fresh launch, so the order here is only the attachments' order.
     private static let modules: [(name: String, arabic: String)] = [
@@ -47,15 +146,13 @@ final class ArabicUITests: XCTestCase {
         ("supplements", "المكمّلات"),
         ("prayer", "الصلاة"),
         ("timeline", "الخط الزمني"),
-        ("profile", "الملف الشخصي"),
         ("body-composition", "تكوين الجسم"),
         ("laboratory", "المختبر"),
         ("vitals", "المؤشرات الحيوية"),
         ("body-circumferences", "محيطات الجسم"),
-        ("settings", "الإعدادات"),
     ]
 
-    /// The rows above that are Profile rows, not Modules rows: opened through
+    /// The rows above that are Profile rows, not Journal rows: opened through
     /// Profile. Kept in the list above so every later screen keeps its number.
     private static let profileRows: Set<String> = ["body-composition", "body-circumferences"]
 
@@ -116,23 +213,37 @@ final class ArabicUITests: XCTestCase {
             print("ARABIC-PASS\t\(tag("04-insights"))\tnot reachable from Trends")
         }
 
-        openModulesRoot(app)
-        capture(app, "05-modules")
+        openJournalRoot(app)
+        capture(app, "05-journal")
+
+        // Settings is a tab and Profile is inside it (2026-10-22).
+        openSettingsRoot(app)
+        capture(app, "06-settings")
+        let profile = app.buttons["settings-profile"]
+        if app.reveal(profile) {
+            profile.tap()
+            capture(app, "07-profile")
+        } else {
+            print("ARABIC-PASS\t\(tag("07-profile"))\tno Profile row in Settings")
+        }
 
         for (index, module) in Self.modules.enumerated() {
             let name = String(format: "%02d-%@", index + 10, module.name)
-            openModulesRoot(app)
             if Self.profileRows.contains(module.name) {
-                let profile = app.buttons["الملف الشخصي"]
+                // Profile rows: Settings → Profile (owner, 2026-10-22).
+                openSettingsRoot(app)
+                let profile = app.buttons["settings-profile"]
                 guard app.reveal(profile) else {
-                    print("ARABIC-PASS\t\(tag(name))\tno Modules row reads الملف الشخصي")
+                    print("ARABIC-PASS\t\(tag(name))\tno Profile row in Settings")
                     continue
                 }
                 profile.tap()
+            } else {
+                openJournalRoot(app)
             }
             let row = app.buttons[module.arabic]
             guard app.reveal(row) else {
-                print("ARABIC-PASS\t\(tag(name))\tno Modules row reads \(module.arabic)")
+                print("ARABIC-PASS\t\(tag(name))\tno Journal row reads \(module.arabic)")
                 continue
             }
             row.tap()
@@ -149,17 +260,25 @@ final class ArabicUITests: XCTestCase {
 
     /// Screens with charts, whose element positions are printed in the
     /// populated run.
-    private static let chartScreens: Set<String> = ["03-trends", "04-insights", "21-vitals"]
+    private static let chartScreens: Set<String> = ["03-trends", "04-insights", "20-vitals"]
 
-    /// The Modules tab at its root. A relaunch rather than the back button:
+    /// The Journal tab at its root. A relaunch rather than the back button:
     /// it is the one route back that works from any screen, sheet or alert.
-    private func openModulesRoot(_ app: XCUIApplication) {
+    private func openJournalRoot(_ app: XCUIApplication) {
+        openTabRoot(app, "tab-journal", title: "المفكرة")
+    }
+
+    private func openSettingsRoot(_ app: XCUIApplication) {
+        openTabRoot(app, "tab-settings", title: "الإعدادات")
+    }
+
+    private func openTabRoot(_ app: XCUIApplication, _ identifier: String, title: String) {
         app.terminate()
         app.launch()
-        let modules = app.buttons["tab-modules"]
-        XCTAssertTrue(modules.waitForExistence(timeout: 15), "no bottom bar")
-        modules.tap()
-        _ = app.navigationBars["الأقسام"].waitForExistence(timeout: 10)
+        let tab = app.buttons[identifier]
+        XCTAssertTrue(tab.waitForExistence(timeout: 15), "no bottom bar")
+        tab.tap()
+        _ = app.navigationBars[title].waitForExistence(timeout: 10)
         settle(app)
     }
 

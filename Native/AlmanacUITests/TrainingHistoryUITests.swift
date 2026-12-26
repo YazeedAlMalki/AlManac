@@ -26,6 +26,7 @@ final class TrainingHistoryUITests: XCTestCase {
         openTraining()
         let link = app.buttons["training-history-link"]
         XCTAssertTrue(app.reveal(link), "Training history is missing from the Training screen")
+        app.waitUntilSettled(link)
         link.tap()
         XCTAssertTrue(app.navigationBars["Training history"].waitForExistence(timeout: 5))
     }
@@ -36,6 +37,7 @@ final class TrainingHistoryUITests: XCTestCase {
         openTraining()
         let link = app.buttons["training-history-link"]
         XCTAssertTrue(app.reveal(link))
+        app.waitUntilSettled(link)
         link.tap()
         XCTAssertTrue(app.navigationBars["Training history"].waitForExistence(timeout: 5))
 
@@ -51,6 +53,7 @@ final class TrainingHistoryUITests: XCTestCase {
         openTraining()
         let link = app.buttons["training-history-link"]
         XCTAssertTrue(app.reveal(link))
+        app.waitUntilSettled(link)
         link.tap()
 
         let period = app.element("training-review-period")
@@ -100,6 +103,44 @@ final class TrainingHistoryUITests: XCTestCase {
                      "For time", "Interval block", "Ladder", "Skill block", "Flow"] {
             XCTAssertTrue(app.buttons[name].exists, "the container \"\(name)\" is not offered")
         }
+    }
+
+    /// The template editor's picker has the library's pages. A choice made three
+    /// pages deep closes all of them and opens the numbers for that exercise,
+    /// which then joins the template's list. The template is not saved.
+    func testATemplateExerciseIsPickedByBodyArea() {
+        openTraining()
+        let link = app.buttons["training-templates-link"]
+        XCTAssertTrue(app.reveal(link), "Templates is missing from the Training screen")
+        app.waitUntilSettled(link)
+        link.tap()
+        app.buttons["Add template"].tap()
+        let editor = app.navigationBars["New template"]
+        XCTAssertTrue(editor.waitForExistence(timeout: 5), "the template editor did not open")
+
+        let add = app.element("template-add-exercise")
+        XCTAssertTrue(app.reveal(add), "the template editor offers no way to add an exercise")
+        add.tap()
+        XCTAssertTrue(app.navigationBars["Choose Exercise"].waitForExistence(timeout: 5),
+                      "the exercise catalog did not open")
+        app.openMuscle("Biceps", in: "Arms", region: "region-arms")
+        let exercise = app.pickerExercise(0)
+        let id = exercise.row.identifier.dropFirst("exercise-row-".count)
+        XCTAssertTrue(app.reveal(exercise.row), "\(exercise.name) cannot be reached in the picker")
+        exercise.row.tap()
+
+        let save = app.element("template-item-save")
+        XCTAssertTrue(save.waitForExistence(timeout: 5), "the exercise's numbers did not open")
+        XCTAssertTrue(app.staticTexts[exercise.name].waitForExistence(timeout: 5),
+                      "the numbers that opened are not for \(exercise.name)")
+        save.tap()
+        XCTAssertTrue(save.waitForNonExistence(timeout: 5), "adding the exercise did not close its editor")
+        let item = app.buttons["template-item-\(id)"]
+        XCTAssertTrue(item.waitForExistence(timeout: 5), "\(exercise.name) is not in the template's list")
+        XCTAssertTrue(item.label.contains(exercise.name), "the template lists another exercise: \(item.label)")
+
+        editor.buttons["Cancel"].tap()
+        XCTAssertTrue(editor.waitForNonExistence(timeout: 5), "the template editor did not close")
     }
 
     // MARK: - Applying a template (owner, 2026-10-06)
@@ -180,6 +221,7 @@ final class TrainingHistoryUITests: XCTestCase {
         let delete = app.buttons["Delete"]
         XCTAssertTrue(delete.waitForExistence(timeout: 5), "today's bout offers no delete")
         delete.tap()
+        XCTAssertTrue(app.confirmDeletion(), "the delete was not confirmed")
         XCTAssertTrue(app.waitUntil(timeout: 5) { !app.element(wheelID).exists },
                       "the deleted exercise is still on today")
         XCTAssertTrue(app.element(benchID).label.contains("3 x 6"), "deleting one exercise changed another")
@@ -216,13 +258,13 @@ final class TrainingHistoryUITests: XCTestCase {
     // MARK: - Helpers
 
     private func openTraining() {
-        let modules = app.buttons["Modules"]
+        let modules = app.buttons["tab-journal"]
         XCTAssertTrue(modules.waitForExistence(timeout: 10))
         modules.tap()
-        XCTAssertTrue(app.navigationBars["Modules"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Journal"].waitForExistence(timeout: 5))
 
         let training = app.buttons["Training"]
-        XCTAssertTrue(app.reveal(training), "Training is missing from Modules")
+        XCTAssertTrue(app.reveal(training), "Training is missing from Journal")
         training.tap()
         XCTAssertTrue(app.navigationBars["Training"].waitForExistence(timeout: 5))
     }

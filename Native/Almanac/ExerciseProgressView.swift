@@ -19,38 +19,43 @@ import AlmanacCore
 /// (`almanac-tech-spec-v1_0.md` §types), which is exactly the trap a naive
 /// "is this going up?" chart falls into.
 struct ExerciseProgressView: View {
-    let model: TrainingModel
+    @ObservedObject var model: TrainingModel
     let exercise: ExerciseCatalogEntry
 
-    @State private var history: [ExerciseProgressPoint] = []
-    @State private var loaded = false
+    @State private var history = ExerciseHistory()
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: AlmanacMetrics.sectionGap) {
                 header
 
-                if !loaded {
-                    ProgressView("Loading history").frame(maxWidth: .infinity)
-                } else if history.isEmpty {
-                    emptyState
-                } else {
-                    ExerciseProgressGraphsView(db: model.database, exercise: exercise)
-                    figures
-                    AlmanacSectionHeader(title: String(localized: "Logged"), detail: String(localized: "\(history.count) sessions"))
-                    AlmanacCard {
-                        VStack(alignment: .leading, spacing: 0) {
-                            ForEach(Array(history.enumerated()), id: \.element.boutId) { index, point in
-                                row(point)
-                                if index < history.count - 1 {
-                                    AlmanacRule()
+                if history.readFailed {
+                    AlmanacProblemNote(text: String(localized: "Could not read this exercise's history."))
+                }
+
+                if let points = history.points {
+                    if points.isEmpty {
+                        emptyState
+                    } else {
+                        ExerciseProgressGraphsView(db: model.database, exercise: exercise, history: points)
+                        figures
+                        AlmanacSectionHeader(title: String(localized: "Logged"), detail: String(localized: "\(history.sessionCount) sessions"))
+                        AlmanacCard {
+                            VStack(alignment: .leading, spacing: 0) {
+                                ForEach(Array(points.enumerated()), id: \.element.boutId) { index, point in
+                                    row(point)
+                                    if index < points.count - 1 {
+                                        AlmanacRule()
+                                    }
                                 }
                             }
                         }
                     }
+                } else if !history.readFailed {
+                    ProgressView("Loading history").frame(maxWidth: .infinity)
                 }
             }
-            .frame(maxWidth: 760, alignment: .leading)
+            .frame(maxWidth: AlmanacMetrics.contentWidth, alignment: .leading)
             .padding(.horizontal, AlmanacMetrics.screenInset)
             .padding(.vertical, AlmanacMetrics.cardPadding)
         }
@@ -58,10 +63,14 @@ struct ExerciseProgressView: View {
         .almanacModuleSurface()
         .navigationTitle(exercise.name)
         .navigationBarTitleDisplayMode(.inline)
-        .task {
-            history = model.progress(for: exercise.id)
-            loaded = true
-        }
+        .onAppear { load() }
+        // Training can be logged over this page, from its own form or from
+        // Quick Log, and a sheet that closes makes no page appear again.
+        .onChange(of: model.todaysBouts) { load() }
+    }
+
+    private func load() {
+        history.read { try model.progress(for: exercise.id) }
     }
 
     // MARK: - Pieces
@@ -106,7 +115,7 @@ struct ExerciseProgressView: View {
     }
 
     private var loadSeries: [LoadPoint] {
-        history.compactMap { point in
+        (history.points ?? []).compactMap { point in
             guard let load = point.actualLoadKg else { return nil }
             return LoadPoint(id: point.boutId, date: point.date, loadKg: load)
         }
@@ -155,7 +164,7 @@ struct ExerciseProgressView: View {
     }
 
     private var tonnageSeries: [TonnagePoint] {
-        history.compactMap { point in
+        (history.points ?? []).compactMap { point in
             guard let load = point.actualLoadKg,
                   let sets = point.actualSets,
                   let reps = point.actualReps else { return nil }
@@ -177,6 +186,12 @@ struct ExerciseProgressView: View {
     }
 
     private func detail(_ point: ExerciseProgressPoint) -> String {
+        if let kind = PrescriptionKind(rawValue: point.prescriptionType), kind != .repsLoad {
+            let values = BoutActuals(sets: point.actualSets, reps: point.actualReps, loadKg: point.actualLoadKg,
+                                     durationSeconds: point.actualDurationSeconds,
+                                     distanceMeters: point.actualDistanceMeters, rounds: point.actualRounds)
+            return performanceLabel(kind, values) ?? String(localized: "Not recorded")
+        }
         let sets = point.actualSets.map(String.init) ?? "—"
         let reps = point.actualReps.map(String.init) ?? "—"
         let load = point.actualLoadKg.map { String(localized: "\(AlmanacNumber.compact($0)) kg") } ?? "—"

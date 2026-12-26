@@ -15,7 +15,7 @@ public struct BackupService: Sendable {
         self.clock = clock
     }
 
-    public enum BackupError: Error, CustomStringConvertible, Sendable {
+    public enum BackupError: Error, Equatable, CustomStringConvertible, Sendable {
         case cannotOpenDestination(String)
         case backupFailed(Int32)
         case notABackupFile(String)
@@ -25,6 +25,7 @@ public struct BackupService: Sendable {
         case cannotWriteDocument(relativePath: String, underlying: String)
         case rollbackFailed(String)
         case cannotReadDirectory(String)
+        case fileTooLarge
 
         public var description: String {
             switch self {
@@ -39,6 +40,7 @@ public struct BackupService: Sendable {
             case .cannotWriteDocument(let path, let underlying): return localized("Could not restore document %@: %@", path, underlying)
             case .rollbackFailed(let detail): return localized("Restore rollback was incomplete: %@", detail)
             case .cannotReadDirectory(let d): return localized("Could not read the folder at %@", d)
+            case .fileTooLarge: return localized("This file is too large for Almanac to open as a backup.")
             }
         }
     }

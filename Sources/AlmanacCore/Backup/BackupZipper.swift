@@ -99,6 +99,7 @@ public enum BackupZipper {
     public static func unzip(archivePath: String, into extractionDir: String) throws -> String {
         let fm = FileManager.default
         try fm.createDirectory(atPath: extractionDir, withIntermediateDirectories: true)
+        try BackupService.refuseIfTooLarge(fileAt: archivePath)
         let data = try Data(contentsOf: URL(fileURLWithPath: archivePath))
         let bytes = [UInt8](data)
 

@@ -18,6 +18,7 @@ struct LogBoutView: View {
     /// picker, the set/rep fields and the volume readout all agree from the
     /// first frame instead of flashing empty and filling in.
     @State private var preselect: ExerciseCatalogEntry?
+    @State private var choosingExercise = false
     @State private var sets = 3
     @State private var reps = 6
     @State private var repeatSets: Int?
@@ -54,20 +55,10 @@ struct LogBoutView: View {
         NavigationStack {
             Form {
                 Section("Exercise") {
-                    NavigationLink {
-                        ExercisePickerView(model: model, exercises: model.exercises) { exercise in
-                            selectedExercise = exercise
-                        }
+                    Button {
+                        choosingExercise = true
                     } label: {
-                        if let selectedExercise {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(selectedExercise.name)
-                                Text(readable(selectedExercise.prescriptionType))
-                                    .font(.caption).foregroundStyle(.secondary)
-                            }
-                        } else {
-                            Text("Choose an exercise").foregroundStyle(.secondary)
-                        }
+                        exerciseRow
                     }
                 }
 
@@ -99,10 +90,44 @@ struct LogBoutView: View {
                 }
             }
             .editorError($error)
+            .sheet(isPresented: $choosingExercise) {
+                ExercisePickerView(model: model,
+                                   onSelect: { selectedExercise = $0 },
+                                   onClose: { choosingExercise = false })
+            }
         }
-        .task { selectedExercise = preselect }
+        // Only onto an empty form: a task can run again when a sheet that hid
+        // the form closes, and must not undo what was chosen in it.
+        .task { if selectedExercise == nil { selectedExercise = preselect } }
     }
 
+    /// Colours are named because a button would tint its text, and the chevron
+    /// is drawn because only a navigation link brings its own.
+    private var exerciseRow: some View {
+        HStack(spacing: 12) {
+            if let selectedExercise {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(selectedExercise.name)
+                        .foregroundStyle(AlmanacPalette.textPrimary)
+                    Text(prescriptionTypeName(selectedExercise.prescriptionType))
+                        .font(.caption)
+                        .foregroundStyle(AlmanacPalette.textSecondary)
+                }
+                .multilineTextAlignment(.leading)
+            } else {
+                Text("Choose an exercise")
+                    .foregroundStyle(AlmanacPalette.textSecondary)
+            }
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.forward")
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(AlmanacPalette.textSecondary)
+                .accessibilityHidden(true)
+        }
+    }
+
+    /// `BoutActuals.shown(for:)` mirrors this table to decide what is saved:
+    /// change both together.
     @ViewBuilder
     private func detailFields(for prescriptionType: String) -> some View {
         switch prescriptionType {
@@ -114,7 +139,6 @@ struct LogBoutView: View {
         case "reps_bodyweight":
             setPicker
             repStepper
-            volumeReadout
         case "distance":
             TextField("Distance (m)", text: $distanceText).keyboardType(.decimalPad)
             optionalSetsField
@@ -124,7 +148,7 @@ struct LogBoutView: View {
         case "work_in_time", "rounds_for_time":
             TextField("Rounds completed", text: $roundsText).keyboardType(.numberPad)
         default:
-            Text("Logged as notes and RPE only — \(readable(prescriptionType)) has no numeric fields yet.")
+            Text("Logged as notes and RPE only — \(prescriptionTypeName(prescriptionType)) has no numeric fields yet.")
                 .font(.caption).foregroundStyle(.secondary)
         }
     }
@@ -164,14 +188,19 @@ struct LogBoutView: View {
                     .font(AlmanacTypography.font(.body).monospacedDigit())
             }
         }
-        .accessibilityLabel("Load")
-        .accessibilityValue(load == 0 ? "Not set" : "\(AlmanacNumber.compact(load)) kilograms")
+        // Left to itself the row reads "Load, —, Load": both texts, then the
+        // control named from them and again by name.
+        .accessibilityRepresentation {
+            Stepper("Load", value: $load, in: 0...500, step: 1)
+                .accessibilityValue(load == 0 ? String(localized: "Not set")
+                                    : String(localized: "\(AlmanacNumber.compact(load)) kilograms"))
+        }
     }
 
     /// The load the bout will add to today's total, shown while logging rather
-    /// than only afterwards on the dashboard. Nil — not zero — when the
-    /// numbers don't combine into a volume, so a bodyweight set never claims
-    /// to be "0 kg" of work.
+    /// than only afterwards on the dashboard. Only for a type that shows the
+    /// load: one typed for an earlier exercise stays in the form, hidden and not
+    /// saved. Nothing — not "0 kg" — until a load is set.
     @ViewBuilder
     private var volumeReadout: some View {
         if let tonnage = boutTonnageKg {
@@ -214,14 +243,19 @@ struct LogBoutView: View {
         // the repeat-multiplier types carry it only when one was chosen.
         let isRepsType = selectedExercise.prescriptionType == "reps_load"
             || selectedExercise.prescriptionType == "reps_bodyweight"
+        // Fields hidden by a change of exercise keep their text, so only the
+        // ones shown for this exercise are saved.
+        let actuals = BoutActuals(
+            sets: isRepsType ? sets : repeatSets, reps: reps, loadKg: load > 0 ? load : nil,
+            durationSeconds: Double(userInput: durationText), distanceMeters: Double(userInput: distanceText),
+            rounds: Int(userInput: roundsText)
+        ).shown(for: selectedExercise.prescriptionType)
         do {
             try model.logBout(
                 exercise: selectedExercise,
-                sets: isRepsType ? sets : repeatSets,
-                reps: isRepsType ? reps : nil,
-                loadKg: selectedExercise.prescriptionType == "reps_load" && load > 0 ? load : nil,
-                durationSeconds: Double(userInput: durationText), distanceMeters: Double(userInput: distanceText),
-                rounds: Int(userInput: roundsText), rpe: rpe, notes: optionalText(notes))
+                sets: actuals.sets, reps: actuals.reps, loadKg: actuals.loadKg,
+                durationSeconds: actuals.durationSeconds, distanceMeters: actuals.distanceMeters,
+                rounds: actuals.rounds, rpe: rpe, notes: optionalText(notes))
             onSaved()
             dismiss()
         } catch { self.error = String(describing: error) }

@@ -1,7 +1,18 @@
 # Almanac implementation status
+Updated 2026-12-26 (latest): Settings no longer says "Connected." when Apple Health access was refused (branch `fix/health-connected-status`); not re-scored, and not yet run on a device.
+Updated 2026-12-25 (latest): training follow-ups (branch `claude/training-organisation`): "Log this exercise" works, an exercise's page follows a new log, plans never done stay out of history; not re-scored, and not yet run on a device.
+Updated 2026-12-24 (latest): training organisation (branch `claude/training-organisation`): one exercise browser by body area, muscle and exercise, with filters and sort, in the library and every exercise picker, and a grouped Training screen; not re-scored, and not yet run on a device.
 
-Updated 2026-11-03 (latest): fresh re-score of `ede0763`; nothing moves (1,130 / 1,200); both UI failures root-caused.
+Updated 2026-12-27 (latest): PR #30 brought up to date with `c9a7071`; the string catalog was merged key by key by script (no key changed on both sides); not re-scored.
+Updated 2026-12-23 (later): PR #30 (AFCD leaves the bundle; USDA SR Legacy and FNDDS join; Open Food Facts text-only; the Attributions page; deleting a record asks first; Today prototypes behind a launch argument) merged with master. The food merge map was regenerated, not hand-merged; not re-scored.
+Updated 2026-12-23: TestFlight blockers fixed (app and widget privacy manifests, Health read text, export compliance), SQLite 3.55.0, and the two restore hardenings merged into one; not re-scored, and not yet run on a device.
+Updated 2026-11-21: the security audit's non-duplicate work merged onto master (restore refuses a foreign schema, SQLite built without FTS5 and extension loading, Almanac's own Bristol wording, a privacy notice, export and erase in Settings); not re-scored, and not yet run on a device.
+Updated 2026-11-20: the 2026-10-22 bottom bar (Journal, Settings tab) merged onto master; Profile and its rows now live on the Settings tab; not re-scored.
+Updated 2026-11-03: fresh re-score of `ede0763`; nothing moves (1,130 / 1,200); both UI failures root-caused.
 Updated 2026-10-22: shared backups are passphrase-encrypted (`BackupEncryption`, CONTEXT.md "Backup encryption"); not re-scored.
+Updated 2026-10-22: the bottom bar — Today, Trends, [+], Journal, Settings; not re-scored.
+Updated 2026-11-01: months of demo history on request; not re-scored.
+Updated 2026-10-23: deleting a record asks first; not re-scored.
 Updated 2026-10-20: re-scored after the Oct 19 work; App Intents driven; audit merged; backups need an email (1,130 / 1,200).
 Updated 2026-10-19: the exercise library (free-exercise-db, wger) and Open Food Facts; not re-scored.
 Updated 2026-10-17 (latest): the owner accepts the retried tap; Readiness 98 (1,126 / 1,200).
@@ -42,6 +53,130 @@ Quick Log are also live.
 The canonical product requirements are now `docs/brd-v1_6.md`. The v1.5
 Monthly Achievement Calendar is superseded by the v1.6 Activity Rings Calendar
 and is not a current implementation target.
+
+## 2026-12-26 — Settings tells the truth about Health access
+
+**Outcome.** Settings → HealthKit said "Connected." whenever Apple Health's
+permission sheet closed, "Don't Allow" included. It now says one of three
+things. The tracker is **not re-scored**.
+
+| What was answered | What Settings says |
+|---|---|
+| Everything asked to be written is allowed | "Connected." |
+| Some or all of it is refused | "Some Health access is off", and where in iOS Settings to turn it on |
+| Only reading was asked for (sleep, activity, heart) | That Almanac asked, and where to look if nothing appears |
+
+The third exists because HealthKit never tells an app that reading was refused.
+For the same reason, "Connected." cannot promise that reading is allowed.
+`HealthConnectionStatus` in `AlmanacCore` decides, and `SettingsView` words it.
+The Arabic directions say «صحتي», the name iOS Settings gives that row, though
+the rest of the app says «الصحة».
+
+### What ran
+
+| Check | On | Result |
+|---|---|---|
+| The four new `HealthSyncTests` | macOS | Three failed before the fix, all pass after |
+| XCTest part of `swift test` | macOS | 457 passed (1 skipped) |
+| App build, and the strict translation check | iPhone 16 Pro simulator, iOS 26.3 | Succeeded; no string without Arabic |
+| By hand: "Don't Allow" on a fresh install, access allowed, and Connect sleep | The same simulator, in English; the refusal and Connect sleep in Arabic too | Each showed its line |
+
+The Swift Testing suites and the UI suite are left to GitHub's run on the pull
+request.
+
+**Not run:** a real iPhone.
+
+## 2026-12-25 — Training follow-ups
+
+**Outcome.** The gaps left by the training organisation work, and five older
+faults, are closed. No migration, and no change to stored values. The tracker is
+**not re-scored**. Plan:
+`docs/superpowers/plans/2026-12-25-training-follow-ups.md`.
+
+Older faults:
+
+- "Log this exercise" opens the log form on that exercise. It did nothing.
+- An exercise's page follows a workout logged over it, graphs included.
+- The log form saves only the fields the chosen exercise shows, and a load
+  hidden by a change of exercise no longer shows as volume.
+- A planned exercise that was never done is not in that exercise's history.
+- In Arabic, a row with no numbers on the Training screen names its type in
+  Arabic. Foam rolling said "Release".
+
+Left by the training organisation work:
+
+- VoiceOver reads "Nothing here is primarily this muscle". No shipped muscle
+  shows the line, so it was checked with the line forced on, through the
+  accessibility value a UI test reads, and no kept test covers it.
+- Extra spaces in secondary muscle names are removed, equipment names that
+  differ only in capitals have a fixed order, and one rule tidies both.
+- UI tests pick an exercise by body area in the template and program screens.
+
+**Left as it is.** The exercise lists are re-read on each return to the
+browser's first page. Measured on an iPhone 16 Pro on 2026-12-26, with the
+1,085 shipped exercises, ten reads each in a temporary copy of the app:
+
+| Build | No history | 2,000 logged bouts |
+|---|---|---|
+| Debug | about 11 ms | about 15 ms |
+| Release | about 5 ms | about 6 ms |
+
+That is far under the 100 ms at which caching was to be proposed.
+
+### What ran
+
+| Check | On | Result |
+|---|---|---|
+| `swift test` (macOS) | `bc7f0b1`, with `master` merged | 453 XCTest (1 skipped) and 1,339 Swift Testing passed |
+| App build for the simulator | `bc7f0b1` | Succeeded |
+| The new UI tests and the ones around them | iPhone 16e simulator, before the merge of `master` | Passed |
+
+The template test `testApplyingATemplateFillsTodayAndStaysEditable` failed on a
+simulator holding entries from earlier runs, with and without this work, and
+passed on a clean one.
+
+GitHub then ran the app build, the core tests and the whole UI suite on
+`6ffd33c` (run 51749838216), and all three passed.
+
+**Not run:** the new screens by hand on a real iPhone (only the read above was
+timed there), and VoiceOver by ear.
+
+## 2026-12-24 — Training organisation: body area, muscle, exercise
+
+**Outcome.** An exercise is found by body area, then muscle, then name, with
+filters (equipment, type, done before) and a remembered sort. The library and
+every "choose exercise" screen use the same browser. The Training screen is
+grouped into Workouts and Library. No migration, and no change to exercise ids
+or stored values. The tracker is **not re-scored**. Plan:
+`docs/superpowers/plans/2026-12-24-training-organisation.md`; decisions:
+`CONTEXT.md`, "Finding an exercise: body area, muscle, exercise".
+
+Two faults found on the way are fixed here: the open library did not follow a
+workout logged over it, and the 302 line drawings were white on white in light
+mode.
+
+### What ran
+
+| Check | On | Result |
+|---|---|---|
+| `swift test` (Linux container) | `5fa92ce` | 443 XCTest and 1,322 Swift Testing passed |
+| CI: core tests, app and widget build | `ee9c9e6` | passed |
+| CI: whole UI suite, split over four machines | `ee9c9e6` | 132 of 132 passed (131, and one temporary screenshot test since removed) |
+| Merge with `master` at `54aa32c` (Linux container, core only) | `0740f8c` | merged cleanly; 452 XCTest (1 skipped) and 1,327 Swift Testing passed |
+| Screenshots looked at: Arabic, and English at the largest text size | `ee9c9e6` | every page readable, every row in reach |
+
+Only the temporary test, its workflow file and this page changed after
+`ee9c9e6`.
+
+### What did not run
+
+- **UNRUN: a real iPhone.** Everything above is a simulator or a container.
+- **UNRUN: VoiceOver.** Labels were read in the code, not listened to.
+- **UNRUN: dark mode** for the line drawings. They use the palette's text
+  colour, which has a dark value.
+- **UNRUN: a native Arabic reader.** 55 new strings are drafts.
+- **UNRUN: speed on a phone.** Loading the index took 34 ms in a debug
+  container.
 
 ## 2026-11-03 — Fresh re-score of `ede0763`; both UI failures root-caused
 
@@ -130,6 +265,130 @@ tapped after `reveal()`. The same band may explain it; not shown.
 Three iPhone checks (`docs/device-checklist.md`); confirm D_full; review and
 merge PR #24 (shifts on Profile); native review of the Arabic drafts. The
 licence emails are dropped (owner, 2026-11-03: a better route was found).
+
+## 2026-10-22 — The bottom bar: Today, Trends, [+], Journal, Settings
+
+**Outcome.** The owner's 2026-10-22 roster is built
+(`docs/features/owner-decisions-2026-10-22.md`). Five equal columns, the action
+third; Modules is renamed Journal; Settings is a tab and Profile is inside it;
+tapping the tab already showing pops it to its root; on iPad the bar's row is
+capped at the content column's 760pt and centred. The capture path is
+unchanged. **Not re-scored**: no rubric line covers the bar. Supersedes the
+2026-09-27 entry's roster below.
+
+- **Core.** `AppTab` is `today, trends, journal, settings`; `AppBar.slots` is
+  generated from it with the action inserted in the middle. `AppTab.BarGroup`
+  is gone. `AppRoute.settings` is now `.settingsRoot` (hidden), `.profile`
+  belongs to `.settings` and has no index row, and `AppRouteSection.app` is
+  removed. `TabRouting.plan(…reselecting:)` clears the tapped tab's stack only
+  when it is the one showing. `AlmanacIcon.journal = "book.closed"`.
+- **App.** The bar renders `AppBar.slots`; the action keeps its accent and its
+  sheet, its label is "Add a record" and its hint names all five quick-log
+  destinations. The xLarge clamp on the captions keeps, with its reason
+  written. Re-tap clears the coordinator path *and* gives the tab root a new
+  identity, because a plain `NavigationLink { … }` push is in no path.
+  `ModulesView` is `JournalView`; Settings has its own `NavigationStack` on
+  the coordinator's path, with Profile as its first row.
+  `AlmanacMetrics.contentWidth` (760) replaces four literals.
+- **Strings.** Journal is **المفكرة**, the action إضافة سجل — both proposals
+  for the owner's read. "Modules" and "App" leave the core table; "Modules",
+  "Modules unavailable" and the old hint leave the app catalog.
+
+### What was run
+
+| Check | Result |
+|---|---|
+| `swift test` | **PASS** — 1,215 tests in 133 suites, 0 failures (23 routing tests, 7 new) |
+| App + UI-test build | **PASS** — `build-for-testing`, generic iOS Simulator |
+| Full UI suite, a fresh iPhone 16e simulator (iOS 26.3) | **113 run, 106 passed, 7 failed.** Every test touching the bar, Journal, Settings or Profile passed, including the new `testRetappingSettingsReturnsToItsRoot`, `testRetappingJournalReturnsToTheIndex`, `testTheLastSettingsRowClearsTheBottomBar`, `testProfileOpensFromSettings`, and both `ArabicUITests` |
+| The 7 failures | 2 × `AllergenFilterUITests` ("the food search never opened", the quick-log Food sheet): **both passed on rerun alone.** 5 × `TrainingProgramUITests` ("exercise 1 is missing from the catalog", line 969): one passed on rerun; four failed again. **Master `8b3cfb0` fails the same way on the same simulator** (`testEnteringActualsUpdatesBothGraphs`, `testVariantModeToggleAppliesToBothGraphsAndShowsTheNote`, both line 969): `reveal` drags the day screen's list beneath the catalog sheet. Pre-existing, not this change |
+| VoiceOver order | **PASS** — `testTheBarReadsInOrder`: Today, Trends, Add a record, Journal, Settings |
+| `capture.sh` + `measure.sh` (light, dark, largest type) | Largest type: **no findings**. Light 0.9 % and dark 1.6 % off-token: the status bar and Today's system switches — a pixel count puts **none** of those colours inside the bar. Rules one weight, 1.00pt |
+| Arabic, by eye | The bar mirrors (اليوم, الاتجاهات, +, المفكرة, الإعدادات from the right); nothing truncates |
+| iPad Pro 11-inch, by eye | Capped and centred: slots 152pt apart (760 ÷ 5), the action on the screen's midline |
+| Device | **UNRUN** — simulator only |
+| XcodeBuildMCP walk (Today → Journal → Settings → Quick Log) | **UNRUN** as a hand-driven walk; the same path is covered by the UI tests above |
+## 2026-11-01 — Months of demo history on request
+
+**Outcome.** Not re-scored; no rubric line covers it. A launch with
+`-AlmanacSeedDemoHistory <days>` (1–180) plants that many days of history
+in every module, so the app can be looked at as it is after long use:
+water, meals, training (push, pull, legs, run), sleep, resting heart rate
+and HRV, the morning readiness score, mood, weigh-ins and Sunday scans,
+circumferences, digestion and two supplements. The values come from a
+seeded generator, so the same window gets the same numbers; there are rest
+days and missed days, and weight drifts down, lifts creep up and resting
+heart rate eases. Today stops at the current hour.
+
+`DemoHistorySeedPlan` (`Sources/AlmanacCore/Demo/`) writes through the same
+stores a person's entries do. It is gated as `VitalsSeedPlan` is: a launch
+argument no ordinary launch carries, and `#if DEBUG` around its one call
+site in `LaboratoryModel`. It adds rows rather than replacing them, so it
+does nothing when a training session already exists in its window.
+
+### What ran
+
+- **Pass:** `swift test --filter DemoHistorySeedPlan` — no plan without the
+  argument, or with 0; a 28-day plan leaves none of the twelve tables empty;
+  a second apply plants nothing.
+- **Pass:** app build (iPhone 16e simulator, iOS 26).
+- **Run in the app, 2026-10-23:** 90 days on the simulator's database.
+  Before and after, from the two copies kept for it: training sessions 0 →
+  44, bouts 0 → 153, water 9 → 666, food 3 → 812, sleep 0 → 90, readiness
+  5 → 90, mood 0 → 83, body composition 1 → 85, circumferences 0 → 30, bowel
+  6 → 76, urination 0 → 151, supplements 2 → 147.
+
+## 2026-10-23 — Deleting a record asks first
+
+**Outcome.** Not re-scored. Every swipe or menu delete of a stored record now
+raises an alert naming what goes, with Cancel, before anything is written.
+Until now no delete asked (a backup restore was the only confirmed action of
+its kind); a stray swipe on a meal, a water entry or a training session
+deleted it on the first tap. The design-system doctrine already required a confirmation where the
+result cannot be undone (`.opencode/skills/almanac-design-system/SKILL.md`,
+"Native iOS conventions").
+
+| Where | What asks |
+|---|---|
+| Hydration, Training (today's lists) | `onDelete` now queues the rows; the alert deletes them |
+| Nutrition, Digestion, Supplements (log entries), Vitals, Body composition, Body circumferences | the row's swipe and context-menu Delete |
+| Activity-ring day editor | water, nutrition and training rows |
+| Programs, program days, pool items, workout templates | the menu or swipe Delete |
+
+Left as they were, on purpose: removing a pantry item (it is re-added from
+search, and is not a health record), the in-editor exercise list of a template
+not yet saved, and a supplement plan, which is discontinued rather than deleted.
+
+The shared pieces are `almanacDestructiveConfirmation` and
+`almanacConfirmation` in `DesignSystem.swift`: an alert, not a
+`confirmationDialog`, because a swipe has no anchor and an unanchored dialog
+on iOS 26 is the Cancel-less popover `KitchenUITests` already hit. UI tests
+that delete go through `XCUIApplication.confirmDeletion()`, and
+`TrainingProgramUITests.testDeletingAProgramAsksFirstAndCancelKeepsIt` drives
+Cancel keeping the program and a confirm removing it.
+
+Every new string has Arabic in `Localizable.xcstrings`, and so do the two the
+Data Sources & Licenses page (`59a4e24`) added without it. The program's day
+count is three sentences (none, one, many) rather than an English "s" appended
+to "day", so Arabic can form its own plural.
+
+### What ran (iPhone 16e simulator, iOS 26.3)
+
+- App build with `SWIFT_EMIT_LOC_STRINGS=YES`, then
+  `check_catalog.py --strict`: no key outside `Native/Almanac/Prototypes/` is
+  without Arabic. The 14 that remain are the uncommitted Today prototypes'.
+- **Pass:** `testDeletingAProgramAsksFirstAndCancelKeepsIt` (Cancel on a
+  program, a confirmed delete on a day of the run's own),
+  `BodyCircumferenceUITests`, and the `TrainingProgramUITests` cases that
+  delete vitals readings through the alert.
+- **Fail, and not from this change:** every test that adds an exercise
+  through the picker, at "exercise 1 is missing from the catalog" (8 in
+  `TrainingProgramUITests`, 1 in `TrainingHistoryUITests`). Two of them were
+  run on a clean checkout of `59a4e24` and fail there at the same line. The
+  failure the 2026-10-20 entry calls rarer is now every run on this simulator.
+- **`UNRUN`:** the delete steps inside those picker tests (a bout from
+  Training's today list, the session clean-up helper), because each test
+  fails before reaching them.
 
 ## 2026-10-20 — Re-score after the Oct 19 work; App Intents driven; audit merged; backups need an email
 

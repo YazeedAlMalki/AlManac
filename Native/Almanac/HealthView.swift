@@ -80,10 +80,10 @@ struct HealthView: View {
     private static func format(_ value: Double, unit: String) -> String {
         let number: String
         switch unit {
-        case "count": number = String(Int(value.rounded()))
-        case "kcal", "min": number = String(Int(value.rounded()))
+        case "count": number = String(Int(saturating: value.rounded()))
+        case "kcal", "min": number = String(Int(saturating: value.rounded()))
         case "%": number = String(format: "%.1f", value)
-        default: number = String(Int(value.rounded()))
+        default: number = String(Int(saturating: value.rounded()))
         }
         let grouped = number.split(separator: ".", maxSplits: 1, omittingEmptySubsequences: false)
             .first!

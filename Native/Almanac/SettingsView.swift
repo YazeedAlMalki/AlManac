@@ -23,6 +23,15 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
+            // First, because Profile left the Journal index when Settings
+            // became a tab; it is pushed on this tab's stack as a route, so a
+            // link from anywhere else lands here too.
+            Section("Profile") {
+                NavigationLink(value: AppRoute.profile) {
+                    Label("Profile", systemImage: AlmanacIcon.profile)
+                }
+                .accessibilityIdentifier("settings-profile")
+            }
             Section("Appearance") {
                 Picker("Appearance", selection: $appearanceRaw) {
                     ForEach(AlmanacAppearance.allCases) { option in
@@ -46,7 +55,7 @@ struct SettingsView: View {
                 Text("Almanac follows the language chosen for it in iOS Settings. Changing it restarts the app.")
             }
             Section("Daily goal") {
-                Stepper("\(Int(dailyGoal)) mL", value: $dailyGoal, in: 500...5000, step: 250)
+                Stepper("\(Int(saturating: dailyGoal)) mL", value: $dailyGoal, in: 500...5000, step: 250)
                     .onChange(of: dailyGoal) { _, newValue in
                         do { try model.saveDailyGoal(milliliters: newValue) }
                         catch { self.error = String(describing: error) }
@@ -85,9 +94,13 @@ struct SettingsView: View {
                 .accessibilityIdentifier("notification-settings-link")
             }
             Section("About") {
-                NavigationLink("Attributions") {
+                NavigationLink("Data Sources & Licenses") {
                     AttributionsView(db: labModel.db)
                 }
+                NavigationLink("Privacy") {
+                    PrivacyNoticeView()
+                }
+                .accessibilityIdentifier("settings-privacy")
             }
             Section("Health") {
                 Toggle("Track left/right arms and thighs", isOn: Binding(
@@ -117,6 +130,7 @@ struct SettingsView: View {
                         BackupView(db: db)
                     }
                 }
+                DataRightsRows(db: labModel.db)
             }
         }
         .scrollContentBackground(.hidden)
@@ -158,6 +172,19 @@ struct SettingsView: View {
         }
     }
 
+    /// iOS shows its permission sheet once per kind of data, so after a refusal
+    /// tapping Connect again cannot help; only iOS Settings can.
+    private static func statusText(_ status: HealthConnectionStatus) -> String {
+        switch status {
+        case .connected:
+            return String(localized: "Connected.")
+        case .refused:
+            return String(localized: "Some Health access is off. To turn it on, open iOS Settings → Privacy & Security → Health → Almanac.")
+        case .unknown:
+            return String(localized: "Almanac asked for access. If nothing appears from Health, check iOS Settings → Privacy & Security → Health → Almanac.")
+        }
+    }
+
     private func connectHealthKit(_ domains: [HealthDomain]) {
         Task {
             do {
@@ -173,7 +200,8 @@ struct SettingsView: View {
                 await model.syncInbound()
                 await model.drainOutbound()
                 await healthModel.syncNow()
-                healthKitStatus = String(localized: "Connected.")
+                healthKitStatus = Self.statusText(HealthConnectionStatus(
+                    writeAccess: domains.filter(HealthKitProvider.writableDomains.contains).map(provider.canWrite)))
             } catch {
                 self.error = String(describing: error)
             }

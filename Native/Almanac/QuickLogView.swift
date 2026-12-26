@@ -77,7 +77,7 @@ struct QuickLogView: View {
                         destination: .digestion
                     )
                 }
-                .frame(maxWidth: 760, alignment: .leading)
+                .frame(maxWidth: AlmanacMetrics.contentWidth, alignment: .leading)
                 .padding(.horizontal, AlmanacMetrics.screenInset)
                 .padding(.top, 22)
                 .padding(.bottom, 32)
@@ -129,7 +129,7 @@ struct QuickLogView: View {
 
                 HStack(spacing: 10) {
                     ForEach([250.0, 500.0, 750.0], id: \.self) { amount in
-                        Button("+\(Int(amount))") { logWater(amount) }
+                        Button("+\(Int(saturating: amount))") { logWater(amount) }
                             .buttonStyle(AlmanacSecondaryButtonStyle())
                     }
                 }
@@ -181,7 +181,7 @@ struct QuickLogView: View {
         do {
             try hydrationModel.log(amount: Milliliters(amount), note: nil)
             trackingModel.refresh()
-            waterConfirmation = String(localized: "\(Int(amount)) mL added")
+            waterConfirmation = String(localized: "\(Int(saturating: amount)) mL added")
             feedbackTrigger += 1
         } catch {
             self.error = String(describing: error)
@@ -198,7 +198,7 @@ struct QuickLogView: View {
 }
 
 /// The body logger. A Profile row (`AppRoute.bodyLog`), pushed onto the
-/// Modules stack, so it has no stack or Cancel of its own: Back cancels.
+/// Settings stack (it is a Profile row), so it has no stack or Cancel of its own: Back cancels.
 @MainActor
 struct QuickBodyLogView: View {
     let db: Database?

@@ -15,7 +15,7 @@ import XCTest
 /// scales the session for today's band and names what moved (7.10), and a
 /// very-low band presents as a rest day rather than a smaller session (7.11) —
 /// both of which need a score first, so both type today's vitals through
-/// Modules → Vitals and plant a multi-day baseline behind them by launch
+/// Journal → Vitals and plant a multi-day baseline behind them by launch
 /// argument (`seedReadinessBaseline`, and `XCUIApplication.seedVitals` for why
 /// the editor's own date picker cannot be driven). `testAReadingCanBePlantedOnADayOtherThanToday`
 /// is that mechanism's own test. Then skip-for-today re-offers the
@@ -99,6 +99,59 @@ final class TrainingProgramUITests: XCTestCase {
                        "the empty-state Add program button is hiding while programs exist")
     }
 
+    /// Deleting a program or a day asks first, Cancel keeps it, and confirming
+    /// is what removes it.
+    ///
+    /// Both menus used to delete on the first tap. A program takes its days
+    /// with it, so that was the largest single loss a stray tap could cause in
+    /// the app. Cancel is driven on a program; the confirmed delete is driven
+    /// on a day this run adds, because the shared database is never reset, the
+    /// other tests here build on its first program, and the list offers no way
+    /// to add a second program once one exists.
+    func testDeletingAProgramAsksFirstAndCancelKeepsIt() {
+        openPrograms()
+        createProgramIfNeeded(named: unique("Confirm Split"))
+
+        let options = app.firstElement(identifierPrefix: "program-options-")
+        XCTAssertTrue(app.reveal(options), "no program offers its options menu")
+        let programName = String(options.label.dropFirst("Options for ".count))
+        options.tap()
+
+        let deleteProgram = app.buttons["Delete program"]
+        XCTAssertTrue(deleteProgram.waitForExistence(timeout: 3),
+                      "the options menu offers no Delete program")
+        deleteProgram.tap()
+
+        // The alert must be up before anything is written.
+        let alert = app.alerts.firstMatch
+        XCTAssertTrue(alert.waitForExistence(timeout: 5),
+                      "deleting a program did not ask for confirmation")
+        XCTAssertTrue(alert.buttons["Cancel"].exists,
+                      "the delete confirmation has no way to back out")
+        alert.buttons["Cancel"].tap()
+
+        // Cancel must leave the program exactly where it was.
+        XCTAssertTrue(app.waitUntil(timeout: 3) { !alert.exists && app.staticTexts[programName].exists },
+                      "Cancel removed \"\(programName)\" anyway")
+
+        // Confirming is what removes: on a day of this run's own.
+        let dayName = unique("Confirm Day")
+        addDay(named: dayName)
+        let dayOptions = app.buttons["Options for \(dayName)"]
+        XCTAssertTrue(app.reveal(dayOptions), "the new day offers no options menu")
+        dayOptions.tap()
+        let deleteDay = app.buttons["Delete day"]
+        XCTAssertTrue(deleteDay.waitForExistence(timeout: 3), "the day's menu offers no Delete day")
+        deleteDay.tap()
+        XCTAssertTrue(app.confirmDeletion(), "deleting a day did not ask for confirmation")
+        XCTAssertTrue(app.waitUntil(timeout: 5) { !app.staticTexts[dayName].exists },
+                      "\"\(dayName)\" survived a confirmed delete")
+        // The new day sits under every other day of the program, so its
+        // header may have scrolled out of the lazy list: scroll back to it.
+        XCTAssertTrue(app.reveal(app.staticTexts[programName], direction: .down),
+                      "deleting a day took its program with it")
+    }
+
     // MARK: - 7.4 / 7.5 / 7.6 / 7.9: starting a day builds the session
 
     /// The whole loop: author a day, add an exercise to its pool, start it,
@@ -119,6 +172,8 @@ final class TrainingProgramUITests: XCTestCase {
         addExercise.tap()
         XCTAssertTrue(app.navigationBars["Choose Exercise"].waitForExistence(timeout: 5),
                       "the exercise catalog did not open after tapping Add exercise")
+        // Its first page lists body areas. A search puts exercises on it.
+        app.narrowCatalog(to: 1)
         let row = app.firstElement(identifierPrefix: "exercise-row-")
         XCTAssertTrue(app.reveal(row), "the catalog lists no exercises to choose")
         row.tap()
@@ -168,12 +223,39 @@ final class TrainingProgramUITests: XCTestCase {
         }, "finishing the session did not advance the rotation")
     }
 
+    /// The day's picker has the library's pages. A choice made three pages deep
+    /// closes all of them and opens the pool editor for that exercise, which
+    /// then joins the day. The day is never started, so nothing is logged.
+    func testAProgramDayExerciseIsPickedByBodyArea() {
+        openPrograms()
+        let dayLabel = unique("Body area day")
+        ensureDay(named: dayLabel)
+        openDay(named: dayLabel)
+
+        let addExercise = app.element("add-pool-exercise")
+        XCTAssertTrue(app.reveal(addExercise), "the day offers no way to add an exercise")
+        addExercise.tap()
+        XCTAssertTrue(app.navigationBars["Choose Exercise"].waitForExistence(timeout: 5),
+                      "the exercise catalog did not open")
+        app.openMuscle("Biceps", in: "Arms", region: "region-arms")
+        let exercise = app.pickerExercise(0)
+        XCTAssertTrue(app.reveal(exercise.row), "\(exercise.name) cannot be reached in the picker")
+        exercise.row.tap()
+
+        let save = app.buttons["save-pool-item"]
+        XCTAssertTrue(save.waitForExistence(timeout: 5), "the pool editor did not open")
+        save.tap()
+        XCTAssertTrue(save.waitForNonExistence(timeout: 5), "saving the pool item did not close the editor")
+        XCTAssertTrue(app.navigationBars[dayLabel].exists, "saving the pool item did not return to the day")
+        XCTAssertTrue(app.reveal(app.staticTexts[exercise.name]), "the day does not list \(exercise.name)")
+    }
+
     // MARK: - 7.10 / 7.11: the readiness question, with a score to answer it
 
     /// Choosing **Yes** scales the session for today's band, and every field
     /// that moved is named (7.10).
     ///
-    /// The score is hand-entered first, through Modules → Vitals, because that
+    /// The score is hand-entered first, through Journal → Vitals, because that
     /// is the whole of §6.7's "manual fallback" and it is what gives a person
     /// without a watch — and the simulator — a score to scale by. Until that
     /// screen existed the Yes leg had no band behind it and this row could not
@@ -190,7 +272,7 @@ final class TrainingProgramUITests: XCTestCase {
         XCTAssertTrue(app.element("vitals-today-hrv").label.contains("53 ms"),
                       "the hand-entered HRV did not reach today's card")
 
-        settleModulesHome()
+        settleJournalHome()
         openPrograms()
         let dayLabel = unique("Scaled day")
         ensureDay(named: dayLabel)
@@ -229,7 +311,7 @@ final class TrainingProgramUITests: XCTestCase {
         seedReadinessBaseline()
         enterTodaysReadiness(rhr: "64", hrv: "34")
 
-        settleModulesHome()
+        settleJournalHome()
         openPrograms()
         let dayLabel = unique("Rest day")
         ensureDay(named: dayLabel)
@@ -428,6 +510,11 @@ final class TrainingProgramUITests: XCTestCase {
         startCurrentDay()
         let markDone = app.firstElement(identifierPrefix: "mark-done-")
         XCTAssertTrue(app.reveal(markDone), "a generated slot must offer marking its bout done")
+        // What VoiceOver says: the control is named once, not "—, Load".
+        let load = app.steppers.matching(NSPredicate(format: "label CONTAINS 'Load'")).firstMatch
+        XCTAssertTrue(app.reveal(load), "a slot with a prescribed load offers no load")
+        XCTAssertEqual(load.label, "Load")
+        XCTAssertFalse(app.staticTexts["Load"].exists, "the load's name is read out a second time")
         markDone.tap()
         XCTAssertTrue(app.waitUntil(timeout: 5) { !markDone.isEnabled },
                       "marking the bout done did not register its actuals")
@@ -609,6 +696,7 @@ final class TrainingProgramUITests: XCTestCase {
             let delete = app.buttons["Delete"]
             guard delete.waitForExistence(timeout: 2) else { break }
             delete.tap()
+            guard app.confirmDeletion() else { break }
             deleted += 1
             let rowLeft = app.waitUntil(timeout: 3) { !delete.exists }
             guard rowLeft else { break }
@@ -618,14 +706,14 @@ final class TrainingProgramUITests: XCTestCase {
                      "today's training sessions did not all delete")
 
         // Back to the day: the deleted session's pass is free again. The Programs→Day
-        // stack is pushed inside the Modules tab, and switching tabs resets that
+        // stack is pushed inside the Journal tab, and switching tabs resets that
         // inner stack — returning resumes on the pushed Training screen, never
         // on the day — so the route is re-driven from the tab's home.
         app.navigationBars.buttons.element(boundBy: 0).tap()
-        let modules = app.buttons["Modules"].firstMatch
-        XCTAssertTrue(modules.waitForExistence(timeout: 5), "the Modules destination is missing")
+        let modules = app.buttons["tab-journal"]
+        XCTAssertTrue(modules.waitForExistence(timeout: 5), "the Journal tab is missing")
         modules.tap()
-        settleModulesHome()
+        settleJournalHome()
         openPrograms()
         openDay(named: dayLabel)
         startCurrentDay()
@@ -636,11 +724,11 @@ final class TrainingProgramUITests: XCTestCase {
 
     // MARK: - Helpers
 
-    /// Modules → Training → Start workout → Programs.
+    /// Journal → Training → Start workout → Programs.
     ///
-    /// The tab is only tapped when the Modules home is not already on screen, and
+    /// The tab is only tapped when the Journal home is not already on screen, and
     /// the direction of the search depends on which of the two that is. Popping
-    /// back out of a pushed Modules screen restores the list to wherever it was
+    /// back out of a pushed Journal screen restores the list to wherever it was
     /// when that screen was opened — which is *below* "Training", the row being
     /// looked for — and `reveal` only ever scrolls one way, so from there it has
     /// to be scrolled towards the top instead of away from it. Tapping the
@@ -648,17 +736,17 @@ final class TrainingProgramUITests: XCTestCase {
     /// same place by accident; asking for the row directly is the honest version.
     private func openPrograms() {
         let training = app.buttons["Training"]
-        if app.navigationBars["Modules"].firstMatch.exists {
+        if app.navigationBars["Journal"].firstMatch.exists {
             // Three swipes each way before committing to a full pass, because
             // one of the two directions is a wasted 24 and the other finds the
             // row in the first or second.
             XCTAssertTrue(app.reveal(training, maxSwipes: 3)
                                 || app.reveal(training, maxSwipes: 3, direction: .down)
                                 || app.reveal(training),
-                          "Training is missing from Modules")
+                          "Training is missing from Journal")
         } else {
-            app.openModulesTab()
-            XCTAssertTrue(app.reveal(training), "Training is missing from Modules")
+            app.openJournalTab()
+            XCTAssertTrue(app.reveal(training), "Training is missing from Journal")
         }
         training.tap()
         XCTAssertTrue(app.navigationBars["Training"].waitForExistence(timeout: 5),
@@ -666,8 +754,8 @@ final class TrainingProgramUITests: XCTestCase {
 
         let startWorkout = app.buttons["training-programs-link"]
         XCTAssertTrue(app.reveal(startWorkout), "Start workout is missing from the Training screen")
-        // The row sits directly above "Templates" in the same List section, so a
-        // tap synthesised from a stale frame would open the template editor and
+        // The row sits directly above "Start from a template" in the same List
+        // section, so a tap synthesised from a stale frame would open that and
         // the assert below would report a missing picker. Wait for the frame to
         // stop moving so the tap hits the row that is actually there.
         XCTAssertTrue(app.waitUntilSettled(startWorkout),
@@ -677,32 +765,32 @@ final class TrainingProgramUITests: XCTestCase {
                       "the program picker did not open")
     }
 
-    /// Puts the Modules stack back at its home screen.
+    /// Puts the Journal stack back at its home screen.
     ///
-    /// The Programs→Day stack is pushed *inside* the Modules tab, and switching
-    /// tabs resets that inner stack, so returning to Modules can resume on a
+    /// The Programs→Day stack is pushed *inside* the Journal tab, and switching
+    /// tabs resets that inner stack, so returning to Journal can resume on a
     /// pushed screen (usually Training) rather than the home. Popping until the
     /// home's "Training" card is visible makes the normal route re-drivable.
-    private func settleModulesHome() {
+    private func settleJournalHome() {
         for _ in 0..<4 {
             if app.buttons["Training"].firstMatch.exists { return }
             let back = app.navigationBars.buttons.element(boundBy: 0)
             guard back.exists else { break }
             back.tap()
             XCTAssertTrue(app.waitUntil(timeout: 5) { !back.exists },
-                          "a back tap out of the Modules stack did not settle")
+                          "a back tap out of the Journal stack did not settle")
         }
         XCTAssertTrue(app.buttons["Training"].firstMatch.waitForExistence(timeout: 5),
-                      "the Modules home is unreachable after returning to the tab")
+                      "the Journal home is unreachable after returning to the tab")
     }
 
-    /// Modules → Vitals, the screen §6.7's "manual fallback" lives on.
+    /// Journal → Vitals, the screen §6.7's "manual fallback" lives on.
     private func openVitals() {
-        let modules = app.buttons["Modules"].firstMatch
-        XCTAssertTrue(modules.waitForExistence(timeout: 10), "the Modules destination is missing")
+        let modules = app.buttons["tab-journal"]
+        XCTAssertTrue(modules.waitForExistence(timeout: 10), "the Journal tab is missing")
         modules.tap()
         let vitals = app.buttons["Vitals"].firstMatch
-        XCTAssertTrue(app.reveal(vitals), "Vitals is missing from Modules")
+        XCTAssertTrue(app.reveal(vitals), "Vitals is missing from Journal")
         vitals.tap()
         XCTAssertTrue(app.navigationBars["Vitals"].waitForExistence(timeout: 5),
                       "the Vitals screen did not open")
@@ -774,6 +862,7 @@ final class TrainingProgramUITests: XCTestCase {
             let remove = app.element("vitals-delete")
             guard remove.waitForExistence(timeout: 2) else { break }
             remove.tap()
+            guard app.confirmDeletion() else { break }
             XCTAssertTrue(app.waitUntil(timeout: 5) { !app.element("vitals-delete").exists },
                           "deleting a reading did not close its actions")
             deleted += 1
