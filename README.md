@@ -78,10 +78,17 @@ iterating.
 
 ## SQLite
 
-Vendored as the public-domain amalgamation (3.45.1) under `Sources/CSQLite`
+Vendored as the public-domain amalgamation (3.55.0) under `Sources/CSQLite`
 rather than linked from the system, so the Linux core and the iOS app compile
 against a byte-identical SQLite. To link the OS copy instead, replace the
 `CSQLite` target with a `systemLibrary` target — nothing above it changes.
+
+The three files are unmodified from `sqlite-amalgamation-3550000.zip`
+(sqlite.org, SHA3-256
+`d1ae05ff834bde94ce8d795034d3727ea12fae09711b96703539ba580b824214`). To
+re-vendor, check the new zip against the hash on sqlite.org's download page,
+copy `sqlite3.c`, `sqlite3.h` and `sqlite3ext.h` over, and update this section
+and `SQLiteBuildTests`. FTS5 and extension loading are left out on purpose.
 
 ## Layout
 

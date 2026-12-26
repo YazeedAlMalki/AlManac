@@ -25,6 +25,8 @@ struct ProgramDayView: View {
     let onStart: (_ factorInReadiness: Bool) -> Void
 
     @State private var addingExercise = false
+    /// The exercise just chosen, held until the picker has closed.
+    @State private var chosenExercise: ExerciseCatalogEntry?
     @State private var editing: PoolEditTarget?
     @State private var promptReadiness = false
     @State private var error: String?
@@ -65,12 +67,10 @@ struct ProgramDayView: View {
         .navigationBarTitleDisplayMode(.inline)
         .accessibilityIdentifier("program-day-screen")
         .task { model.loadItems(programDayId: day.id) }
-        .sheet(isPresented: $addingExercise) {
-            NavigationStack {
-                ExercisePickerView(model: trainingModel, exercises: trainingModel.exercises) { exercise in
-                    editing = .adding(exercise, programDayId: day.id, position: pool.count)
-                }
-            }
+        .sheet(isPresented: $addingExercise, onDismiss: editChosenExercise) {
+            ExercisePickerView(model: trainingModel,
+                               onSelect: { chosenExercise = $0 },
+                               onClose: { addingExercise = false })
         }
         .sheet(item: $editing) { target in
             PoolItemEditor(model: model, catalog: trainingModel.exercises, target: target)
@@ -232,6 +232,15 @@ struct ProgramDayView: View {
 
     // MARK: - Actions
 
+    /// Opens the editor on the exercise just chosen, once the picker has gone.
+    /// Asked for while the picker is still closing, this second sheet could be
+    /// lost. After Cancel there is no choice, and nothing opens.
+    private func editChosenExercise() {
+        guard let exercise = chosenExercise else { return }
+        chosenExercise = nil
+        editing = .adding(exercise, programDayId: day.id, position: pool.count)
+    }
+
     private func setAvailability(_ availability: ExerciseAvailability, item: PoolItemEntry) {
         do { try model.setAvailability(availability, item: item.id, programDayId: day.id) }
         catch { self.error = String(describing: error) }
@@ -345,11 +354,11 @@ private struct PoolItemEditor: View {
                     }
                     if showsDuration {
                         Stepper(value: $durationSeconds, in: 5...600, step: 5) {
-                            label(String(localized: "Duration"), String(localized: "\(Int(durationSeconds)) s"))
+                            label(String(localized: "Duration"), String(localized: "\(Int(saturating: durationSeconds)) s"))
                         }
                     }
                     Stepper(value: $restSeconds, in: 0...600, step: 5) {
-                        label(String(localized: "Rest"), restSeconds > 0 ? String(localized: "\(Int(restSeconds)) s") : "—")
+                        label(String(localized: "Rest"), restSeconds > 0 ? String(localized: "\(Int(saturating: restSeconds)) s") : "—")
                     }
                 }
 
@@ -499,9 +508,9 @@ enum ProgramPrescriptionText {
             parts.append(String(localized: "\(sets) sets"))
         }
         if let loadKg, loadKg > 0 { parts.append(String(localized: "@ \(AlmanacNumber.compact(loadKg)) kg")) }
-        if let durationSeconds, durationSeconds > 0 { parts.append(String(localized: "\(Int(durationSeconds)) s")) }
+        if let durationSeconds, durationSeconds > 0 { parts.append(String(localized: "\(Int(saturating: durationSeconds)) s")) }
         if parts.isEmpty { parts.append(kind.displayName) }
-        if let restSeconds, restSeconds > 0 { parts.append(String(localized: "rest \(Int(restSeconds)) s")) }
+        if let restSeconds, restSeconds > 0 { parts.append(String(localized: "rest \(Int(saturating: restSeconds)) s")) }
         return parts.joined(separator: " · ")
     }
 
@@ -533,9 +542,9 @@ enum ProgramPrescriptionText {
     private static func number(_ value: Double?, field: PrescriptionChange.Field) -> String {
         guard let value else { return "—" }
         switch field {
-        case .sets, .reps: return "\(Int(value))"
+        case .sets, .reps: return "\(Int(saturating: value))"
         case .loadKg: return "\(AlmanacNumber.compact(value)) kg"
-        case .durationSeconds, .restSeconds: return "\(Int(value)) s"
+        case .durationSeconds, .restSeconds: return "\(Int(saturating: value)) s"
         }
     }
 }

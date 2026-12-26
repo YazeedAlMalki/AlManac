@@ -1,6 +1,11 @@
 # Almanac implementation status
+Updated 2026-12-26 (latest): Settings no longer says "Connected." when Apple Health access was refused (branch `fix/health-connected-status`); not re-scored, and not yet run on a device.
+Updated 2026-12-25 (latest): training follow-ups (branch `claude/training-organisation`): "Log this exercise" works, an exercise's page follows a new log, plans never done stay out of history; not re-scored, and not yet run on a device.
+Updated 2026-12-24 (latest): training organisation (branch `claude/training-organisation`): one exercise browser by body area, muscle and exercise, with filters and sort, in the library and every exercise picker, and a grouped Training screen; not re-scored, and not yet run on a device.
 
-Updated 2026-12-23 (latest): PR #30 (AFCD leaves the bundle; USDA SR Legacy and FNDDS join; Open Food Facts text-only; the Attributions page; deleting a record asks first; Today prototypes behind a launch argument) merged with master. The food merge map was regenerated, not hand-merged; not re-scored.
+Updated 2026-12-27 (latest): PR #30 brought up to date with `c9a7071`; the string catalog was merged key by key by script (no key changed on both sides); not re-scored.
+Updated 2026-12-23 (later): PR #30 (AFCD leaves the bundle; USDA SR Legacy and FNDDS join; Open Food Facts text-only; the Attributions page; deleting a record asks first; Today prototypes behind a launch argument) merged with master. The food merge map was regenerated, not hand-merged; not re-scored.
+Updated 2026-12-23: TestFlight blockers fixed (app and widget privacy manifests, Health read text, export compliance), SQLite 3.55.0, and the two restore hardenings merged into one; not re-scored, and not yet run on a device.
 Updated 2026-11-21: the security audit's non-duplicate work merged onto master (restore refuses a foreign schema, SQLite built without FTS5 and extension loading, Almanac's own Bristol wording, a privacy notice, export and erase in Settings); not re-scored, and not yet run on a device.
 Updated 2026-11-20: the 2026-10-22 bottom bar (Journal, Settings tab) merged onto master; Profile and its rows now live on the Settings tab; not re-scored.
 Updated 2026-11-03: fresh re-score of `ede0763`; nothing moves (1,130 / 1,200); both UI failures root-caused.
@@ -48,6 +53,130 @@ Quick Log are also live.
 The canonical product requirements are now `docs/brd-v1_6.md`. The v1.5
 Monthly Achievement Calendar is superseded by the v1.6 Activity Rings Calendar
 and is not a current implementation target.
+
+## 2026-12-26 — Settings tells the truth about Health access
+
+**Outcome.** Settings → HealthKit said "Connected." whenever Apple Health's
+permission sheet closed, "Don't Allow" included. It now says one of three
+things. The tracker is **not re-scored**.
+
+| What was answered | What Settings says |
+|---|---|
+| Everything asked to be written is allowed | "Connected." |
+| Some or all of it is refused | "Some Health access is off", and where in iOS Settings to turn it on |
+| Only reading was asked for (sleep, activity, heart) | That Almanac asked, and where to look if nothing appears |
+
+The third exists because HealthKit never tells an app that reading was refused.
+For the same reason, "Connected." cannot promise that reading is allowed.
+`HealthConnectionStatus` in `AlmanacCore` decides, and `SettingsView` words it.
+The Arabic directions say «صحتي», the name iOS Settings gives that row, though
+the rest of the app says «الصحة».
+
+### What ran
+
+| Check | On | Result |
+|---|---|---|
+| The four new `HealthSyncTests` | macOS | Three failed before the fix, all pass after |
+| XCTest part of `swift test` | macOS | 457 passed (1 skipped) |
+| App build, and the strict translation check | iPhone 16 Pro simulator, iOS 26.3 | Succeeded; no string without Arabic |
+| By hand: "Don't Allow" on a fresh install, access allowed, and Connect sleep | The same simulator, in English; the refusal and Connect sleep in Arabic too | Each showed its line |
+
+The Swift Testing suites and the UI suite are left to GitHub's run on the pull
+request.
+
+**Not run:** a real iPhone.
+
+## 2026-12-25 — Training follow-ups
+
+**Outcome.** The gaps left by the training organisation work, and five older
+faults, are closed. No migration, and no change to stored values. The tracker is
+**not re-scored**. Plan:
+`docs/superpowers/plans/2026-12-25-training-follow-ups.md`.
+
+Older faults:
+
+- "Log this exercise" opens the log form on that exercise. It did nothing.
+- An exercise's page follows a workout logged over it, graphs included.
+- The log form saves only the fields the chosen exercise shows, and a load
+  hidden by a change of exercise no longer shows as volume.
+- A planned exercise that was never done is not in that exercise's history.
+- In Arabic, a row with no numbers on the Training screen names its type in
+  Arabic. Foam rolling said "Release".
+
+Left by the training organisation work:
+
+- VoiceOver reads "Nothing here is primarily this muscle". No shipped muscle
+  shows the line, so it was checked with the line forced on, through the
+  accessibility value a UI test reads, and no kept test covers it.
+- Extra spaces in secondary muscle names are removed, equipment names that
+  differ only in capitals have a fixed order, and one rule tidies both.
+- UI tests pick an exercise by body area in the template and program screens.
+
+**Left as it is.** The exercise lists are re-read on each return to the
+browser's first page. Measured on an iPhone 16 Pro on 2026-12-26, with the
+1,085 shipped exercises, ten reads each in a temporary copy of the app:
+
+| Build | No history | 2,000 logged bouts |
+|---|---|---|
+| Debug | about 11 ms | about 15 ms |
+| Release | about 5 ms | about 6 ms |
+
+That is far under the 100 ms at which caching was to be proposed.
+
+### What ran
+
+| Check | On | Result |
+|---|---|---|
+| `swift test` (macOS) | `bc7f0b1`, with `master` merged | 453 XCTest (1 skipped) and 1,339 Swift Testing passed |
+| App build for the simulator | `bc7f0b1` | Succeeded |
+| The new UI tests and the ones around them | iPhone 16e simulator, before the merge of `master` | Passed |
+
+The template test `testApplyingATemplateFillsTodayAndStaysEditable` failed on a
+simulator holding entries from earlier runs, with and without this work, and
+passed on a clean one.
+
+GitHub then ran the app build, the core tests and the whole UI suite on
+`6ffd33c` (run 51749838216), and all three passed.
+
+**Not run:** the new screens by hand on a real iPhone (only the read above was
+timed there), and VoiceOver by ear.
+
+## 2026-12-24 — Training organisation: body area, muscle, exercise
+
+**Outcome.** An exercise is found by body area, then muscle, then name, with
+filters (equipment, type, done before) and a remembered sort. The library and
+every "choose exercise" screen use the same browser. The Training screen is
+grouped into Workouts and Library. No migration, and no change to exercise ids
+or stored values. The tracker is **not re-scored**. Plan:
+`docs/superpowers/plans/2026-12-24-training-organisation.md`; decisions:
+`CONTEXT.md`, "Finding an exercise: body area, muscle, exercise".
+
+Two faults found on the way are fixed here: the open library did not follow a
+workout logged over it, and the 302 line drawings were white on white in light
+mode.
+
+### What ran
+
+| Check | On | Result |
+|---|---|---|
+| `swift test` (Linux container) | `5fa92ce` | 443 XCTest and 1,322 Swift Testing passed |
+| CI: core tests, app and widget build | `ee9c9e6` | passed |
+| CI: whole UI suite, split over four machines | `ee9c9e6` | 132 of 132 passed (131, and one temporary screenshot test since removed) |
+| Merge with `master` at `54aa32c` (Linux container, core only) | `0740f8c` | merged cleanly; 452 XCTest (1 skipped) and 1,327 Swift Testing passed |
+| Screenshots looked at: Arabic, and English at the largest text size | `ee9c9e6` | every page readable, every row in reach |
+
+Only the temporary test, its workflow file and this page changed after
+`ee9c9e6`.
+
+### What did not run
+
+- **UNRUN: a real iPhone.** Everything above is a simulator or a container.
+- **UNRUN: VoiceOver.** Labels were read in the code, not listened to.
+- **UNRUN: dark mode** for the line drawings. They use the palette's text
+  colour, which has a dark value.
+- **UNRUN: a native Arabic reader.** 55 new strings are drafts.
+- **UNRUN: speed on a phone.** Loading the index took 34 ms in a debug
+  container.
 
 ## 2026-11-03 — Fresh re-score of `ede0763`; both UI failures root-caused
 

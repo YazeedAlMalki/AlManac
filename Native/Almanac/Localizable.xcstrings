@@ -1,6 +1,56 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Planned · %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مخطط · %@"
+          }
+        }
+      }
+    },
+    "No numbers set": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تُحدَّد أرقام"
+          }
+        }
+      }
+    },
+    "%@ s": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ث"
+          }
+        }
+      }
+    },
+    "%lld reps": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld تكرار"
+          }
+        }
+      }
+    },
+    "Distance (metres)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المسافة (بالأمتار)"
+          }
+        }
+      }
+    },
     "%+d min": {
       "localizations": {
         "ar": {
@@ -151,16 +201,6 @@
         }
       }
     },
-    "%@ mL is removed from this day's water total.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يُحذف %@ مل من مجموع الماء لهذا اليوم."
-          }
-        }
-      }
-    },
     "%@ mg": {
       "localizations": {
         "ar": {
@@ -251,26 +291,6 @@
         }
       }
     },
-    "%@ · every month from %@": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ · كل شهر ابتداءً من %@"
-          }
-        }
-      }
-    },
-    "%@ · every week from %@": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ · كل أسبوع ابتداءً من %@"
-          }
-        }
-      }
-    },
     "%@ — exercise authors": {
       "localizations": {
         "ar": {
@@ -297,6 +317,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@%@: %@ سم"
+          }
+        }
+      }
+    },
+    "%@, %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@، %@"
           }
         }
       }
@@ -925,16 +955,6 @@
         }
       }
     },
-    "%lld nights": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld ليالٍ"
-          }
-        }
-      }
-    },
     "%lld of %lld rows matched the catalog": {
       "localizations": {
         "ar": {
@@ -1375,16 +1395,6 @@
         }
       }
     },
-    "%lld × %@": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld × %@"
-          }
-        }
-      }
-    },
     "%lld × %lld": {
       "localizations": {
         "ar": {
@@ -1515,32 +1525,12 @@
         }
       }
     },
-    "1 day": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يوم واحد"
-          }
-        }
-      }
-    },
     "1 exercise": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
             "value": "تمرين واحد"
-          }
-        }
-      }
-    },
-    "1 night": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ليلة واحدة"
           }
         }
       }
@@ -1745,16 +1735,6 @@
         }
       }
     },
-    "A run of night shifts longer than this is warned about. With none set, it is 3 nights.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يُنبَّه إلى أي سلسلة من المناوبات الليلية أطول من هذا. وإن لم تحدده فهو ٣ ليالٍ."
-          }
-        }
-      }
-    },
     "A session takes %lld exercises from the cycle, moving one place along each time you train this day. The order only changes when you change it here.": {
       "localizations": {
         "en": {
@@ -1809,16 +1789,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "إيقاع ليلي مستقر."
-          }
-        }
-      }
-    },
-    "A shared backup is encrypted with a passphrase you choose.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تُشفَّر النسخة الاحتياطية المشتركة بعبارة مرور تختارها."
           }
         }
       }
@@ -1923,16 +1893,6 @@
         }
       }
     },
-    "Add a block": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "إضافة مجموعة"
-          }
-        }
-      }
-    },
     "Add a day": {
       "localizations": {
         "ar": {
@@ -1969,16 +1929,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "أضف وسمًا أو ملاحظة قبل الحفظ."
-          }
-        }
-      }
-    },
-    "Add a valid email address in Profile to create backups. Restoring a backup does not need one.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "أضف عنوان بريد إلكتروني صالحًا في الملف الشخصي لإنشاء النسخ الاحتياطية. لا تحتاج استعادة نسخة احتياطية إليه."
           }
         }
       }
@@ -2213,22 +2163,22 @@
         }
       }
     },
-    "All your records, backups and settings on this phone are deleted and cannot be recovered. Data already in Apple Health stays there; remove it in the Health app. Backups you shared with others are not affected.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تُحذَف كل سجلاتك ونسخك الاحتياطية وإعداداتك على هذا الهاتف ولا يمكن استرجاعها. تبقى البيانات الموجودة بالفعل في تطبيق «الصحة» فيه، فأزلها من هناك. لا تتأثر النسخ الاحتياطية التي شاركتها مع الآخرين."
-          }
-        }
-      }
-    },
     "Allow notifications": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
             "value": "السماح بالإشعارات"
+          }
+        }
+      }
+    },
+    "Almanac asked for access. If nothing appears from Health, check iOS Settings → Privacy & Security → Health → Almanac.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "طلب Almanac الإذن. إذا لم يظهر شيء من الصحة فتحقق من إعدادات iOS ← الخصوصية والأمن ← صحتي ← Almanac."
           }
         }
       }
@@ -2393,22 +2343,22 @@
         }
       }
     },
-    "Almanac's food, recipe and exercise data come from the sources below. Each is shown with its author, its licence, and whether Almanac changed it.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تأتي بيانات الأطعمة والوصفات والتمارين في Almanac من المصادر أدناه. يُعرض كل منها مع مؤلفه وترخيصه، وما إذا كان Almanac قد غيّره."
-          }
-        }
-      }
-    },
     "Almanac’s database is not open. Restart the app to try again.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
             "value": "قاعدة بيانات Almanac غير مفتوحة. أعد تشغيل التطبيق للمحاولة مجددًا."
+          }
+        }
+      }
+    },
+    "Also works %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمارين تشمل أيضًا %@"
           }
         }
       }
@@ -2489,16 +2439,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "المزامنة مع Apple Health لا تتم. قد تكون الأرقام أدناه قديمة."
-          }
-        }
-      }
-    },
-    "Apple Health: Almanac reads and writes only the kinds of data you allow. Location: used once, when you ask for it, to work out prayer times; the coordinates are kept on this phone. Notifications: reminders are scheduled on this phone.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تطبيق «الصحة» من Apple: يقرأ Almanac ويكتب فقط أنواع البيانات التي تسمح بها. الموقع: يُستخدم مرة واحدة عندما تطلبه لحساب مواقيت الصلاة، وتبقى الإحداثيات على هذا الهاتف. الإشعارات: تُجدوَل التذكيرات على هذا الهاتف."
           }
         }
       }
@@ -2699,26 +2639,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "الجنس"
-          }
-        }
-      }
-    },
-    "Block %lld": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "المجموعة %lld"
-          }
-        }
-      }
-    },
-    "Blocks": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "المجموعات"
           }
         }
       }
@@ -3223,6 +3143,16 @@
         }
       }
     },
+    "Clear filters": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مسح عوامل التصفية"
+          }
+        }
+      }
+    },
     "Clear selection": {
       "localizations": {
         "ar": {
@@ -3353,6 +3283,16 @@
         }
       }
     },
+    "Connect to Health": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الربط بتطبيق الصحة"
+          }
+        }
+      }
+    },
     "Connect all to Health": {
       "localizations": {
         "ar": {
@@ -3393,26 +3333,6 @@
         }
       }
     },
-    "Connect to Health": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "الربط بتطبيق الصحة"
-          }
-        }
-      }
-    },
-    "Connect to Health in Settings, then sync. Sleep, heart rate, steps and body composition will appear here.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "اربط تطبيق الصحة من الإعدادات ثم زامِن. ستظهر هنا بيانات النوم ونبض القلب والخطوات وتكوين الجسم."
-          }
-        }
-      }
-    },
     "Connect water": {
       "localizations": {
         "ar": {
@@ -3429,6 +3349,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "ربط التمارين والنشاط"
+          }
+        }
+      }
+    },
+    "Connect to Health in Settings, then sync. Sleep, heart rate, steps and body composition will appear here.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اربط تطبيق الصحة من الإعدادات ثم زامِن. ستظهر هنا بيانات النوم ونبض القلب والخطوات وتكوين الجسم."
           }
         }
       }
@@ -3529,6 +3459,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "تعذّر تحميل الاتجاهات"
+          }
+        }
+      }
+    },
+    "Could not read the exercise catalogue.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّرت قراءة فهرس التمارين."
           }
         }
       }
@@ -3723,16 +3663,6 @@
         }
       }
     },
-    "Creating a backup needs a valid email address. It stays on this phone and is not sent anywhere.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يتطلب إنشاء نسخة احتياطية عنوان بريد إلكتروني صالحًا. يبقى على هذا الهاتف ولا يُرسَل إلى أي مكان."
-          }
-        }
-      }
-    },
     "Current fast": {
       "localizations": {
         "ar": {
@@ -3883,16 +3813,6 @@
         }
       }
     },
-    "Data Sources & Licenses": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "مصادر البيانات والتراخيص"
-          }
-        }
-      }
-    },
     "Date": {
       "localizations": {
         "ar": {
@@ -4013,46 +3933,6 @@
         }
       }
     },
-    "Delete %@ from %@?": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "أتحذف %1$@ من %2$@؟"
-          }
-        }
-      }
-    },
-    "Delete %@ from today?": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "أتحذف %@ من اليوم؟"
-          }
-        }
-      }
-    },
-    "Delete %lld entries?": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "أتحذف %lld من الإدخالات؟"
-          }
-        }
-      }
-    },
-    "Delete %lld sessions?": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "أتحذف %lld من الجلسات؟"
-          }
-        }
-      }
-    },
     "Delete day": {
       "localizations": {
         "ar": {
@@ -4069,76 +3949,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "حذف البرنامج"
-          }
-        }
-      }
-    },
-    "Delete the %@ %@ reading?": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "أتحذف قراءة %2$@ البالغة %1$@؟"
-          }
-        }
-      }
-    },
-    "Delete the %@ entry?": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "أتحذف إدخال %@؟"
-          }
-        }
-      }
-    },
-    "Delete the %@ template?": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "أتحذف قالب %@؟"
-          }
-        }
-      }
-    },
-    "Delete this %@ reading?": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "أتحذف قراءة %@ هذه؟"
-          }
-        }
-      }
-    },
-    "Delete this entry?": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "أتحذف هذا الإدخال؟"
-          }
-        }
-      }
-    },
-    "Delete this record?": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "أتحذف هذا السجل؟"
-          }
-        }
-      }
-    },
-    "Delete this session?": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "أتحذف هذه الجلسة؟"
           }
         }
       }
@@ -4353,22 +4163,22 @@
         }
       }
     },
-    "Don't run next": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "لا تجعله التالي"
-          }
-        }
-      }
-    },
     "Done": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
             "value": "تم"
+          }
+        }
+      }
+    },
+    "Done before": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سبق أداؤها"
           }
         }
       }
@@ -4663,46 +4473,6 @@
         }
       }
     },
-    "Email": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "البريد الإلكتروني"
-          }
-        }
-      }
-    },
-    "Encrypt": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تشفير"
-          }
-        }
-      }
-    },
-    "Encrypt backup": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تشفير النسخة الاحتياطية"
-          }
-        }
-      }
-    },
-    "Encrypted backup": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "نسخة احتياطية مشفّرة"
-          }
-        }
-      }
-    },
     "End it": {
       "localizations": {
         "ar": {
@@ -4843,16 +4613,6 @@
         }
       }
     },
-    "Enter a valid email address, like name@example.com.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "أدخل عنوان بريد إلكتروني صالحًا، مثل name@example.com."
-          }
-        }
-      }
-    },
     "Enter an amount greater than zero.": {
       "localizations": {
         "ar": {
@@ -4953,36 +4713,6 @@
         }
       }
     },
-    "Erase all data…": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "مسح كل البيانات…"
-          }
-        }
-      }
-    },
-    "Erase everything and restart": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "مسح كل شيء وإعادة التشغيل"
-          }
-        }
-      }
-    },
-    "Erase everything?": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "مسح كل شيء؟"
-          }
-        }
-      }
-    },
     "Evening rhythm": {
       "localizations": {
         "ar": {
@@ -5013,42 +4743,12 @@
         }
       }
     },
-    "Every block needs at least one day.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تحتاج كل مجموعة إلى يوم واحد على الأقل."
-          }
-        }
-      }
-    },
-    "Every exercise logged in it is removed, and today's load is recalculated without it.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يُحذف كل تمرين سُجّل فيها، ويُعاد حساب حمل اليوم من دونها."
-          }
-        }
-      }
-    },
     "Every import you have pasted is recorded here, with how many rows matched the catalog.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
             "value": "كل استيراد لصقته مسجّل هنا، مع عدد الصفوف التي طابقت الفهرس."
-          }
-        }
-      }
-    },
-    "Every month": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "كل شهر"
           }
         }
       }
@@ -5083,16 +4783,6 @@
         }
       }
     },
-    "Every week": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "كل أسبوع"
-          }
-        }
-      }
-    },
     "Everything matching was withheld": {
       "localizations": {
         "ar": {
@@ -5119,16 +4809,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "كل ما تُدخله يبقى في قاعدة بيانات Almanac المحلية على هذا الجهاز. لا يُستخدم تطبيق الصحة إلا في الروابط التي تفعّلها."
-          }
-        }
-      }
-    },
-    "Everything you record stays on this phone. Almanac has no account, no server and no analytics, and it makes no network requests of its own. A link to a source opens in your browser only when you tap it.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "كل ما تسجّله يبقى على هذا الهاتف. ليس لدى Almanac حساب ولا خادم ولا تحليلات، ولا يُجري أي طلبات شبكة بنفسه. لا يُفتح رابط مصدر في متصفحك إلا عندما تنقر عليه."
           }
         }
       }
@@ -5179,26 +4859,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "تعذّرت إعادة تصنيف بيانات الصحة الموجودة: %@"
-          }
-        }
-      }
-    },
-    "Export my data": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تصدير بياناتي"
-          }
-        }
-      }
-    },
-    "Export my data…": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تصدير بياناتي…"
           }
         }
       }
@@ -5523,16 +5183,6 @@
         }
       }
     },
-    "Food, exercise and laboratory reference data comes from public datasets credited under Attributions.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تأتي بيانات المراجع الغذائية وبيانات التمارين والمختبر من مجموعات بيانات عامة مذكورة ضمن «حقوق المصادر»."
-          }
-        }
-      }
-    },
     "Foods": {
       "localizations": {
         "ar": {
@@ -5633,16 +5283,6 @@
         }
       }
     },
-    "Give the pattern a name.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "أعطِ النمط اسمًا."
-          }
-        }
-      }
-    },
     "Give the supplement a name.": {
       "localizations": {
         "ar": {
@@ -5709,16 +5349,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "صباح الخير، %@"
-          }
-        }
-      }
-    },
-    "Grouped by muscle, then by how you train it — bar, cable, machine, bodyweight.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "مجمّعة حسب العضلة، ثم حسب طريقة تدريبها — بار، كابل، جهاز، وزن الجسم."
           }
         }
       }
@@ -6253,76 +5883,6 @@
         }
       }
     },
-    "It is removed from Almanac and no longer counts towards today's readiness.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تُحذف من Almanac ولا تعود تُحتسب في جاهزية اليوم."
-          }
-        }
-      }
-    },
-    "It is removed from Almanac. A copy already sent to Apple Health is left as it was.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تُحذف من Almanac. أما النسخة التي أُرسلت إلى تطبيق الصحة فتبقى كما كانت."
-          }
-        }
-      }
-    },
-    "It is removed from the day's rotation. This one cannot be put back.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يُحذف من تناوب اليوم، ولا يمكن إعادته."
-          }
-        }
-      }
-    },
-    "It is removed from today's nutrition total.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يُحذف من مجموع تغذية اليوم."
-          }
-        }
-      }
-    },
-    "It is removed from today's water total. A copy already sent to Apple Health is left as it was.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يُحذف من مجموع الماء لليوم. أما النسخة التي أُرسلت إلى تطبيق الصحة فتبقى كما كانت."
-          }
-        }
-      }
-    },
-    "It is removed from your adherence history. The plan itself is kept.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يُحذف من سجل التزامك. أما الخطة نفسها فتبقى."
-          }
-        }
-      }
-    },
-    "It leaves the template list. A past session keeps its record of using it.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يخرج من قائمة القوالب. وتحتفظ الجلسات السابقة بسجل استخدامها له."
-          }
-        }
-      }
-    },
     "Journal": {
       "localizations": {
         "ar": {
@@ -6529,6 +6089,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "الأيسر"
+          }
+        }
+      }
+    },
+    "Library": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المكتبة"
           }
         }
       }
@@ -6883,16 +6453,6 @@
         }
       }
     },
-    "Long run of nights": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "سلسلة ليالٍ طويلة"
-          }
-        }
-      }
-    },
     "Low": {
       "localizations": {
         "ar": {
@@ -7123,16 +6683,6 @@
         }
       }
     },
-    "Modules": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "الأقسام"
-          }
-        }
-      }
-    },
     "Monday fast": {
       "localizations": {
         "ar": {
@@ -7213,12 +6763,12 @@
         }
       }
     },
-    "Most a run of nights takes off readiness: %lld%%": {
+    "Most done": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "أقصى ما تخصمه سلسلة الليالي من الجاهزية: %lld٪"
+            "value": "الأكثر أداءً"
           }
         }
       }
@@ -7259,16 +6809,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "يتأخّر"
-          }
-        }
-      }
-    },
-    "Muscle groups": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "المجموعات العضلية"
           }
         }
       }
@@ -7393,32 +6933,12 @@
         }
       }
     },
-    "Next": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "التالي"
-          }
-        }
-      }
-    },
     "Next month": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
             "value": "الشهر التالي"
-          }
-        }
-      }
-    },
-    "Night %lld in a row: past your run length of %lld.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "الليلة %lld على التوالي: بعد طول السلسلة الذي حددته وهو %lld."
           }
         }
       }
@@ -7439,36 +6959,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "مناوبة ليلية"
-          }
-        }
-      }
-    },
-    "Night shift today. Factor it in for a session %lld%% shorter and one step easier.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "مناوبة ليلية اليوم. احسبها لتكون الحصة أقصر بنسبة %lld٪ وأسهل بدرجة."
-          }
-        }
-      }
-    },
-    "Night shift today: the session is %lld%% shorter and one step easier.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "مناوبة ليلية اليوم: الحصة أقصر بنسبة %lld٪ وأسهل بدرجة."
-          }
-        }
-      }
-    },
-    "Nights": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "الليالي"
           }
         }
       }
@@ -7563,7 +7053,7 @@
         }
       }
     },
-    "No exercises in the catalog yet.": {
+    "No exercises in the catalogue yet.": {
       "localizations": {
         "ar": {
           "stringUnit": {
@@ -7573,12 +7063,12 @@
         }
       }
     },
-    "No exercises in the catalogue yet.": {
+    "No exercises match": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا تمارين في الفهرس بعد."
+            "value": "لا تمارين مطابِقة"
           }
         }
       }
@@ -8303,12 +7793,12 @@
         }
       }
     },
-    "Nothing leaves your phone unless you share it. A backup you share is encrypted with a passphrase you choose. An export of your data is a readable file and is not encrypted, so share it only with people and apps you trust.": {
+    "Nothing here is primarily this muscle": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا يغادر شيء هاتفك إلا إذا شاركته. النسخة الاحتياطية التي تشاركها تُشفَّر بعبارة مرور تختارها. أما تصدير بياناتك فهو ملف مقروء وغير مشفّر، فلا تشاركه إلا مع أشخاص وتطبيقات تثق بهم."
+            "value": "لا تمرين هنا يستهدف هذه العضلة أساسًا"
           }
         }
       }
@@ -8823,32 +8313,12 @@
         }
       }
     },
-    "Passphrase": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "عبارة المرور"
-          }
-        }
-      }
-    },
     "Pasted import": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
             "value": "استيراد ملصوق"
-          }
-        }
-      }
-    },
-    "Pattern: %@": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "النمط: %@"
           }
         }
       }
@@ -8879,16 +8349,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "الفترة"
-          }
-        }
-      }
-    },
-    "Permissions": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "الأذونات"
           }
         }
       }
@@ -9159,16 +8619,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "النوم الرئيسي"
-          }
-        }
-      }
-    },
-    "Privacy": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "الخصوصية"
           }
         }
       }
@@ -9663,6 +9113,16 @@
         }
       }
     },
+    "Recently done": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المؤدّاة مؤخرًا"
+          }
+        }
+      }
+    },
     "Recipe name": {
       "localizations": {
         "ar": {
@@ -9833,16 +9293,6 @@
         }
       }
     },
-    "Remind me before it starts again": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ذكّرني قبل أن يبدأ من جديد"
-          }
-        }
-      }
-    },
     "Remind me to drink water": {
       "localizations": {
         "ar": {
@@ -9913,16 +9363,6 @@
         }
       }
     },
-    "Remove last block": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "حذف آخر مجموعة"
-          }
-        }
-      }
-    },
     "Remove last day": {
       "localizations": {
         "ar": {
@@ -9963,16 +9403,6 @@
         }
       }
     },
-    "Repeat passphrase": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "أعد كتابة عبارة المرور"
-          }
-        }
-      }
-    },
     "Repeat until": {
       "localizations": {
         "ar": {
@@ -9989,16 +9419,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "مكرّر"
-          }
-        }
-      }
-    },
-    "Repeats": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "التكرار"
           }
         }
       }
@@ -10333,36 +9753,6 @@
         }
       }
     },
-    "Run length": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "طول السلسلة"
-          }
-        }
-      }
-    },
-    "Run next": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "اجعله التالي"
-          }
-        }
-      }
-    },
-    "Running": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "قيد التشغيل"
-          }
-        }
-      }
-    },
     "S": {
       "localizations": {
         "ar": {
@@ -10439,26 +9829,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "الوجبات المحفوظة"
-          }
-        }
-      }
-    },
-    "Saved pattern": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "نمط محفوظ"
-          }
-        }
-      }
-    },
-    "Saved patterns": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "الأنماط المحفوظة"
           }
         }
       }
@@ -10693,16 +10063,6 @@
         }
       }
     },
-    "Set a run length": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "حدّد طول السلسلة"
-          }
-        }
-      }
-    },
     "Set a serving count": {
       "localizations": {
         "ar": {
@@ -10719,16 +10079,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "تحديد وقت"
-          }
-        }
-      }
-    },
-    "Set run length": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تحديد طول السلسلة"
           }
         }
       }
@@ -10783,26 +10133,6 @@
         }
       }
     },
-    "Share encrypted backup": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "مشاركة النسخة الاحتياطية المشفّرة"
-          }
-        }
-      }
-    },
-    "Share export": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "مشاركة التصدير"
-          }
-        }
-      }
-    },
     "Share latest backup": {
       "localizations": {
         "ar": {
@@ -10813,32 +10143,12 @@
         }
       }
     },
-    "Sharing": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "المشاركة"
-          }
-        }
-      }
-    },
     "Shift": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
             "value": "المناوبة"
-          }
-        }
-      }
-    },
-    "Shift pattern ends": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "انتهاء نمط المناوبات"
           }
         }
       }
@@ -10963,6 +10273,16 @@
         }
       }
     },
+    "Some Health access is off. To turn it on, open iOS Settings → Privacy & Security → Health → Almanac.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بعض أذونات الصحة متوقفة. لتفعيلها افتح إعدادات iOS ← الخصوصية والأمن ← صحتي ← Almanac."
+          }
+        }
+      }
+    },
     "Some logged foods are missing an amount or a reference match, so this total is a floor, not the full picture.": {
       "localizations": {
         "ar": {
@@ -11009,6 +10329,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "ألم العضلات"
+          }
+        }
+      }
+    },
+    "Sort": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الترتيب"
           }
         }
       }
@@ -11153,16 +10483,6 @@
         }
       }
     },
-    "Start using it": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ابدأ باستخدامه"
-          }
-        }
-      }
-    },
     "Start workout": {
       "localizations": {
         "ar": {
@@ -11219,26 +10539,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "تبدأ في"
-          }
-        }
-      }
-    },
-    "Starts %@": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يبدأ %@"
-          }
-        }
-      }
-    },
-    "Starts again %@": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يبدأ من جديد %@"
           }
         }
       }
@@ -11633,16 +10933,6 @@
         }
       }
     },
-    "That pattern is no longer saved.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "لم يعد هذا النمط محفوظًا."
-          }
-        }
-      }
-    },
     "That program no longer exists — it may have been deleted on another screen.": {
       "localizations": {
         "ar": {
@@ -11669,16 +10959,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "تعذّر حفظ اختيار التنبيه."
-          }
-        }
-      }
-    },
-    "The blocks repeat inside each week or month and start again from the first block when a new one begins. A day you change yourself keeps your change, and the pattern's shift is kept as a note.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تتكرر المجموعات داخل كل أسبوع أو شهر، وتبدأ من جديد من المجموعة الأولى عند بداية أسبوع أو شهر جديد. اليوم الذي تغيّره بنفسك يحتفظ بتغييرك، وتُحفظ مناوبة النمط ملاحظةً."
           }
         }
       }
@@ -11739,36 +11019,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "تاريخ الانتهاء يسبق تاريخ البدء."
-          }
-        }
-      }
-    },
-    "The evening before a saved pattern's week or month ends. With it off, the pattern you set as next starts by itself.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "مساء اليوم السابق لانتهاء أسبوع النمط المحفوظ أو شهره. عند إيقافه يبدأ النمط الذي جعلته التالي من تلقاء نفسه."
-          }
-        }
-      }
-    },
-    "The evening before a week or month ends, Almanac asks you to pick what runs next. Until you pick, the running pattern keeps going.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "في مساء اليوم السابق لانتهاء الأسبوع أو الشهر، يطلب منك Almanac اختيار ما يليه. وإلى أن تختار يستمر النمط الحالي."
-          }
-        }
-      }
-    },
-    "The evening before, and on the night, a run of night shifts passes its run length.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "في المساء السابق، وفي الليلة نفسها، التي تتجاوز فيها سلسلة المناوبات الليلية طولها المحدد."
           }
         }
       }
@@ -11873,42 +11123,12 @@
         }
       }
     },
-    "The records you enter, or choose to bring in from Apple Health: meals, water, training, body measurements, sleep, laboratory results, mood, digestion, fasting and prayer settings, and the profile details you give it.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "السجلات التي تدخلها أو تختار جلبها من تطبيق «الصحة» من Apple: الوجبات والماء والتمارين وقياسات الجسم والنوم ونتائج المختبر والمزاج والهضم وإعدادات الصيام والصلاة، وبيانات الملف الشخصي التي تقدّمها له."
-          }
-        }
-      }
-    },
     "The rotation repeats from the start date until the end date. A day you changed yourself keeps your change.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
             "value": "تتكرر الدورة من تاريخ البدء حتى تاريخ الانتهاء. اليوم الذي عدّلته بنفسك يحتفظ بتعديلك."
-          }
-        }
-      }
-    },
-    "The run length must be at least one night.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يجب أن يكون طول السلسلة ليلة واحدة على الأقل."
-          }
-        }
-      }
-    },
-    "The session and every exercise logged in it are removed.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تُحذف الجلسة وكل تمرين سُجّل فيها."
           }
         }
       }
@@ -11929,16 +11149,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "لم يذكر المصدر وقتًا دقيقًا؛ فيُحفَظ كما هو بدل استبداله بالوقت الحالي."
-          }
-        }
-      }
-    },
-    "The two passphrases do not match.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "عبارتا المرور غير متطابقتين."
           }
         }
       }
@@ -12013,32 +11223,12 @@
         }
       }
     },
-    "This backup is encrypted. Enter the passphrase it was shared with.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "هذه النسخة الاحتياطية مشفّرة. أدخل عبارة المرور التي شُفّرت بها."
-          }
-        }
-      }
-    },
     "This bout's prescription type (%@) is not one of the twelve this app knows, so the fields that belong to it cannot be shown. The row can still be given a note or deleted.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
             "value": "نوع مقرَّر هذه الجولة (%@) ليس من الأنواع الاثني عشر التي يعرفها التطبيق، لذا لا يمكن عرض حقوله. لا يزال بالإمكان إضافة ملاحظة إلى الصف أو حذفه."
-          }
-        }
-      }
-    },
-    "This file is a readable copy of your records. It is not encrypted. Share it only with people and apps you trust.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "هذا الملف نسخة مقروءة من سجلاتك وهو غير مشفّر. لا تشاركه إلا مع أشخاص وتطبيقات تثق بهم."
           }
         }
       }
@@ -12097,16 +11287,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "يحتفظ هذا بموضعه في الدورة ويُعرَض مجددًا في المرة القادمة التي تتدرّب فيها %@."
-          }
-        }
-      }
-    },
-    "This nutrition entry is removed from the day.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يُحذف إدخال التغذية هذا من اليوم."
           }
         }
       }
@@ -12187,36 +11367,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "اليوم يوم راحة"
-          }
-        }
-      }
-    },
-    "Today is as usual.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "اليوم كالمعتاد."
-          }
-        }
-      }
-    },
-    "Today is higher than usual.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "اليوم أعلى من المعتاد."
-          }
-        }
-      }
-    },
-    "Today is lower than usual.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "اليوم أقل من المعتاد."
           }
         }
       }
@@ -12671,16 +11821,6 @@
         }
       }
     },
-    "Unlock": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "فتح"
-          }
-        }
-      }
-    },
     "Unmatched": {
       "localizations": {
         "ar": {
@@ -12801,16 +11941,6 @@
         }
       }
     },
-    "Use at least 8 characters. Almanac does not keep the passphrase: without it, this backup cannot be restored.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "استخدم ٨ أحرف على الأقل. لا يحتفظ Almanac بعبارة المرور: من دونها لا يمكن استعادة هذه النسخة الاحتياطية."
-          }
-        }
-      }
-    },
     "Use current location": {
       "localizations": {
         "ar": {
@@ -12821,32 +11951,12 @@
         }
       }
     },
-    "Use now": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "استخدمه الآن"
-          }
-        }
-      }
-    },
     "Use the calendar for today": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
             "value": "اتبع التقويم لهذا اليوم"
-          }
-        }
-      }
-    },
-    "Use the default": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "استخدم الافتراضي"
           }
         }
       }
@@ -12887,16 +11997,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "يُستخدم لتكييف النصائح"
-          }
-        }
-      }
-    },
-    "Usual on this shift: %@/%lld": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "المعتاد في هذه المناوبة: %@/%lld"
           }
         }
       }
@@ -13011,26 +12111,6 @@
         }
       }
     },
-    "Warns after %lld nights": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ينبّه بعد %lld ليالٍ"
-          }
-        }
-      }
-    },
-    "Warns after 3 nights (the default)": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ينبّه بعد ٣ ليالٍ (الافتراضي)"
-          }
-        }
-      }
-    },
     "Was %@’s guidance helpful?": {
       "localizations": {
         "ar": {
@@ -13067,16 +12147,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "بعيد عن الهدف"
-          }
-        }
-      }
-    },
-    "What Almanac keeps": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ما يحتفظ به Almanac"
           }
         }
       }
@@ -13181,16 +12251,6 @@
         }
       }
     },
-    "Where your data lives": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "أين تُحفَظ بياناتك"
-          }
-        }
-      }
-    },
     "Where?": {
       "localizations": {
         "ar": {
@@ -13251,12 +12311,12 @@
         }
       }
     },
-    "With the reminder off, the pattern you set as next starts when the week or month ends. With none set, the running pattern keeps going.": {
+    "Workouts": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "عند إيقاف التذكير يبدأ النمط الذي جعلته التالي عند انتهاء الأسبوع أو الشهر. وإن لم تحدد نمطًا تاليًا يستمر النمط الحالي."
+            "value": "التمارين"
           }
         }
       }
@@ -13311,16 +12371,6 @@
         }
       }
     },
-    "You can export your data, or erase everything, from Settings. You can change permissions in iOS Settings, or delete the app. Data already in Apple Health stays there until you remove it in the Health app.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يمكنك تصدير بياناتك أو مسح كل شيء من الإعدادات. ويمكنك تغيير الأذونات من إعدادات iOS أو حذف التطبيق. تبقى البيانات الموجودة بالفعل في تطبيق «الصحة» فيه إلى أن تزيلها من هناك."
-          }
-        }
-      }
-    },
     "You say when you last ate and when you broke the fast. Nothing is inferred from prayer times.": {
       "localizations": {
         "ar": {
@@ -13337,16 +12387,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "تحدّد أنت متى أكلت آخر مرة. وجبة مسجّلة أو مشروب فيه سعرات حرارية يُنهي الصيام، أما الماء والقهوة السوداء فلا."
-          }
-        }
-      }
-    },
-    "Your choices": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "خياراتك"
           }
         }
       }
@@ -13931,6 +12971,1136 @@
         }
       }
     },
+    "“Not stated” is a different entry from “no” — it records that you were not asked, not that you noticed nothing.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«لم يُذكر» إدخال مختلف عن «لا» — فهو يسجّل أنك لم تُسأل، لا أنك لم تلاحظ شيئًا."
+          }
+        }
+      }
+    },
+    "Email": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البريد الإلكتروني"
+          }
+        }
+      }
+    },
+    "Creating a backup needs a valid email address. It stays on this phone and is not sent anywhere.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يتطلب إنشاء نسخة احتياطية عنوان بريد إلكتروني صالحًا. يبقى على هذا الهاتف ولا يُرسَل إلى أي مكان."
+          }
+        }
+      }
+    },
+    "Enter a valid email address, like name@example.com.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أدخل عنوان بريد إلكتروني صالحًا، مثل name@example.com."
+          }
+        }
+      }
+    },
+    "Add a valid email address in Profile to create backups. Restoring a backup does not need one.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أضف عنوان بريد إلكتروني صالحًا في الملف الشخصي لإنشاء النسخ الاحتياطية. لا تحتاج استعادة نسخة احتياطية إليه."
+          }
+        }
+      }
+    },
+    "%@ · every month from %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · كل شهر ابتداءً من %@"
+          }
+        }
+      }
+    },
+    "%@ · every week from %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · كل أسبوع ابتداءً من %@"
+          }
+        }
+      }
+    },
+    "%lld × %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld × %@"
+          }
+        }
+      }
+    },
+    "1 day": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يوم واحد"
+          }
+        }
+      }
+    },
+    "Add a block": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إضافة مجموعة"
+          }
+        }
+      }
+    },
+    "Block %lld": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المجموعة %lld"
+          }
+        }
+      }
+    },
+    "Blocks": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المجموعات"
+          }
+        }
+      }
+    },
+    "Don't run next": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا تجعله التالي"
+          }
+        }
+      }
+    },
+    "Every block needs at least one day.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحتاج كل مجموعة إلى يوم واحد على الأقل."
+          }
+        }
+      }
+    },
+    "Every month": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل شهر"
+          }
+        }
+      }
+    },
+    "Every week": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل أسبوع"
+          }
+        }
+      }
+    },
+    "Give the pattern a name.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أعطِ النمط اسمًا."
+          }
+        }
+      }
+    },
+    "Next": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التالي"
+          }
+        }
+      }
+    },
+    "Pattern: %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النمط: %@"
+          }
+        }
+      }
+    },
+    "Remind me before it starts again": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ذكّرني قبل أن يبدأ من جديد"
+          }
+        }
+      }
+    },
+    "Remove last block": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حذف آخر مجموعة"
+          }
+        }
+      }
+    },
+    "Repeats": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التكرار"
+          }
+        }
+      }
+    },
+    "Run next": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اجعله التالي"
+          }
+        }
+      }
+    },
+    "Running": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قيد التشغيل"
+          }
+        }
+      }
+    },
+    "Saved pattern": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نمط محفوظ"
+          }
+        }
+      }
+    },
+    "Saved patterns": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأنماط المحفوظة"
+          }
+        }
+      }
+    },
+    "Shift pattern ends": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انتهاء نمط المناوبات"
+          }
+        }
+      }
+    },
+    "Start using it": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابدأ باستخدامه"
+          }
+        }
+      }
+    },
+    "Starts %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يبدأ %@"
+          }
+        }
+      }
+    },
+    "Starts again %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يبدأ من جديد %@"
+          }
+        }
+      }
+    },
+    "That pattern is no longer saved.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يعد هذا النمط محفوظًا."
+          }
+        }
+      }
+    },
+    "The blocks repeat inside each week or month and start again from the first block when a new one begins. A day you change yourself keeps your change, and the pattern's shift is kept as a note.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تتكرر المجموعات داخل كل أسبوع أو شهر، وتبدأ من جديد من المجموعة الأولى عند بداية أسبوع أو شهر جديد. اليوم الذي تغيّره بنفسك يحتفظ بتغييرك، وتُحفظ مناوبة النمط ملاحظةً."
+          }
+        }
+      }
+    },
+    "The evening before a saved pattern's week or month ends. With it off, the pattern you set as next starts by itself.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مساء اليوم السابق لانتهاء أسبوع النمط المحفوظ أو شهره. عند إيقافه يبدأ النمط الذي جعلته التالي من تلقاء نفسه."
+          }
+        }
+      }
+    },
+    "The evening before a week or month ends, Almanac asks you to pick what runs next. Until you pick, the running pattern keeps going.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في مساء اليوم السابق لانتهاء الأسبوع أو الشهر، يطلب منك Almanac اختيار ما يليه. وإلى أن تختار يستمر النمط الحالي."
+          }
+        }
+      }
+    },
+    "The run length must be at least one night.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يجب أن يكون طول السلسلة ليلة واحدة على الأقل."
+          }
+        }
+      }
+    },
+    "Use now": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استخدمه الآن"
+          }
+        }
+      }
+    },
+    "With the reminder off, the pattern you set as next starts when the week or month ends. With none set, the running pattern keeps going.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عند إيقاف التذكير يبدأ النمط الذي جعلته التالي عند انتهاء الأسبوع أو الشهر. وإن لم تحدد نمطًا تاليًا يستمر النمط الحالي."
+          }
+        }
+      }
+    },
+    "%lld nights": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ليالٍ"
+          }
+        }
+      }
+    },
+    "1 night": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ليلة واحدة"
+          }
+        }
+      }
+    },
+    "A run of night shifts longer than this is warned about. With none set, it is 3 nights.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُنبَّه إلى أي سلسلة من المناوبات الليلية أطول من هذا. وإن لم تحدده فهو ٣ ليالٍ."
+          }
+        }
+      }
+    },
+    "Long run of nights": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سلسلة ليالٍ طويلة"
+          }
+        }
+      }
+    },
+    "Most a run of nights takes off readiness: %lld%%": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أقصى ما تخصمه سلسلة الليالي من الجاهزية: %lld٪"
+          }
+        }
+      }
+    },
+    "Night %lld in a row: past your run length of %lld.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الليلة %lld على التوالي: بعد طول السلسلة الذي حددته وهو %lld."
+          }
+        }
+      }
+    },
+    "Night shift today. Factor it in for a session %lld%% shorter and one step easier.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مناوبة ليلية اليوم. احسبها لتكون الحصة أقصر بنسبة %lld٪ وأسهل بدرجة."
+          }
+        }
+      }
+    },
+    "Night shift today: the session is %lld%% shorter and one step easier.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مناوبة ليلية اليوم: الحصة أقصر بنسبة %lld٪ وأسهل بدرجة."
+          }
+        }
+      }
+    },
+    "Nights": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الليالي"
+          }
+        }
+      }
+    },
+    "Run length": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "طول السلسلة"
+          }
+        }
+      }
+    },
+    "Set a run length": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حدّد طول السلسلة"
+          }
+        }
+      }
+    },
+    "Set run length": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحديد طول السلسلة"
+          }
+        }
+      }
+    },
+    "The evening before, and on the night, a run of night shifts passes its run length.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "في المساء السابق، وفي الليلة نفسها، التي تتجاوز فيها سلسلة المناوبات الليلية طولها المحدد."
+          }
+        }
+      }
+    },
+    "Today is as usual.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اليوم كالمعتاد."
+          }
+        }
+      }
+    },
+    "Today is higher than usual.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اليوم أعلى من المعتاد."
+          }
+        }
+      }
+    },
+    "Today is lower than usual.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اليوم أقل من المعتاد."
+          }
+        }
+      }
+    },
+    "Use the default": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استخدم الافتراضي"
+          }
+        }
+      }
+    },
+    "Usual on this shift: %@/%lld": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المعتاد في هذه المناوبة: %@/%lld"
+          }
+        }
+      }
+    },
+    "Warns after %lld nights": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ينبّه بعد %lld ليالٍ"
+          }
+        }
+      }
+    },
+    "Warns after 3 nights (the default)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ينبّه بعد ٣ ليالٍ (الافتراضي)"
+          }
+        }
+      }
+    },
+    "A shared backup is encrypted with a passphrase you choose.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تُشفَّر النسخة الاحتياطية المشتركة بعبارة مرور تختارها."
+          }
+        }
+      }
+    },
+    "Passphrase": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عبارة المرور"
+          }
+        }
+      }
+    },
+    "Repeat passphrase": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أعد كتابة عبارة المرور"
+          }
+        }
+      }
+    },
+    "Use at least 8 characters. Almanac does not keep the passphrase: without it, this backup cannot be restored.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استخدم ٨ أحرف على الأقل. لا يحتفظ Almanac بعبارة المرور: من دونها لا يمكن استعادة هذه النسخة الاحتياطية."
+          }
+        }
+      }
+    },
+    "The two passphrases do not match.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عبارتا المرور غير متطابقتين."
+          }
+        }
+      }
+    },
+    "Share encrypted backup": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مشاركة النسخة الاحتياطية المشفّرة"
+          }
+        }
+      }
+    },
+    "Encrypt": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تشفير"
+          }
+        }
+      }
+    },
+    "Encrypt backup": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تشفير النسخة الاحتياطية"
+          }
+        }
+      }
+    },
+    "This backup is encrypted. Enter the passphrase it was shared with.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذه النسخة الاحتياطية مشفّرة. أدخل عبارة المرور التي شُفّرت بها."
+          }
+        }
+      }
+    },
+    "Unlock": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فتح"
+          }
+        }
+      }
+    },
+    "Encrypted backup": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسخة احتياطية مشفّرة"
+          }
+        }
+      }
+    },
+    "Modules": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأقسام"
+          }
+        }
+      }
+    },
+    "Privacy": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الخصوصية"
+          }
+        }
+      }
+    },
+    "Where your data lives": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أين تُحفَظ بياناتك"
+          }
+        }
+      }
+    },
+    "Everything you record stays on this phone. Almanac has no account, no server and no analytics, and it makes no network requests of its own. A link to a source opens in your browser only when you tap it.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل ما تسجّله يبقى على هذا الهاتف. ليس لدى Almanac حساب ولا خادم ولا تحليلات، ولا يُجري أي طلبات شبكة بنفسه. لا يُفتح رابط مصدر في متصفحك إلا عندما تنقر عليه."
+          }
+        }
+      }
+    },
+    "What Almanac keeps": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما يحتفظ به Almanac"
+          }
+        }
+      }
+    },
+    "The records you enter, or choose to bring in from Apple Health: meals, water, training, body measurements, sleep, laboratory results, mood, digestion, fasting and prayer settings, and the profile details you give it.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السجلات التي تدخلها أو تختار جلبها من تطبيق «الصحة» من Apple: الوجبات والماء والتمارين وقياسات الجسم والنوم ونتائج المختبر والمزاج والهضم وإعدادات الصيام والصلاة، وبيانات الملف الشخصي التي تقدّمها له."
+          }
+        }
+      }
+    },
+    "Permissions": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأذونات"
+          }
+        }
+      }
+    },
+    "Apple Health: Almanac reads and writes only the kinds of data you allow. Location: used once, when you ask for it, to work out prayer times; the coordinates are kept on this phone. Notifications: reminders are scheduled on this phone.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تطبيق «الصحة» من Apple: يقرأ Almanac ويكتب فقط أنواع البيانات التي تسمح بها. الموقع: يُستخدم مرة واحدة عندما تطلبه لحساب مواقيت الصلاة، وتبقى الإحداثيات على هذا الهاتف. الإشعارات: تُجدوَل التذكيرات على هذا الهاتف."
+          }
+        }
+      }
+    },
+    "Sharing": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المشاركة"
+          }
+        }
+      }
+    },
+    "Nothing leaves your phone unless you share it. A backup you share is encrypted with a passphrase you choose. An export of your data is a readable file and is not encrypted, so share it only with people and apps you trust.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يغادر شيء هاتفك إلا إذا شاركته. النسخة الاحتياطية التي تشاركها تُشفَّر بعبارة مرور تختارها. أما تصدير بياناتك فهو ملف مقروء وغير مشفّر، فلا تشاركه إلا مع أشخاص وتطبيقات تثق بهم."
+          }
+        }
+      }
+    },
+    "Your choices": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خياراتك"
+          }
+        }
+      }
+    },
+    "You can export your data, or erase everything, from Settings. You can change permissions in iOS Settings, or delete the app. Data already in Apple Health stays there until you remove it in the Health app.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يمكنك تصدير بياناتك أو مسح كل شيء من الإعدادات. ويمكنك تغيير الأذونات من إعدادات iOS أو حذف التطبيق. تبقى البيانات الموجودة بالفعل في تطبيق «الصحة» فيه إلى أن تزيلها من هناك."
+          }
+        }
+      }
+    },
+    "Food, exercise and laboratory reference data comes from public datasets credited under Attributions.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تأتي بيانات المراجع الغذائية وبيانات التمارين والمختبر من مجموعات بيانات عامة مذكورة ضمن «حقوق المصادر»."
+          }
+        }
+      }
+    },
+    "Export my data…": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تصدير بياناتي…"
+          }
+        }
+      }
+    },
+    "Export my data": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تصدير بياناتي"
+          }
+        }
+      }
+    },
+    "Erase all data…": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مسح كل البيانات…"
+          }
+        }
+      }
+    },
+    "Erase everything?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مسح كل شيء؟"
+          }
+        }
+      }
+    },
+    "Erase everything and restart": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مسح كل شيء وإعادة التشغيل"
+          }
+        }
+      }
+    },
+    "All your records, backups and settings on this phone are deleted and cannot be recovered. Data already in Apple Health stays there; remove it in the Health app. Backups you shared with others are not affected.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تُحذَف كل سجلاتك ونسخك الاحتياطية وإعداداتك على هذا الهاتف ولا يمكن استرجاعها. تبقى البيانات الموجودة بالفعل في تطبيق «الصحة» فيه، فأزلها من هناك. لا تتأثر النسخ الاحتياطية التي شاركتها مع الآخرين."
+          }
+        }
+      }
+    },
+    "Share export": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مشاركة التصدير"
+          }
+        }
+      }
+    },
+    "This file is a readable copy of your records. It is not encrypted. Share it only with people and apps you trust.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا الملف نسخة مقروءة من سجلاتك وهو غير مشفّر. لا تشاركه إلا مع أشخاص وتطبيقات تثق بهم."
+          }
+        }
+      }
+    },
+    "%@ mL is removed from this day's water total.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُحذف %@ مل من مجموع الماء لهذا اليوم."
+          }
+        }
+      }
+    },
+    "Almanac's food, recipe and exercise data come from the sources below. Each is shown with its author, its licence, and whether Almanac changed it.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تأتي بيانات الأطعمة والوصفات والتمارين في Almanac من المصادر أدناه. يُعرض كل منها مع مؤلفه وترخيصه، وما إذا كان Almanac قد غيّره."
+          }
+        }
+      }
+    },
+    "Data Sources & Licenses": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مصادر البيانات والتراخيص"
+          }
+        }
+      }
+    },
+    "Delete %@ from %@?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أتحذف %1$@ من %2$@؟"
+          }
+        }
+      }
+    },
+    "Delete %@ from today?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أتحذف %@ من اليوم؟"
+          }
+        }
+      }
+    },
+    "Delete %lld entries?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أتحذف %lld من الإدخالات؟"
+          }
+        }
+      }
+    },
+    "Delete %lld sessions?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أتحذف %lld من الجلسات؟"
+          }
+        }
+      }
+    },
+    "Delete the %@ %@ reading?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أتحذف قراءة %2$@ البالغة %1$@؟"
+          }
+        }
+      }
+    },
+    "Delete the %@ entry?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أتحذف إدخال %@؟"
+          }
+        }
+      }
+    },
+    "Delete the %@ template?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أتحذف قالب %@؟"
+          }
+        }
+      }
+    },
+    "Delete this %@ reading?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أتحذف قراءة %@ هذه؟"
+          }
+        }
+      }
+    },
+    "Delete this entry?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أتحذف هذا الإدخال؟"
+          }
+        }
+      }
+    },
+    "Delete this record?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أتحذف هذا السجل؟"
+          }
+        }
+      }
+    },
+    "Delete this session?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أتحذف هذه الجلسة؟"
+          }
+        }
+      }
+    },
+    "Every exercise logged in it is removed, and today's load is recalculated without it.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُحذف كل تمرين سُجّل فيها، ويُعاد حساب حمل اليوم من دونها."
+          }
+        }
+      }
+    },
+    "It is removed from Almanac and no longer counts towards today's readiness.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تُحذف من Almanac ولا تعود تُحتسب في جاهزية اليوم."
+          }
+        }
+      }
+    },
+    "It is removed from Almanac. A copy already sent to Apple Health is left as it was.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تُحذف من Almanac. أما النسخة التي أُرسلت إلى تطبيق الصحة فتبقى كما كانت."
+          }
+        }
+      }
+    },
+    "It is removed from the day's rotation. This one cannot be put back.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُحذف من تناوب اليوم، ولا يمكن إعادته."
+          }
+        }
+      }
+    },
+    "It is removed from today's nutrition total.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُحذف من مجموع تغذية اليوم."
+          }
+        }
+      }
+    },
+    "It is removed from today's water total. A copy already sent to Apple Health is left as it was.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُحذف من مجموع الماء لليوم. أما النسخة التي أُرسلت إلى تطبيق الصحة فتبقى كما كانت."
+          }
+        }
+      }
+    },
+    "It is removed from your adherence history. The plan itself is kept.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُحذف من سجل التزامك. أما الخطة نفسها فتبقى."
+          }
+        }
+      }
+    },
+    "It leaves the template list. A past session keeps its record of using it.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يخرج من قائمة القوالب. وتحتفظ الجلسات السابقة بسجل استخدامها له."
+          }
+        }
+      }
+    },
+    "The session and every exercise logged in it are removed.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تُحذف الجلسة وكل تمرين سُجّل فيها."
+          }
+        }
+      }
+    },
+    "This nutrition entry is removed from the day.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُحذف إدخال التغذية هذا من اليوم."
+          }
+        }
+      }
+    },
     "“%@” and its %lld days will be removed.": {
       "localizations": {
         "ar": {
@@ -13971,12 +14141,132 @@
         }
       }
     },
-    "“Not stated” is a different entry from “no” — it records that you were not asked, not that you noticed nothing.": {
+    "%lld missing": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "«لم يُذكر» إدخال مختلف عن «لا» — فهو يسجّل أنك لم تُسأل، لا أنك لم تلاحظ شيئًا."
+            "value": "ناقص: %lld"
+          }
+        }
+      }
+    },
+    "All present": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كلها متوفرة"
+          }
+        }
+      }
+    },
+    "Almanac · a private record": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Almanac · سجل خاص"
+          }
+        }
+      }
+    },
+    "Changes the advice, not the score.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يغيّر النصيحة، لا النتيجة."
+          }
+        }
+      }
+    },
+    "changes the advice, not the score": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يغيّر النصيحة، لا النتيجة"
+          }
+        }
+      }
+    },
+    "Declared for today": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مُعلَن لليوم"
+          }
+        }
+      }
+    },
+    "Not declared": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "غير مُعلَن"
+          }
+        }
+      }
+    },
+    "Inputs": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المُدخلات"
+          }
+        }
+      }
+    },
+    "Signals": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المؤشرات"
+          }
+        }
+      }
+    },
+    "It describes today; it does not diagnose or prescribe.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إنه يصف اليوم؛ ولا يشخّص ولا يصف علاجًا."
+          }
+        }
+      }
+    },
+    "The day's record": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سجل اليوم"
+          }
+        }
+      }
+    },
+    "calibration %lld/21": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المعايرة %lld/٢١"
+          }
+        }
+      }
+    },
+    "day %lld of 21": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اليوم %lld من ٢١"
           }
         }
       }

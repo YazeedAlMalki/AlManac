@@ -19,8 +19,8 @@
   },
   "components": [
     {
-      "type": "library", "bom-ref": "csqlite", "name": "SQLite (amalgamation, vendored as CSQLite)", "version": "3.45.1",
-      "description": "Vendored in Sources/CSQLite/sqlite3.c. SQLITE_SOURCE_ID 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257cc467a. Byte-for-byte match with the upstream release is UNVERIFIED.",
+      "type": "library", "bom-ref": "csqlite", "name": "SQLite (amalgamation, vendored as CSQLite)", "version": "3.55.0",
+      "description": "Vendored in Sources/CSQLite/sqlite3.c. SQLITE_SOURCE_ID 2026-12-07 14:18:39 c63252be05c68d554991a6c822b67595ea358916c16f2c27d1c611000e56a985. Byte-identical to the files in sqlite-amalgamation-3550000.zip, whose SHA3-256 d1ae05ff834bde94ce8d795034d3727ea12fae09711b96703539ba580b824214 matches sqlite.org (checked 2026-12-23).",
       "licenses": [ { "license": { "name": "Public domain" } } ],
       "externalReferences": [ { "type": "website", "url": "https://www.sqlite.org/" } ]
     },

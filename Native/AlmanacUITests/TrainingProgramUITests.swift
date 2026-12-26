@@ -172,6 +172,8 @@ final class TrainingProgramUITests: XCTestCase {
         addExercise.tap()
         XCTAssertTrue(app.navigationBars["Choose Exercise"].waitForExistence(timeout: 5),
                       "the exercise catalog did not open after tapping Add exercise")
+        // Its first page lists body areas. A search puts exercises on it.
+        app.narrowCatalog(to: 1)
         let row = app.firstElement(identifierPrefix: "exercise-row-")
         XCTAssertTrue(app.reveal(row), "the catalog lists no exercises to choose")
         row.tap()
@@ -219,6 +221,33 @@ final class TrainingProgramUITests: XCTestCase {
         XCTAssertTrue(app.waitUntil(timeout: 5) {
             app.staticTexts["This is pass 2 through 1 exercise."].exists
         }, "finishing the session did not advance the rotation")
+    }
+
+    /// The day's picker has the library's pages. A choice made three pages deep
+    /// closes all of them and opens the pool editor for that exercise, which
+    /// then joins the day. The day is never started, so nothing is logged.
+    func testAProgramDayExerciseIsPickedByBodyArea() {
+        openPrograms()
+        let dayLabel = unique("Body area day")
+        ensureDay(named: dayLabel)
+        openDay(named: dayLabel)
+
+        let addExercise = app.element("add-pool-exercise")
+        XCTAssertTrue(app.reveal(addExercise), "the day offers no way to add an exercise")
+        addExercise.tap()
+        XCTAssertTrue(app.navigationBars["Choose Exercise"].waitForExistence(timeout: 5),
+                      "the exercise catalog did not open")
+        app.openMuscle("Biceps", in: "Arms", region: "region-arms")
+        let exercise = app.pickerExercise(0)
+        XCTAssertTrue(app.reveal(exercise.row), "\(exercise.name) cannot be reached in the picker")
+        exercise.row.tap()
+
+        let save = app.buttons["save-pool-item"]
+        XCTAssertTrue(save.waitForExistence(timeout: 5), "the pool editor did not open")
+        save.tap()
+        XCTAssertTrue(save.waitForNonExistence(timeout: 5), "saving the pool item did not close the editor")
+        XCTAssertTrue(app.navigationBars[dayLabel].exists, "saving the pool item did not return to the day")
+        XCTAssertTrue(app.reveal(app.staticTexts[exercise.name]), "the day does not list \(exercise.name)")
     }
 
     // MARK: - 7.10 / 7.11: the readiness question, with a score to answer it
@@ -481,6 +510,11 @@ final class TrainingProgramUITests: XCTestCase {
         startCurrentDay()
         let markDone = app.firstElement(identifierPrefix: "mark-done-")
         XCTAssertTrue(app.reveal(markDone), "a generated slot must offer marking its bout done")
+        // What VoiceOver says: the control is named once, not "—, Load".
+        let load = app.steppers.matching(NSPredicate(format: "label CONTAINS 'Load'")).firstMatch
+        XCTAssertTrue(app.reveal(load), "a slot with a prescribed load offers no load")
+        XCTAssertEqual(load.label, "Load")
+        XCTAssertFalse(app.staticTexts["Load"].exists, "the load's name is read out a second time")
         markDone.tap()
         XCTAssertTrue(app.waitUntil(timeout: 5) { !markDone.isEnabled },
                       "marking the bout done did not register its actuals")
@@ -720,8 +754,8 @@ final class TrainingProgramUITests: XCTestCase {
 
         let startWorkout = app.buttons["training-programs-link"]
         XCTAssertTrue(app.reveal(startWorkout), "Start workout is missing from the Training screen")
-        // The row sits directly above "Templates" in the same List section, so a
-        // tap synthesised from a stale frame would open the template editor and
+        // The row sits directly above "Start from a template" in the same List
+        // section, so a tap synthesised from a stale frame would open that and
         // the assert below would report a missing picker. Wait for the frame to
         // stop moving so the tap hits the row that is actually there.
         XCTAssertTrue(app.waitUntilSettled(startWorkout),

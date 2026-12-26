@@ -245,7 +245,7 @@ struct PrototypeDayPageToday: View {
                         .foregroundStyle(AlmanacPalette.textSecondary)
                 }
                 Spacer(minLength: 12)
-                Toggle("", isOn: Binding(
+                Toggle("Recovery day", isOn: Binding(
                     get: { data.isRecoveryDay },
                     set: { data.setRecoveryDay($0) }
                 ))

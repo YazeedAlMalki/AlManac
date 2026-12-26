@@ -450,7 +450,7 @@ struct FastingView: View {
         switch intake.kind {
         case .drink:
             let name = intake.label ?? String(localized: "Water")
-            return intake.amount.map { String(localized: "\(name), \(Int($0)) ml") } ?? name
+            return intake.amount.map { String(localized: "\(name), \(Int(saturating: $0)) ml") } ?? name
         case .food:
             let name = intake.label ?? String(localized: "Food")
             return intake.amount.map { String(localized: "\(name), \(AlmanacNumber.compact($0)) g") } ?? name

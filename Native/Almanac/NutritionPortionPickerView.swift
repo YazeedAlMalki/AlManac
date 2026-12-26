@@ -46,7 +46,7 @@ struct NutritionPortionPickerView: View {
     }
 
     private func label(for portion: NutritionPortion) -> String {
-        "\(quantityLabel(for: portion)) (\(Int(portion.gramWeight.rounded())) g)"
+        "\(quantityLabel(for: portion)) (\(Int(saturating: portion.gramWeight.rounded())) g)"
     }
 
     private func quantityLabel(for portion: NutritionPortion) -> String {
@@ -56,13 +56,13 @@ struct NutritionPortionPickerView: View {
     }
 
     private func formatted(_ amount: Double) -> String {
-        NumberDisplay.localized(amount.rounded() == amount ? String(Int(amount)) : String(amount))
+        NumberDisplay.localized(amount.rounded() == amount ? String(Int(saturating: amount)) : String(amount))
     }
 
     private func previewRow(_ preview: MacroPreview) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             if let kcal = preview.kilocalories {
-                Text("\(Int(kcal.rounded())) kcal")
+                Text("\(Int(saturating: kcal.rounded())) kcal")
             }
             HStack(spacing: 12) {
                 if let protein = preview.proteinGrams {

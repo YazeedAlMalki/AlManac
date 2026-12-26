@@ -368,9 +368,9 @@ extension XCUIApplication {
     /// `List` that frame can go stale in the moment between the check and the
     /// tap: a row parked just above the custom bottom bar is re-laid-out as the
     /// list winds down, and a tap synthesized from the stale frame lands on the
-    /// row next door. On the Training screen "Start workout" and "Templates"
-    /// are adjacent rows, so that stale tap opens the template editor instead
-    /// of the program picker — which the test then reports as a missing
+    /// row next door. On the Training screen "Start workout" and "Start from a
+    /// template" are adjacent rows, so that stale tap opens the template chooser
+    /// instead of the program picker — which the test then reports as a missing
     /// feature. Waiting for the position to stop changing closes the window:
     /// every poll re-reads the frame, and the tap that follows targets the
     /// *actual* rendered row.
@@ -608,5 +608,41 @@ extension XCUIApplication {
         XCTAssertTrue(field.waitForExistence(timeout: 5), "the exercise catalog has no search field")
         field.tap()
         field.typeText(name)
+    }
+}
+
+extension XCUIApplication {
+    /// From the browser's first page, in the library or in a picker, checking
+    /// that each tap pushes a page titled with what was tapped.
+    func openMuscle(_ muscle: String, in area: String, region: String,
+                    file: StaticString = #filePath, line: UInt = #line) {
+        let areaRow = element(region)
+        XCTAssertTrue(reveal(areaRow), "the exercise browser does not list \(area)", file: file, line: line)
+        areaRow.tap()
+        XCTAssertTrue(navigationBars[area].waitForExistence(timeout: 10),
+                      "tapping \(area) did not push a page of its muscles", file: file, line: line)
+
+        let muscleRow = element("muscle-\(muscle)")
+        XCTAssertTrue(reveal(muscleRow), "\(area) does not list \(muscle)", file: file, line: line)
+        muscleRow.tap()
+        XCTAssertTrue(navigationBars[muscle].waitForExistence(timeout: 10),
+                      "tapping \(muscle) did not push a page of its exercises", file: file, line: line)
+    }
+
+    /// The `index`th exercise on the picker's page: its row, its history button,
+    /// and its name, which only the history button's label gives without the
+    /// equipment after it.
+    func pickerExercise(_ index: Int, file: StaticString = #filePath,
+                        line: UInt = #line) -> (row: XCUIElement, history: XCUIElement, name: String) {
+        let prefix = "exercise-history-", spoken = "History for "
+        let button = buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", prefix))
+            .element(boundBy: index)
+        XCTAssertTrue(button.waitForExistence(timeout: 5),
+                      "the picker's page has no history button number \(index + 1)", file: file, line: line)
+        let identifier = button.identifier, label = button.label
+        XCTAssertTrue(label.hasPrefix(spoken), "a history button does not say whose it is: \(label)",
+                      file: file, line: line)
+        return (buttons["exercise-row-\(identifier.dropFirst(prefix.count))"], buttons[identifier],
+                String(label.dropFirst(spoken.count)))
     }
 }

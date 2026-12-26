@@ -181,8 +181,20 @@ public struct ExerciseCatalogStore: @unchecked Sendable {
 
     // MARK: - Muscle grouping
 
-    /// The catalogue grouped the way the owner asked to browse it: muscle
-    /// group first, then method of training inside it.
+    /// The muscles each exercise works besides its main one, for every exercise
+    /// in one query. Exercises with none are absent.
+    public func secondaryMuscles() throws -> [Int64: Set<String>] {
+        var muscles: [Int64: Set<String>] = [:]
+        for row in try db.query("SELECT exerciseCatalogId, muscle FROM exerciseMuscle WHERE isPrimary = 0;") {
+            guard let id = row.int("exerciseCatalogId"), let muscle = row.string("muscle") else { continue }
+            muscles[id, default: []].insert(muscle)
+        }
+        return muscles
+    }
+
+    /// The catalogue grouped by muscle, then by method of training inside it.
+    /// Only tests call this now: the browser reads `ExerciseIndex`, where
+    /// equipment is a filter (2026-12-24).
     ///
     /// An exercise appears under **every** muscle in `exerciseMuscle`, not just
     /// its primary one, so a movement that works two muscle groups is listed in

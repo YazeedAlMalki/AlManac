@@ -384,7 +384,7 @@ struct ReadinessDashboardView: View {
                         }
                         if let duration = summary.totalDurationSeconds {
                             AlmanacRule()
-                            inputRow(String(localized: "Time"), value: durationLabel(Int(duration.rounded())), missingValue: nil)
+                            inputRow(String(localized: "Time"), value: durationLabel(Int(saturating: duration.rounded())), missingValue: nil)
                         }
                         if let reps = summary.totalReps {
                             AlmanacRule()
@@ -488,7 +488,7 @@ struct ReadinessDashboardView: View {
 
     private var trainingValue: String {
         guard let summary = trainingModel.todaysSummary else { return "—" }
-        if let duration = summary.totalDurationSeconds { return durationLabel(Int(duration.rounded())) }
+        if let duration = summary.totalDurationSeconds { return durationLabel(Int(saturating: duration.rounded())) }
         if let rounds = summary.totalRounds { return "\(rounds) rounds" }
         if let tonnage = summary.totalTonnageKg { return String(localized: "\(AlmanacNumber.compact(tonnage)) kg") }
         if let distance = summary.totalDistanceMeters { return "\(AlmanacNumber.compact(distance)) m" }

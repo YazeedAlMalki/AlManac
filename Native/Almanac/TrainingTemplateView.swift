@@ -157,6 +157,8 @@ private struct TemplateEditor: View {
     @State private var notes = ""
     @State private var items: [TemplateItemRow] = []
     @State private var pickingExercise = false
+    /// The exercise just chosen, held until the picker has closed.
+    @State private var chosenExercise: ExerciseCatalogEntry?
     @State private var editingItem: TemplateItemRow?
     @State private var error: String?
 
@@ -211,16 +213,10 @@ private struct TemplateEditor: View {
             }
             .editorError($error)
             .onAppear(perform: load)
-            .sheet(isPresented: $pickingExercise) {
-                NavigationStack {
-                    ExercisePickerView(model: model, exercises: model.exercises) { exercise in
-                        editingItem = TemplateItemRow(
-                            name: exercise.name,
-                            draft: PrescribedWorkoutItemDraft(exerciseCatalogId: exercise.id,
-                                                              prescriptionType: exercise.prescriptionType),
-                            isNew: true)
-                    }
-                }
+            .sheet(isPresented: $pickingExercise, onDismiss: editChosenExercise) {
+                ExercisePickerView(model: model,
+                                   onSelect: { chosenExercise = $0 },
+                                   onClose: { pickingExercise = false })
             }
             .sheet(item: $editingItem) { item in
                 TemplateItemEditor(item: item) { saved in
@@ -232,6 +228,19 @@ private struct TemplateEditor: View {
                 }
             }
         }
+    }
+
+    /// Opens the numbers of the exercise just chosen, once the picker has gone.
+    /// Asked for while the picker is still closing, this second sheet could be
+    /// lost. After Cancel there is no choice, and nothing opens.
+    private func editChosenExercise() {
+        guard let exercise = chosenExercise else { return }
+        chosenExercise = nil
+        editingItem = TemplateItemRow(
+            name: exercise.name,
+            draft: PrescribedWorkoutItemDraft(exerciseCatalogId: exercise.id,
+                                              prescriptionType: exercise.prescriptionType),
+            isNew: true)
     }
 
     private func load() {
@@ -296,15 +305,15 @@ private struct TemplateItemRow: Identifiable, Hashable {
         if let sets = draft.prescribedSets, let reps = draft.prescribedReps {
             parts.append("\(sets) × \(reps)")
         } else if let sets = draft.prescribedSets {
-            parts.append("\(sets) sets")
+            parts.append(String(localized: "\(sets) sets"))
         } else if let reps = draft.prescribedReps {
-            parts.append("\(reps) reps")
+            parts.append(String(localized: "\(reps) reps"))
         }
-        if let load = draft.prescribedLoadKg { parts.append("\(AlmanacNumber.compact(load)) kg") }
-        if let seconds = draft.prescribedDurationSeconds { parts.append("\(AlmanacNumber.compact(seconds)) s") }
-        if let meters = draft.prescribedDistanceMeters { parts.append("\(AlmanacNumber.compact(meters)) m") }
-        if let rounds = draft.prescribedRounds { parts.append("\(rounds) rounds") }
-        return parts.isEmpty ? "No numbers set" : parts.joined(separator: " · ")
+        if let load = draft.prescribedLoadKg { parts.append(String(localized: "\(AlmanacNumber.compact(load)) kg")) }
+        if let seconds = draft.prescribedDurationSeconds { parts.append(String(localized: "\(AlmanacNumber.compact(seconds)) s")) }
+        if let meters = draft.prescribedDistanceMeters { parts.append(String(localized: "\(AlmanacNumber.compact(meters)) m")) }
+        if let rounds = draft.prescribedRounds { parts.append(String(localized: "\(rounds) rounds")) }
+        return parts.isEmpty ? String(localized: "No numbers set") : parts.joined(separator: " · ")
     }
 }
 
@@ -370,7 +379,7 @@ private struct TemplateItemEditor: View {
         }
     }
 
-    private func field(_ title: String, text: Binding<String>, id: String) -> some View {
+    private func field(_ title: LocalizedStringKey, text: Binding<String>, id: String) -> some View {
         TextField(title, text: text)
             .keyboardType(.decimalPad)
             .accessibilityIdentifier(id)

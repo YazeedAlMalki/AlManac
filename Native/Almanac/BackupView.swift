@@ -35,16 +35,19 @@ struct BackupView: View {
     @State private var mayCreateBackup = false
 
     private var fileManager: FileManager { .default }
-    private var supportRoot: URL {
-        (try? fileManager.url(for: .applicationSupportDirectory, in: .userDomainMask,
-                              appropriateFor: nil, create: true))?.appendingPathComponent("Almanac", isDirectory: true)
-            ?? fileManager.temporaryDirectory
+    private static var supportRoot: URL {
+        (try? FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
+                                      appropriateFor: nil, create: true))?
+            .appendingPathComponent("Almanac", isDirectory: true)
+            ?? FileManager.default.temporaryDirectory
     }
-    private var backupsDirectory: URL {
+    /// Static because the app also prepares this folder at launch.
+    static var backupsDirectory: URL {
         supportRoot.appendingPathComponent("Backups", isDirectory: true)
     }
+    private var backupsDirectory: URL { Self.backupsDirectory }
     private var documentsDirectory: URL {
-        supportRoot.appendingPathComponent("Documents", isDirectory: true)
+        Self.supportRoot.appendingPathComponent("Documents", isDirectory: true)
     }
     private var service: BackupService { BackupService(db: db) }
 
@@ -156,7 +159,7 @@ struct BackupView: View {
     private func reload() {
         mayCreateBackup = (try? ProfileStore(db: db).profile().mayCreateBackup) ?? false
         do {
-            try fileManager.createDirectory(at: backupsDirectory, withIntermediateDirectories: true)
+            try BackupService.prepareFolder(at: backupsDirectory)
             removeUnencryptedZipTwins()
             bundles = try service.listBundles(in: backupsDirectory.path)
         } catch {
@@ -169,7 +172,7 @@ struct BackupView: View {
         isWorking = true
         defer { isWorking = false }
         do {
-            try fileManager.createDirectory(at: backupsDirectory, withIntermediateDirectories: true)
+            try BackupService.prepareFolder(at: backupsDirectory)
             let stamp = ISO8601DateFormatter().string(from: Date()).replacingOccurrences(of: ":", with: "-")
             let target = backupsDirectory.appendingPathComponent("almanac-\(stamp).almanac-backup")
             try service.writeBundle(to: target.path, documentsRoot: documentsDirectory, note: nil)
@@ -236,7 +239,7 @@ struct BackupView: View {
     /// Validate before adopting: a non-bundle (or a foreign zip that unzipped
     /// but still is not one) must not land in the folder.
     private func adopt(_ bundleURL: URL) throws {
-        try fileManager.createDirectory(at: backupsDirectory, withIntermediateDirectories: true)
+        try BackupService.prepareFolder(at: backupsDirectory)
         _ = try service.readBundleInfo(at: bundleURL.path)
         for suffix in ["-wal", "-shm"] { try? fileManager.removeItem(atPath: bundleURL.path + suffix) }
         let stamp = ISO8601DateFormatter().string(from: Date()).replacingOccurrences(of: ":", with: "-")
