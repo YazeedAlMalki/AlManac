@@ -172,6 +172,19 @@ struct SettingsView: View {
         }
     }
 
+    /// iOS shows its permission sheet once per kind of data, so after a refusal
+    /// tapping Connect again cannot help; only iOS Settings can.
+    private static func statusText(_ status: HealthConnectionStatus) -> String {
+        switch status {
+        case .connected:
+            return String(localized: "Connected.")
+        case .refused:
+            return String(localized: "Some Health access is off. To turn it on, open iOS Settings → Privacy & Security → Health → Almanac.")
+        case .unknown:
+            return String(localized: "Almanac asked for access. If nothing appears from Health, check iOS Settings → Privacy & Security → Health → Almanac.")
+        }
+    }
+
     private func connectHealthKit(_ domains: [HealthDomain]) {
         Task {
             do {
@@ -187,7 +200,8 @@ struct SettingsView: View {
                 await model.syncInbound()
                 await model.drainOutbound()
                 await healthModel.syncNow()
-                healthKitStatus = String(localized: "Connected.")
+                healthKitStatus = Self.statusText(HealthConnectionStatus(
+                    writeAccess: domains.filter(HealthKitProvider.writableDomains.contains).map(provider.canWrite)))
             } catch {
                 self.error = String(describing: error)
             }

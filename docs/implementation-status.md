@@ -1,4 +1,5 @@
 # Almanac implementation status
+Updated 2026-12-26 (latest): Settings no longer says "Connected." when Apple Health access was refused (branch `fix/health-connected-status`); not re-scored, and not yet run on a device.
 Updated 2026-12-25 (latest): training follow-ups (branch `claude/training-organisation`): "Log this exercise" works, an exercise's page follows a new log, plans never done stay out of history; not re-scored, and not yet run on a device.
 Updated 2026-12-24 (latest): training organisation (branch `claude/training-organisation`): one exercise browser by body area, muscle and exercise, with filters and sort, in the library and every exercise picker, and a grouped Training screen; not re-scored, and not yet run on a device.
 
@@ -48,6 +49,38 @@ Quick Log are also live.
 The canonical product requirements are now `docs/brd-v1_6.md`. The v1.5
 Monthly Achievement Calendar is superseded by the v1.6 Activity Rings Calendar
 and is not a current implementation target.
+
+## 2026-12-26 — Settings tells the truth about Health access
+
+**Outcome.** Settings → HealthKit said "Connected." whenever Apple Health's
+permission sheet closed, "Don't Allow" included. It now says one of three
+things. The tracker is **not re-scored**.
+
+| What was answered | What Settings says |
+|---|---|
+| Everything asked to be written is allowed | "Connected." |
+| Some or all of it is refused | "Some Health access is off", and where in iOS Settings to turn it on |
+| Only reading was asked for (sleep, activity, heart) | That Almanac asked, and where to look if nothing appears |
+
+The third exists because HealthKit never tells an app that reading was refused.
+For the same reason, "Connected." cannot promise that reading is allowed.
+`HealthConnectionStatus` in `AlmanacCore` decides, and `SettingsView` words it.
+The Arabic directions say «صحتي», the name iOS Settings gives that row, though
+the rest of the app says «الصحة».
+
+### What ran
+
+| Check | On | Result |
+|---|---|---|
+| The four new `HealthSyncTests` | macOS | Three failed before the fix, all pass after |
+| XCTest part of `swift test` | macOS | 457 passed (1 skipped) |
+| App build, and the strict translation check | iPhone 16 Pro simulator, iOS 26.3 | Succeeded; no string without Arabic |
+| By hand: "Don't Allow" on a fresh install, access allowed, and Connect sleep | The same simulator, in English; the refusal and Connect sleep in Arabic too | Each showed its line |
+
+The Swift Testing suites and the UI suite are left to GitHub's run on the pull
+request.
+
+**Not run:** a real iPhone.
 
 ## 2026-12-25 — Training follow-ups
 

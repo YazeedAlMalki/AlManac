@@ -159,4 +159,22 @@ final class HealthSyncTests: XCTestCase {
         XCTAssertEqual(grouped.count, Set(grouped).count)
         XCTAssertEqual(Set(grouped), Set(HealthDomain.allCases))
     }
+
+    /// Settings said "Connected." after "Don't Allow" (found 2026-12-26).
+    func testRefusingHealthAccessIsNotReportedAsConnected() {
+        XCTAssertEqual(HealthConnectionStatus(writeAccess: [false, false]), .refused)
+    }
+
+    func testRefusingPartOfHealthAccessIsNotReportedAsConnected() {
+        XCTAssertEqual(HealthConnectionStatus(writeAccess: [true, false]), .refused)
+    }
+
+    /// Sleep, activity and heart only read, and HealthKit hides a read refusal.
+    func testReadOnlyHealthAccessClaimsNeitherAnswer() {
+        XCTAssertEqual(HealthConnectionStatus(writeAccess: []), .unknown)
+    }
+
+    func testAllowingHealthAccessIsReportedAsConnected() {
+        XCTAssertEqual(HealthConnectionStatus(writeAccess: [true, true]), .connected)
+    }
 }
