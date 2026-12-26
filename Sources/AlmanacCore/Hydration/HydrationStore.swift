@@ -280,6 +280,11 @@ public struct HydrationStore: HealthSampleWriting, TimelineProviding, @unchecked
         var inserted = 0, updated = 0, deleted = 0
 
         for sample in changeSet.added where sample.domain == .water {
+            // Skipped, not refused. The table holds only amounts above zero, and
+            // an error here rolls back the whole page and leaves the anchor
+            // before it, so one 0 ml sample from another app would stop water
+            // syncing for good. (Audit finding S-24.)
+            guard let amount = sample.value, amount.isFinite, amount > 0 else { continue }
             let existingRow = try db.query("""
                 SELECT id, deleted_at FROM hydration_log WHERE source_system = ? AND external_id = ?;
                 """, [.text(healthKitSourceSystem), .text(sample.externalID)]).first
@@ -302,7 +307,7 @@ public struct HydrationStore: HealthSampleWriting, TimelineProviding, @unchecked
                 recorded_at = excluded.recorded_at;
             """, [
                 .text(existing ?? UUID().uuidString), .text(healthKitSourceSystem),
-                .text(sample.externalID), sample.value.map { SQLValue.real($0) } ?? .real(0),
+                .text(sample.externalID), .real(amount),
                 .text(iso(sample.start)), .text(nowText)
             ])
             if existing == nil { inserted += 1 } else { updated += 1 }
