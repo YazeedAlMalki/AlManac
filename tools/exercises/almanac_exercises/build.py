@@ -238,6 +238,12 @@ def fedb_rows(exercises: list[dict]) -> list[Row]:
     return rows
 
 
+def credit_name(author: str) -> str:
+    """wger's author is free text, and some people gave an email address there.
+    The part before the @ still credits them, without shipping the address."""
+    return re.sub(r"([\w.+-]+)@[\w-]+(?:\.[\w-]+)+", r"\1", author)
+
+
 def wger_rows(base: list[dict], translations: list[dict]) -> list[Row]:
     english = {t["fields"]["exercise"]: t["fields"] for t in translations
                if t["model"] == "exercises.translation" and t["fields"]["language"] == 2}
@@ -250,7 +256,7 @@ def wger_rows(base: list[dict], translations: list[dict]) -> list[Row]:
         kit = [WGER_EQUIPMENT[e] for e in f["equipment"]]
         load = [k for k in kit if k and k != "Bodyweight"]
         equipment = load[0] if load else ("Bodyweight" if f["equipment"] else None)
-        authors = list(dict.fromkeys(a for a in (f["license_author"], name["license_author"]) if a))
+        authors = list(dict.fromkeys(credit_name(a) for a in (f["license_author"], name["license_author"]) if a))
         rows.append(Row(
             "wger", str(b["pk"]), name["name"].strip(),
             muscles[0] if muscles else WGER_CATEGORY.get(f["category"]), equipment,

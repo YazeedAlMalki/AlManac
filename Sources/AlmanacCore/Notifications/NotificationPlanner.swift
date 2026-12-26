@@ -39,7 +39,7 @@ public struct NotificationPlanner: @unchecked Sendable {
     public static let defaultWaterIntervalMinutes = 90
     /// §14.2 — "~60 min before usual meal time".
     public static let contextualHydrationLeadMinutes: Double = 60
-    /// The time of the shift reminders when the person has not set one: 18:00.
+    /// The time of the shift and measuring reminders when the person has not set one: 18:00.
     /// The period-end reminder is the evening before the new week or month;
     /// the night-run warnings are the evening before and the evening of the
     /// night itself.
@@ -107,7 +107,10 @@ public struct NotificationPlanner: @unchecked Sendable {
             return !NotificationSuppressionMatrix.shouldSuppress(candidate.type, in: context)
         }
 
-        return NotificationPlan(computedAt: instant, notifications: kept)
+        // Not held to the horizon: it is for someone who has stopped opening
+        // the app, whom a reminder planned two days ahead would never reach.
+        let measuring = try circumferenceReminder().map { $0.fireAt > instant ? [$0] : [] } ?? []
+        return NotificationPlan(computedAt: instant, notifications: kept + measuring)
     }
 
     /// §14.2's Contextual: Pre-workout Snack Suggestion, which is the one type
@@ -277,6 +280,21 @@ public struct NotificationPlanner: @unchecked Sendable {
                 body: NotificationText.contextualHydrationBody(
                     mealType: mealType, leadMinutes: Self.contextualHydrationLeadMinutes)))
         }
+    }
+
+    /// Three calendar months after the last reading of a built-in point, once:
+    /// only a new reading moves it on.
+    private func circumferenceReminder() throws -> PlannedNotification? {
+        guard try rules.isEnabled(.circumference),
+              let last = try BodyMeasurementStore(db: db, timeModel: timeModel).lastDay(),
+              let start = timeModel.start(of: last) else { return nil }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeModel.timeZone
+        guard let due = calendar.date(byAdding: .month, value: 3, to: start),
+              let fireAt = time(Self.defaultShiftEveningMinute, on: timeModel.logicalDay(due)) else { return nil }
+        return PlannedNotification(
+            identifier: "almanac.circumference.\(last.value)", type: .circumference, fireAt: fireAt,
+            title: NotificationText.circumferenceTitle, body: NotificationText.circumferenceBody)
     }
 
     // MARK: - Private

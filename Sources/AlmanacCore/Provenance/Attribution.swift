@@ -130,7 +130,8 @@ public enum AttributionCatalog {
     /// matching `entries` row fails `AttributionAudit`.
     public static let bundledSourceIds: [String] = [
         "workout-guide", "everkinetic", "free-exercise-db", "wger", "usda", "ciqual", "cofid",
-        "bristol-stool-form-scale", "loinc", "wikibooks-cookbook", "off"
+        "bristol-stool-form-scale", "loinc", "wikibooks-cookbook", "off",
+        "makehuman", "ansur-ii"
     ]
 
     public static let entries: [Attribution] = [
@@ -295,6 +296,31 @@ public enum AttributionCatalog {
                 + "and dashes, are left out. Methods are not included; each recipe links to its "
                 + "page. Recipes that could not be converted in full, or that use pork or alcohol, "
                 + "are not included. The adapted recipes are released under CC BY-SA 4.0."
+        ),
+        // The body figure's two starting shapes (`BodyFigure/Resources`). Only
+        // MakeHuman's CC0 assets are used, none of its AGPL program code.
+        Attribution(
+            sourceId: "makehuman",
+            title: "MakeHuman body shapes",
+            author: "The MakeHuman team",
+            sourceURL: "https://github.com/makehumancommunity/makehuman",
+            licenses: [cc0],
+            isModified: true,
+            modificationNote: "Male and female bodies cut at the neck, posed and smoothed, then reshaped "
+                + "in the app to match measurements."
+        ),
+        // Only numbers fitted to the survey ship (`FigureEstimator`). The
+        // publisher names no licence, so the entry quotes its release terms.
+        Attribution(
+            sourceId: "ansur-ii",
+            title: "ANSUR II body measurement survey (2012)",
+            author: "U.S. Army Natick Soldier Research, Development and Engineering Center",
+            sourceURL: "https://www.openlab.psu.edu/ansur2/",
+            licenses: [LicenseReference(name: "Cleared for unlimited public release; no survey data in the app",
+                                        url: "https://www.openlab.psu.edu/ansur2/")],
+            isModified: true,
+            modificationNote: "The body figure's estimates for parts not measured come from formulas fitted "
+                + "to this survey. It measured U.S. soldiers, so the estimates fit other people less well."
         )
     ]
 

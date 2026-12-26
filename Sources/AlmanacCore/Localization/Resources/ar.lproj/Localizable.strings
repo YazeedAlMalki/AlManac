@@ -69,7 +69,7 @@
 "Checked recipe and ingredient names only — a name can be silent about an allergen, so Almanac cannot confirm a recipe is allergen-free." = "فُحصت أسماء الوصفات ومكوّناتها فقط — قد لا يذكر الاسم مسبّب الحساسية، لذا لا يستطيع Almanac أن يؤكد خلوّ وصفة منه.";
 "Chest" = "الصدر";
 "Chocolate Milk" = "حليب بالشوكولاتة";
-"Choose a side for arm or thigh when side tracking is on; otherwise leave it unset." = "اختر جانبًا للذراع أو الفخذ عند تفعيل تتبّع الجانبين؛ وإلا فاتركه دون تحديد.";
+"Choose a side for arm, forearm or thigh when side tracking is on; otherwise leave it unset." = "اختر جانبًا للذراع أو الساعد أو الفخذ عند تفعيل تتبّع الجانبين؛ وإلا فاتركه دون تحديد.";
 "Circuit" = "دائرة";
 "Coconut Water" = "ماء جوز الهند";
 "Colour grade %@ of 8, %@" = "درجة اللون %@ من ٨، %@";
@@ -411,6 +411,8 @@
 "%@ foods have no calorie figure" = "أطعمة عددها %@ بلا قيمة سعرات";
 "Pick your next shift pattern" = "اختر نمط مناوباتك التالي";
 "“%@” starts again tomorrow. Pick what runs next in Shifts & rhythm; until you do, it keeps running." = "يبدأ «%@» من جديد غدًا. اختر ما يليه في المناوبات والإيقاع، وإلى أن تختار يستمر كما هو.";
+"Time to measure again?" = "حان وقت القياس من جديد؟";
+"It has been three months since your last body measurements. New ones keep your figure up to date." = "مرّت ثلاثة أشهر على آخر قياسات لجسمك. القياسات الجديدة تُبقي مجسّمك محدّثًا.";
 "A long run of night shifts" = "سلسلة طويلة من المناوبات الليلية";
 "Tomorrow is night %@ in a row, past your run length of %@." = "غدًا الليلة رقم %@ على التوالي، بعد طول السلسلة الذي حددته وهو %@.";
 "Tonight is night %@ in a row, past your run length of %@." = "الليلة هي الليلة رقم %@ على التوالي، بعد طول السلسلة الذي حددته وهو %@.";
@@ -420,6 +422,7 @@
 "The passphrase is wrong, or the file was changed after it was encrypted." = "عبارة المرور غير صحيحة، أو تغيّر الملف بعد تشفيره.";
 "This backup was encrypted by a newer version of Almanac." = "شُفّرت هذه النسخة الاحتياطية بإصدار أحدث من Almanac.";
 "This backup is not encrypted." = "هذه النسخة الاحتياطية غير مشفّرة.";
+"This file is too large for Almanac to open as a backup." = "هذا الملف أكبر من أن يفتحه Almanac كنسخة احتياطية.";
 
 /* Digestion advisory follow-up, 2026-11-09. Arabic draft, pending native clinical review. */
 "You recorded black stool. Foods, iron tablets and some medicines can darken stool, but bleeding can also cause it. Do not assume a food or medicine explains it; seek urgent medical advice." = "سجّلت برازًا أسود. قد تُغمّق الأطعمة وأقراص الحديد وبعض الأدوية لون البراز، لكن النزيف قد يسبّب ذلك أيضًا. لا تفترض أن الطعام أو الدواء هو السبب؛ اطلب مشورة طبية عاجلة.";
@@ -445,6 +448,17 @@
 "Liquid, with no solid pieces" = "سائل بلا قطع صلبة";
 "Could not write the export at %@" = "تعذّرت كتابة ملف التصدير في %@";
 "Could not remove: %@" = "تعذّرت الإزالة: %@";
+"Waist" = "الخصر";
+"Arm" = "الذراع";
+"Thigh" = "الفخذ";
+"Calf" = "ربلة الساق";
+"Forearm" = "الساعد";
+"Lean" = "نحيف";
+"Average" = "متوسط";
+"Muscular" = "عضلي";
+"Skinny fat" = "نحيف مع دهون";
+"Higher body fat" = "دهون أعلى";
+"Much higher body fat" = "دهون أعلى بكثير";
 
 // Workout activities synced from Health (2026-12-26). Arabic drafts.
 "American Football" = "كرة القدم الأمريكية";

@@ -103,7 +103,7 @@ struct SettingsView: View {
                 .accessibilityIdentifier("settings-privacy")
             }
             Section("Health") {
-                Toggle("Track left/right arms and thighs", isOn: Binding(
+                Toggle("Track left/right arms, forearms and thighs", isOn: Binding(
                     get: { bodyMeasurementTrackSides },
                     set: { enabled in
                         do {

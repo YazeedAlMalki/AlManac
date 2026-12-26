@@ -203,6 +203,7 @@ struct BackupView: View {
             .appendingPathComponent("AlmanacImport-\(UUID().uuidString)", isDirectory: true)
         defer { try? fileManager.removeItem(at: tmp) }
         do {
+            try BackupService.refuseIfTooLarge(fileAt: url.path)
             try fileManager.createDirectory(at: tmp, withIntermediateDirectories: true)
             let bundleURL: URL
             if url.pathExtension.lowercased() == "zip" {

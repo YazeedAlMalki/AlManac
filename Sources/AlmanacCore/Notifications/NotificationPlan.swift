@@ -136,6 +136,11 @@ public enum NotificationText {
                   NumberDisplay.localized(String(night)), NumberDisplay.localized(String(runLength)))
     }
 
+    public static var circumferenceTitle: String { localized("Time to measure again?") }
+    public static var circumferenceBody: String {
+        localized("It has been three months since your last body measurements. New ones keep your figure up to date.")
+    }
+
     /// The pattern's name is the person's own, so it is shown as they wrote it.
     public static func shiftPatternBody(patternName: String) -> String {
         localized("“%@” starts again tomorrow. Pick what runs next in Shifts & rhythm; until you do, it keeps running.",

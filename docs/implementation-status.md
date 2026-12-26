@@ -1,9 +1,11 @@
 # Almanac implementation status
 Updated 2026-12-26 (latest): Settings no longer says "Connected." when Apple Health access was refused (branch `fix/health-connected-status`); not re-scored, and not yet run on a device.
+Updated 2026-12-26: body figure (branch `worktree-body-figure`): a figure drawn from circumference readings on any date, two dates compared, estimates for parts not measured, setup, body type questions and a three-month reminder (migration 072); not re-scored, and not yet run on a device.
 Updated 2026-12-25 (latest): training follow-ups (branch `claude/training-organisation`): "Log this exercise" works, an exercise's page follows a new log, plans never done stay out of history; not re-scored, and not yet run on a device.
 Updated 2026-12-24 (latest): training organisation (branch `claude/training-organisation`): one exercise browser by body area, muscle and exercise, with filters and sort, in the library and every exercise picker, and a grouped Training screen; not re-scored, and not yet run on a device.
 
 Updated 2026-12-27 (latest): 30 regional dishes ship (15 new), and the food database is built from a clean commit; pipeline tests 127 run, 6 skipped (they need the full source data); not re-scored.
+Updated 2026-12-27: the body figure (PR to follow) stacked on PRs #30, #37 and #26; setup answers save in one transaction; "See all" asks before deleting a reading; the iPhone check stays with the owner; not re-scored.
 Updated 2026-12-27: PR #30 brought up to date with `c9a7071`; the string catalog was merged key by key by script (no key changed on both sides); not re-scored.
 Updated 2026-12-23 (later): PR #30 (AFCD leaves the bundle; USDA SR Legacy and FNDDS join; Open Food Facts text-only; the Attributions page; deleting a record asks first; Today prototypes behind a launch argument) merged with master. The food merge map was regenerated, not hand-merged; not re-scored.
 Updated 2026-12-23: TestFlight blockers fixed (app and widget privacy manifests, Health read text, export compliance), SQLite 3.55.0, and the two restore hardenings merged into one; not re-scored, and not yet run on a device.

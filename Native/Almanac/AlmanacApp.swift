@@ -518,6 +518,10 @@ final class LaboratoryModel: ObservableObject {
             if let plan = ShiftSeedPlan.fromLaunchArguments(ProcessInfo.processInfo.arguments) {
                 try plan.apply(into: db, now: Date(), timeModel: TimeModel(timeZone: .current))
             }
+            // Same two gates, for the body figure. See `FigureSeedPlan`.
+            if let plan = FigureSeedPlan.fromLaunchArguments(ProcessInfo.processInfo.arguments) {
+                try plan.apply(into: db, now: Date(), timeModel: TimeModel(timeZone: .current))
+            }
             // Same two gates: a UI test asks to see "Which fasts do you keep?"
             // again, whatever an earlier run answered.
             if ProcessInfo.processInfo.arguments.contains(FastingCoordinator.askFastsAgainArgument) {
