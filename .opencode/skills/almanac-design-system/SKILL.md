@@ -51,6 +51,14 @@ a hex literal, `Color.accentColor`, or `.red`/`.green`/`.orange` outside this fi
 `AlmanacStatusTone` (`.neutral`, `.good`, `.warning`, `.critical`) maps tone to color and
 symbol. Use the tone, not the color, when the meaning is a judgement.
 
+- Four destinations (Today, Trends, Journal, Settings) and one action (Quick Log, third
+  of five equal columns, so it sits on the centreline) in a custom bar
+  in the layout flow — not a `TabView`, and not `safeAreaInset`, because a navigation
+  stack swallows the inset and traps the last row.
+- Today is the app's most important screen: date, title, greeting, the one prominent
+  readiness panel, the day's primary action, then a ruled list of what was recorded.
+- Root screens carry no navigation title; Today hides its bar entirely.
+
 ### Typography — `AlmanacTypography`
 
 `AlmanacTypography.font(_:locale:)` returns a Dynamic Type–relative font. Use roles, never

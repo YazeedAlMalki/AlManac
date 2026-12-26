@@ -193,6 +193,7 @@ final class TrainingHistoryUITests: XCTestCase {
         add.tap()
         XCTAssertTrue(app.navigationBars["Choose Exercise"].waitForExistence(timeout: 5),
                       "the exercise catalog did not open")
+        app.narrowCatalog(to: id)
         let row = app.buttons["exercise-row-\(id)"]
         XCTAssertTrue(app.reveal(row), "exercise \(id) is missing from the catalog")
         row.tap()
@@ -216,13 +217,13 @@ final class TrainingHistoryUITests: XCTestCase {
     // MARK: - Helpers
 
     private func openTraining() {
-        let modules = app.buttons["Modules"]
+        let modules = app.buttons["tab-journal"]
         XCTAssertTrue(modules.waitForExistence(timeout: 10))
         modules.tap()
-        XCTAssertTrue(app.navigationBars["Modules"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Journal"].waitForExistence(timeout: 5))
 
         let training = app.buttons["Training"]
-        XCTAssertTrue(app.reveal(training), "Training is missing from Modules")
+        XCTAssertTrue(app.reveal(training), "Training is missing from Journal")
         training.tap()
         XCTAssertTrue(app.navigationBars["Training"].waitForExistence(timeout: 5))
     }

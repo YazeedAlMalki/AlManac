@@ -50,11 +50,11 @@ final class PhoneMigrationUITests: XCTestCase {
         create.tap()
         XCTAssertTrue(app.buttons["Share latest backup"].waitForExistence(timeout: 20),
                       "a backup was created but is not offered for sharing")
+        shareEncrypted()
         let restore = app.buttons["Restore"].firstMatch  // newest first: the one just made
         XCTAssertTrue(restore.waitForExistence(timeout: 10),
                       "the new backup is not listed as restorable")
         back(from: "Backup & restore")
-        back(from: "Settings")
 
         // A change the backup does not hold.
         openProfile()
@@ -98,7 +98,6 @@ final class PhoneMigrationUITests: XCTestCase {
         XCTAssertTrue(app.element("backup-needs-email").waitForExistence(timeout: 5),
                       "Backup & restore does not say a backup needs an email")
         back(from: "Backup & restore")
-        back(from: "Settings")
 
         openProfile()
         saveEmail("not-an-email")
@@ -119,7 +118,6 @@ final class PhoneMigrationUITests: XCTestCase {
         XCTAssertTrue(create.isEnabled, "Create backup stays disabled with a valid email on the profile")
         XCTAssertFalse(app.element("backup-needs-email").exists)
         back(from: "Backup & restore")
-        back(from: "Settings")
 
         openProfile()
         saveEmail(original.isEmpty ? "name@example.com" : original)
@@ -134,15 +132,11 @@ final class PhoneMigrationUITests: XCTestCase {
                        "the app refused to open: \(app.staticTexts.allElementsBoundByIndex.map(\.label))")
     }
 
-    /// Checked, so a lost tab tap is named as one (`openModulesTab`).
-    private func openModules() {
-        app.openModulesTab()
-    }
-
+    /// Settings → Profile. Checked, so a lost tab tap is named as one.
     private func openProfile() {
-        openModules()
-        let row = app.buttons["Profile"]
-        XCTAssertTrue(app.reveal(row), "no Profile row in Modules")
+        app.openSettingsTab()
+        let row = app.buttons["settings-profile"]
+        XCTAssertTrue(app.reveal(row), "no Profile row in Settings")
         XCTAssertTrue(app.waitUntilSettled(row), "the Profile row's frame kept moving")
         row.tap()
         XCTAssertTrue(app.navigationBars["Profile"].waitForExistence(timeout: 10),
@@ -151,12 +145,36 @@ final class PhoneMigrationUITests: XCTestCase {
                       + "keyboard shown: \(app.keyboards.count > 0)")
     }
 
+    /// Sharing encrypts (owner, 2026-10-22): the passphrase is asked for
+    /// twice, a mismatch is said and blocks Encrypt, and only an encrypted
+    /// file is offered to the share sheet. The share sheet itself is the
+    /// system's and is not driven.
+    private func shareEncrypted() {
+        app.buttons["Share latest backup"].tap()
+        let passphrase = app.secureTextFields["backup-passphrase"]
+        XCTAssertTrue(passphrase.waitForExistence(timeout: 5), "sharing did not ask for a passphrase")
+        passphrase.tap()
+        passphrase.typeText("a4-passphrase")
+        let repeated = app.secureTextFields["backup-passphrase-repeat"]
+        repeated.tap()
+        repeated.typeText("a4-passphrasf")
+        XCTAssertTrue(app.element("backup-passphrase-mismatch").waitForExistence(timeout: 5),
+                      "two different passphrases were not called out")
+        let encrypt = app.buttons["encrypt-backup"]
+        XCTAssertFalse(encrypt.isEnabled, "Encrypt is offered for two different passphrases")
+        repeated.typeText(XCUIKeyboardKey.delete.rawValue + "e\n")
+        XCTAssertTrue(app.waitUntil(timeout: 5) { app.keyboards.count == 0 }, "the keyboard did not close")
+        XCTAssertTrue(app.reveal(encrypt), "the sheet offers no Encrypt")
+        XCTAssertTrue(encrypt.isEnabled, "Encrypt stays disabled for matching passphrases")
+        encrypt.tap()
+        XCTAssertTrue(app.element("share-encrypted-backup").waitForExistence(timeout: 30),
+                      "encrypting did not produce a file to share")
+        app.navigationBars["Encrypt backup"].buttons["Done"].tap()
+        XCTAssertTrue(app.waitUntil(timeout: 5) { !passphrase.exists }, "the passphrase sheet did not close")
+    }
+
     private func openBackups() {
-        openModules()
-        let settings = app.buttons["Settings"]
-        XCTAssertTrue(app.reveal(settings), "Settings is not offered")
-        settings.tap()
-        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
+        app.openSettingsTab()
         let link = app.buttons["Backup & restore"]
         XCTAssertTrue(app.reveal(link), "Settings does not offer Backup & restore")
         link.tap()
@@ -212,8 +230,8 @@ final class PhoneMigrationUITests: XCTestCase {
         back(from: "Profile")
     }
 
-    /// The bar's back button, not its Save: the custom tab bar does not pop a
-    /// stack, so every screen opened is left the way it was entered.
+    /// The navigation bar's back button, not its Save, so every screen opened
+    /// is left the way it was entered.
     private func back(from title: String) {
         let button = app.navigationBars[title].buttons
             .matching(NSPredicate(format: "label != %@", "Save")).firstMatch

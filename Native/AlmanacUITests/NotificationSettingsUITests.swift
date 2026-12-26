@@ -30,7 +30,8 @@ final class NotificationSettingsUITests: XCTestCase {
     func testEveryNotificationTypeHasASwitch() {
         openReminders()
         for type in ["readiness", "water", "meal", "bedtime", "supplement",
-                     "suhoor", "iftar", "contextual_snack", "contextual_hydration", "prayer"] {
+                     "suhoor", "iftar", "contextual_snack", "contextual_hydration", "prayer",
+                     "shift_pattern", "night_run"] {
             let toggle = app.switches["notification-rule-\(type)"]
             XCTAssertTrue(bringOnScreen(toggle), "no switch for \(type); switches: "
                           + "\(app.switches.allElementsBoundByIndex.map { "\($0.identifier)=\($0.label)" })")
@@ -147,12 +148,7 @@ final class NotificationSettingsUITests: XCTestCase {
     }
 
     private func openReminders() {
-        app.openModulesTab()
-
-        let settings = app.buttons["Settings"]
-        XCTAssertTrue(app.reveal(settings), "Settings is not offered")
-        settings.tap()
-        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
+        app.openSettingsTab()
 
         // Opening Settings must not ask for anything. It used to: loading the
         // saved water-reminder settings fired `.onChange`, which re-saved them and

@@ -329,20 +329,34 @@ extension XCUIApplication {
         guard frame.width > 1, frame.height > 1 else { return false }
 
         // The bottom bar is the app's own chrome, laid out in flow, so its top
-        // edge comes from the "Today" tab rather than a hard-coded height.
+        // edge is read from the bar rather than a hard-coded height. The bar
+        // itself, not its "Today" tab: the bar's padding and the raised
+        // quick-log action put its top edge about 19 pt above the tab. A row
+        // whose middle sat in that band passed as revealed, and the tap landed
+        // on the bar — the body-circumference switch failing to turn, 2 of 6
+        // runs, exactly when its middle was 728 pt or lower (2026-11-03).
+        // The "Today" tab is kept as the fallback for a screen without the bar.
         // `firstMatch` because a screen can legitimately show more than one
         // element labelled "Today" — the readiness card names the day — and an
         // ambiguous query raises instead of answering, which would fail the test
         // for a reason that has nothing to do with what it is testing.
+        // Only a hittable bar counts: a full-screen cover leaves the bar in the
+        // tree, unhittable, and its 728 pt edge called the session's Finish
+        // button (middle 720.7 pt) hidden behind it (CI 2026-11-03, six
+        // Training tests). Without a visible bar the floor is the screen's edge.
+        let bar = descendants(matching: .any)["almanac-tab-bar"].firstMatch
         let todayTab = buttons["Today"].firstMatch
-        let floor = todayTab.exists ? todayTab.frame.minY : frame.maxY
+        let floor = bar.exists && bar.isHittable ? bar.frame.minY
+            : todayTab.exists && todayTab.isHittable ? todayTab.frame.minY : self.frame.maxY
         guard frame.midY < floor - 8 else { return false }
 
-        // Below every navigation bar, the element is plain content and is
-        // tappable.
-        let ceiling = navigationBars.allElementsBoundByIndex
-            .map(\.frame.maxY)
-            .max() ?? frame.minY
+        // Below the frontmost navigation bar, the element is plain content and
+        // is tappable. The last bar, not the lowest: a sheet's list sits
+        // over the large-title bar of the screen beneath it, and measuring
+        // against that bar called the only search result in the exercise
+        // catalog (y 123, under a bar ending at 153 behind the sheet) hidden
+        // ("exercise 69 is missing from the catalog", 2026-11-03).
+        let ceiling = navigationBars.allElementsBoundByIndex.last?.frame.maxY ?? frame.minY
         if frame.midY > ceiling + 8 { return true }
 
         return isOwnedByNavigationBar(element)
@@ -499,21 +513,100 @@ extension XCUIApplication {
 
 
 extension XCUIApplication {
-    /// Taps the Modules tab and waits for the Modules list.
+    /// Taps the Journal tab and waits for the Journal index.
     ///
     /// Three tests failed on 2026-10-16 and 17 (AllergenFilter, NotificationSettings,
     /// TrainingProgram), each a few seconds after a fresh launch and each passing
-    /// on the same commit in the other run. All three tapped Modules and went on
+    /// on the same commit in the other run. All three tapped the tab and went on
     /// without checking it opened, so they failed later, on a row that was not
     /// there, with messages that blamed the row ("Settings is not offered", after
     /// three minutes of swiping). Checking here names the step that failed: the
     /// tab tap, or the row.
-    func openModulesTab(file: StaticString = #filePath, line: UInt = #line) {
-        let modules = buttons["tab-modules"].exists ? buttons["tab-modules"] : buttons["Modules"].firstMatch
-        XCTAssertTrue(modules.waitForExistence(timeout: 10), "no Modules tab", file: file, line: line)
-        modules.tap()
-        XCTAssertTrue(navigationBars["Modules"].waitForExistence(timeout: 5),
-                      "the Modules tab did not open; navigation bars: \(navigationBars.allElementsBoundByIndex.map(\.identifier))",
+    ///
+    /// Tapping the tab already showing pops it to its root, so this also brings
+    /// a test back to the index from inside a module.
+    func openJournalTab(file: StaticString = #filePath, line: UInt = #line) {
+        openTab("tab-journal", showing: "Journal", file: file, line: line)
+    }
+
+    /// Taps the Settings tab and waits for Settings' root.
+    func openSettingsTab(file: StaticString = #filePath, line: UInt = #line) {
+        openTab("tab-settings", showing: "Settings", file: file, line: line)
+    }
+
+    /// Settings → Profile, the only way into Profile since it left the
+    /// Journal index.
+    func openProfile(file: StaticString = #filePath, line: UInt = #line) {
+        openSettingsTab(file: file, line: line)
+        let row = buttons["settings-profile"]
+        XCTAssertTrue(row.waitForExistence(timeout: 5), "no Profile row in Settings", file: file, line: line)
+        row.tap()
+        XCTAssertTrue(navigationBars["Profile"].waitForExistence(timeout: 10),
+                      "Profile never opened: \(navigationBars.allElementsBoundByIndex.map(\.identifier))",
                       file: file, line: line)
+    }
+
+    private func openTab(_ identifier: String, showing title: String,
+                         file: StaticString, line: UInt) {
+        let tab = buttons[identifier]
+        XCTAssertTrue(tab.waitForExistence(timeout: 10), "no \(identifier) in the bar", file: file, line: line)
+        tab.tap()
+        XCTAssertTrue(navigationBars[title].waitForExistence(timeout: 5),
+                      "the \(title) tab did not open; navigation bars: \(navigationBars.allElementsBoundByIndex.map(\.identifier))",
+                      file: file, line: line)
+    }
+
+    /// Settings → Profile → `row`, checked at each step. Shifts & rhythm, Body
+    /// composition, Body circumferences and the body logger are Profile rows,
+    /// not Journal rows, and Profile is reached from Settings (owner,
+    /// 2026-10-22).
+    ///
+    /// The Settings bar is waited on by `firstMatch`, not by its title, and the
+    /// Profile row by its identifier, and the Profile title is a parameter, so
+    /// the Arabic run can use it too.
+    func openProfileRow(_ row: String, title: String? = nil, profile: String = "Profile",
+                        file: StaticString = #filePath, line: UInt = #line) {
+        let settings = buttons["tab-settings"]
+        XCTAssertTrue(settings.waitForExistence(timeout: 10), "no Settings tab", file: file, line: line)
+        settings.tap()
+        XCTAssertTrue(navigationBars.firstMatch.waitForExistence(timeout: 10),
+                      "the Settings tab did not open", file: file, line: line)
+        let profileRow = buttons["settings-profile"]
+        XCTAssertTrue(reveal(profileRow), "no \(profile) row in Settings", file: file, line: line)
+        profileRow.tap()
+        XCTAssertTrue(navigationBars[profile].waitForExistence(timeout: 10),
+                      "\(profile) did not open", file: file, line: line)
+        let link = buttons[row]
+        XCTAssertTrue(reveal(link), "\(row) has no row on \(profile)", file: file, line: line)
+        link.tap()
+        XCTAssertTrue(navigationBars[title ?? row].firstMatch.waitForExistence(timeout: 10),
+                      "tapping \(row) on \(profile) did not open it; navigation bars: "
+                      + "\(navigationBars.allElementsBoundByIndex.map(\.identifier))",
+                      file: file, line: line)
+    }
+}
+
+extension XCUIApplication {
+    /// The catalog's names for the exercises the Training UI tests add.
+    private static let catalogExerciseNames: [Int64: String] = [1: "Bench Press", 69: "Ab Wheel Rollout"]
+
+    /// Types `id`'s name into the open catalog's search field, so its row is
+    /// one of a handful rather than one of 1,085.
+    ///
+    /// Scrolling for it was the failure "exercise 1 is missing from the
+    /// catalog" (CI 2026-10-19, and again 2026-10-21/22 after `02ebecb`): the
+    /// list is lazy, so when the first check ran before the rows loaded, the
+    /// sweep scrolled away from a row that was at the top, and the way back
+    /// is shorter than 1,085 rows. Searching is also how a person finds one.
+    /// Shared, because `TrainingHistoryUITests` hit the same failure after
+    /// `f776263` fixed it only in `TrainingProgramUITests` (fresh run, 2026-11-03).
+    func narrowCatalog(to id: Int64) {
+        guard let name = Self.catalogExerciseNames[id] else {
+            return XCTFail("no catalog name recorded for exercise \(id)")
+        }
+        let field = searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "the exercise catalog has no search field")
+        field.tap()
+        field.typeText(name)
     }
 }

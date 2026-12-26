@@ -119,6 +119,19 @@ _Avoid_: lockout, restriction
 
 ### Navigation
 
+**The bar**:
+Four tabs — Today, Trends, Journal, Settings — and one action, the quick-log
+`+`, third of five equal columns. Owner's decision of 2026-10-22
+(`docs/features/owner-decisions-2026-10-22.md`). Tapping the tab already
+showing pops it to its root.
+_Avoid_: tab bar (it is not a `TabView`), Modules tab
+
+**Journal**:
+The tab holding the index of modules (Training, Hydration, Laboratory, …). Was
+"Modules" until 2026-10-22. A **module** is still one of the things inside it.
+Profile and Settings are not in it: Settings is a tab, Profile is inside it.
+_Avoid_: Modules (as the tab's name), More
+
 **Destination**:
 A screen a person can be sent to from anywhere, naming both the tab that owns
 it and the route inside that tab.
@@ -511,7 +524,7 @@ The two owner gates for this slice (the medical advisory and the digestion ring'
 fill rule) were left blank and are **not** decided here; see
 `docs/features/digestion.md` §3–§4.
 
-**History lives at Modules → Records → Digestion, over 7, 30 or 90 days.** It
+**History lives at Journal → Records → Digestion, over 7, 30 or 90 days.** It
 lists counts by Bristol type (all seven, zeros included), by urine grade (all
 eight), by colour name (only colours that occur), a bar per day, and each day's
 entries. It interprets nothing. *Overrule by:* `AppRoute.digestion`'s section,
@@ -1061,15 +1074,52 @@ How the build applies that; **none of these has been confirmed:**
   "average", "standard"…) with agreeing nutrient profiles. A name-overlap
   threshold was measured first on the shipped bundle and merged sirloin with
   fillet, black beans with cannellini and prunes with and without sugar, so it
-  was dropped. Same names are merged whatever their values; the 63 records
-  whose members disagree (honey at 278, 288 and 331 kcal; "Coconut milk" at 22
-  and 199 kcal, which reads as two different foods) are in the log.
+  was dropped. Same names are merged unless their energy differs by more than
+  half (owner, 2026-10-22): "Coconut milk" at 22 kcal (the drink) and 199 kcal
+  (the canned cream) stay two records, as do instant coffee, fresh sage and
+  raw shallots. Each food is compared with the group's median and never for
+  under 25 kcal, so one outlying analysis (CoFID raspberries at 25 kcal) or
+  two near-zero waters do not split a group. The 59 records whose members
+  still disagree (honey at 278, 288 and 331 kcal) are in the log.
 - **Almanac's own dishes are never merged.**
 
-*Overrule by:* `NEUTRAL`, `TOLERANCE`, `BASE_ORDER` in
+*Overrule by:* `NEUTRAL`, `TOLERANCE`, `APART`, `BASE_ORDER` in
 `tools/nutrition/almanac_nutrition/merge.py`, then `python3 -m almanac_nutrition merge`.
 
+### Backup encryption (2026-10-22)
+
+**The owner overruled the 2026-10-20 entry below: "add encryption to the
+backups" (in chat, 2026-10-22).** Built as that entry's *overrule by* named it:
+passphrase encryption, in `BackupEncryption` (AlmanacCore) and `BackupView`.
+
+- **What is encrypted:** every backup that is *shared*. "Share latest backup"
+  asks for a passphrase twice (8 characters at least), encrypts the container,
+  zips it, and only then opens the share sheet. No unencrypted copy is offered
+  any more, and the unencrypted `.zip` twins earlier versions left in the
+  backups folder are deleted.
+- **What is not:** the containers in the app's own backups folder. They sit in
+  the app sandbox under iOS file protection, beside the live database, which
+  is not encrypted either; a key for them would live on the same phone.
+- **The passphrase is never stored** — not in the database, the Keychain or the
+  file. A forgotten passphrase loses that shared file; the sheet says so.
+- **Import** recognises an encrypted file (raw or inside a `.zip`) and asks for
+  its passphrase before anything is validated or adopted. Unencrypted backups
+  made before this still import.
+- **Format:** ChaCha20-Poly1305 with the header authenticated, key from
+  PBKDF2-HMAC-SHA256 (600,000 iterations, 16-byte salt). CryptoKit and
+  CommonCrypto on the phone, as the technical spec's stack table names; a
+  plain-Swift copy (`PortableCrypto`) exists only so Linux CI tests the format,
+  and both are pinned to the RFC test vectors. Layout in `BackupEncryption.swift`.
+
+**Confirmed by the owner, 2026-11-01:** encrypting shared copies only rather
+than the local ones too; the 8-character minimum; no "share without
+encryption" option. This closes BRD §8's "export encryption" item: every copy
+that leaves the phone is encrypted. *Overrule by:* asking for local backups to
+be encrypted too, or for an unencrypted share.
+
 ### Backups (2026-10-20)
+
+*Superseded on 2026-10-22 by the entry above; kept for the record.*
 
 **Decided by the owner (in chat, relayed by the 2026-10-20 handoff): backups
 will not be encrypted.** This closes the audit's open question "Backups are not
@@ -1127,6 +1177,49 @@ How it was built (Migration 068, `ProfileEmail`, `ProfileView`, `BackupView`).
 - **App Intents are scored 3 of 3, +5 in all** (Slice 12 at 85), by the formula
   of "Scoring the 2026-10-17 merge", not the handoff's estimate of +2.
   *Overrule by:* naming a different split.
+
+### Shifts on Profile, saved patterns and night runs (2026-11-01)
+
+**Decided by the owner, 2026-11-01:** each night of a run takes 3% of the
+readiness score, capped at 15% until the person sets their own cap; a run
+length is 3 nights unless the pattern sets one; a night-shift session is one
+band easier and 20% shorter. Where these are built: `docs/features/readiness.md`
+("Runs of night shifts") and `docs/features/notifications.md` ("Added
+2026-11-01").
+
+Choices made in building it (PR #24). **None of these has been confirmed.**
+
+- **A one-day entry wins over a saved pattern**, and keeps the pattern's shift
+  as a note. This follows the shifts-profile spec and contradicts wayfinder
+  decision 19. *Overrule by:* changing the manual-override branch of
+  `SavedShiftPatternStore.write`.
+- **A saved pattern never rewrites a day before today**: not its shift, and not
+  the note on a past one-day entry, which keeps naming the pattern that ran
+  then. A rotation entered over a pattern keeps its days. *Overrule by:* moving
+  the past-day guard in `SavedShiftPatternStore.write`.
+- **Only `.night` days count** toward a run and get the training change.
+  Evening shifts do not. *Overrule by:* widening `NightRunStore.night(on:)` and
+  the training check.
+- **One cap for every pattern**, not one per pattern. *Overrule by:* moving
+  `nightRunCapPercent` from `shift_schedule` to `saved_shift_pattern`.
+- **Both shift reminders default to 18:00** and neither is suppressed by any
+  Appendix B axis. *Overrule by:* `NotificationPlanner.defaultShiftEveningMinute`
+  and `NotificationSuppressionMatrix`.
+- **The usual mood compares whole numbers**, with no margin of its own. 6.4
+  rounds to 6, so a logged 7 is "higher". *Overrule by:* giving
+  `ShiftMoodExpectation.compare` a margin.
+- **Switching "Shift pattern ends" refreshes the running pattern at once**,
+  from every screen that can switch it. It was a fix for a pattern starting a
+  period late, not a choice between behaviours, and is recorded here because
+  it changes what the Reminders screen writes.
+- **The new Arabic strings are machine drafts**, not reviewed by a native
+  speaker.
+
+Follow-up review, 2026-11-09: activating a backdated pattern also leaves
+previously unrecorded historical days empty; its original anchor still controls
+its weekly/monthly phase. The readiness cap is reachable for one-day shifts and
+rotations without creating a saved pattern. Saving in the shift editor now
+reconciles reminders immediately rather than waiting for foreground.
 
 ### Weighing
 

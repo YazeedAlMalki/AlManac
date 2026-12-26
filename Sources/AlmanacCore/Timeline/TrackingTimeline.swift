@@ -223,7 +223,27 @@ private struct TrackingSupplementProvider: TimelineProviding {
             ))
         }
 
+        // Steps and energy from Apple Health arrive as many small samples a day
+        // — every few minutes from a watch — and only their sum means anything
+        // to a person. Listing each one made Today's timeline hundreds of rows
+        // long and slow to build (owner, iPhone 16, 2026-11-30), so they are one
+        // row per metric and source: the day's total, placed at the last sample.
+        // The sum is the same one achievements already use for steps. Point
+        // readings (resting heart rate, HRV) and anything typed by hand stay
+        // one row each.
+        var totals: [String: (metric: String, unit: String, source: String, sum: Double, last: Date)] = [:]
         for record in try VitalsRecordStore(db: db).records(for: day) {
+            if record.source != VitalsRecordStore.manualSource,
+               Self.cumulativeVitals.contains(record.metric) {
+                let key = "\(record.metric)-\(record.source)"
+                if let total = totals[key] {
+                    totals[key] = (total.metric, total.unit, total.source, total.sum + record.value,
+                                   max(total.last, record.timestamp))
+                } else {
+                    totals[key] = (record.metric, record.unit, record.source, record.value, record.timestamp)
+                }
+                continue
+            }
             result.append(makeEntry(
                 kind: "vital", table: "vitals_record", id: String(record.id),
                 occurrence: occurrence(record.timestamp, fallback: day),
@@ -231,9 +251,21 @@ private struct TrackingSupplementProvider: TimelineProviding {
                 value: .quantity(text: numberText(record.value), unit: record.unit)
             ))
         }
+        for key in totals.keys.sorted() {
+            guard let total = totals[key] else { continue }
+            result.append(makeEntry(
+                kind: "vital", table: "vitals_record", id: "day-\(day)-\(key)",
+                occurrence: occurrence(total.last, fallback: day),
+                title: vitalTitle(total.metric), detail: sourceLabel(total.source),
+                value: .quantity(text: numberText(total.sum), unit: total.unit)
+            ))
+        }
 
         return result
     }
+
+    /// Vitals that accumulate over a day rather than being read at a moment.
+    private static let cumulativeVitals: Set<String> = ["steps", "activeEnergy", "restingEnergy"]
 
     /// Where a reading came from, as shown. The stored value is a code
     /// (`manual`); anything else is a source's own name and stays as it is.

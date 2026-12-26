@@ -23,6 +23,15 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
+            // First, because Profile left the Journal index when Settings
+            // became a tab; it is pushed on this tab's stack as a route, so a
+            // link from anywhere else lands here too.
+            Section("Profile") {
+                NavigationLink(value: AppRoute.profile) {
+                    Label("Profile", systemImage: AlmanacIcon.profile)
+                }
+                .accessibilityIdentifier("settings-profile")
+            }
             Section("Appearance") {
                 Picker("Appearance", selection: $appearanceRaw) {
                     ForEach(AlmanacAppearance.allCases) { option in
@@ -88,6 +97,10 @@ struct SettingsView: View {
                 NavigationLink("Data Sources & Licenses") {
                     AttributionsView(db: labModel.db)
                 }
+                NavigationLink("Privacy") {
+                    PrivacyNoticeView()
+                }
+                .accessibilityIdentifier("settings-privacy")
             }
             Section("Health") {
                 Toggle("Track left/right arms and thighs", isOn: Binding(
@@ -117,6 +130,7 @@ struct SettingsView: View {
                         BackupView(db: db)
                     }
                 }
+                DataRightsRows(db: labModel.db)
             }
         }
         .scrollContentBackground(.hidden)

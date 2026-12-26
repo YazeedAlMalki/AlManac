@@ -30,7 +30,6 @@
 "Allergen warning: this names %@, which you have recorded as an allergen." = "تحذير من مسبّبات الحساسية: يذكر هذا %@، وقد سجّلته مسبّبًا للحساسية لديك.";
 "Almond, cashew, walnut, hazelnut, pistachio, and their oils." = "اللوز والكاجو والجوز والبندق والفستق الحلبي وزيوتها.";
 "Any fish, including fish sauce and anchovy paste." = "أي نوع من السمك، ومنه صلصة السمك ومعجون الأنشوجة.";
-"App" = "التطبيق";
 "Apple Juice" = "عصير تفاح";
 "As many rounds as possible" = "أكبر عدد ممكن من الجولات";
 "Backup is damaged: %@" = "النسخة الاحتياطية تالفة: %@";
@@ -89,7 +88,6 @@
 "Enter a finite, positive circumference in cm." = "أدخل محيطًا موجبًا محدودًا بالسنتيمتر.";
 "Enter a heart-rate variability in milliseconds." = "أدخل تقلّب نبض القلب بالمللي ثانية.";
 "Enter a resting heart rate in beats per minute." = "أدخل نبض القلب أثناء الراحة بالنبضة في الدقيقة.";
-"Entirely liquid" = "سائل بالكامل";
 "Equipment variants may not be directly comparable." = "قد لا تكون أشكال الأداة قابلة للمقارنة المباشرة.";
 "Every minute on the minute" = "كل دقيقة على رأس الدقيقة";
 "Every set hit the prescribed reps" = "بلغت كل مجموعة التكرارات المقرَّرة";
@@ -101,7 +99,6 @@
 "Female" = "أنثى";
 "Fish" = "السمك";
 "Flow" = "تدفّق";
-"Fluffy, shapeless pieces" = "قطع رخوة بلا شكل";
 "For time" = "على الوقت";
 "Found in: %@." = "ورد في: %@.";
 "Gluten / cereals" = "الغلوتين / الحبوب";
@@ -129,6 +126,7 @@
 "Intermediate" = "متوسط";
 "Interval block" = "كتلة فترات";
 "Intervals" = "فترات";
+"Journal" = "المفكرة";
 "Kilograms (kg)" = "كيلوغرام (كغ)";
 "Kombucha" = "كومبوتشا";
 "Laboratory" = "المختبر";
@@ -138,16 +136,12 @@
 "Leave it blank and nothing depends on it." = "اتركه فارغًا ولن يتوقف عليه شيء.";
 "Light exercise one or two days a week." = "تمارين خفيفة يومًا أو يومين في الأسبوع.";
 "Lightly active" = "نشط قليلًا";
-"Like a sausage, smooth" = "كالنقانق، ناعم";
-"Like a snake, smooth and soft" = "كالأفعى، ناعم وليّن";
-"Like nuts, hard to pass" = "كحبات المكسرات، صعب الإخراج";
 "Limited comparable shift data" = "بيانات المناوبات القابلة للمقارنة محدودة";
 "Log a drink to stay on track." = "سجّل مشروبًا لتبقى على المسار.";
+"Log body" = "تسجيل الجسم";
 "Log your %@ to keep today's totals honest." = "سجّل %@ لتبقى مجاميع اليوم صادقة.";
 "Log your dose to keep today's adherence accurate." = "سجّل جرعتك ليبقى التزام اليوم دقيقًا.";
 "Lower together" = "ينخفضان معًا";
-"Lumpy and hard to pass" = "متكتّل وصعب الإخراج";
-"Lumpy, sausage-shaped" = "متكتّل، على شكل نقانق";
 "Lunch" = "الغداء";
 "Lupin" = "الترمس";
 "Lupin flour, and some bakery and gluten-free products." = "دقيق الترمس، وبعض المخبوزات والمنتجات الخالية من الغلوتين.";
@@ -161,17 +155,14 @@
 "Missing: %@" = "ناقص: %@";
 "Moderate recovery — train at reduced intensity" = "تعافٍ متوسط — تدرّب بشدة مخفَّضة";
 "Moderately active" = "نشط باعتدال";
-"Modules" = "الأقسام";
 "Molluscs" = "الرخويات";
 "Mood" = "المزاج";
 "Morning check-in" = "تسجيل الحالة الصباحي";
-"Mushy pieces" = "قطع طرية";
 "Mustard" = "الخردل";
 "Mustard seed, powder, and most mustards." = "بذور الخردل ومسحوقه ومعظم أنواع الخردل.";
 "Names %@" = "يذكر %@";
 "New to structured training." = "جديد على التدريب المنظَّم.";
 "No clear pattern" = "لا نمط واضح";
-"No solid pieces at all" = "لا قطع صلبة إطلاقًا";
 "No target set" = "لا هدف محدد";
 "Not enough comparable days on this shift yet — compared against your general average." = "لا أيام كافية قابلة للمقارنة في هذه المناوبة بعد — تمت المقارنة بمتوسطك العام.";
 "Not enough data" = "لا بيانات كافية";
@@ -219,11 +210,9 @@
 "Restore rollback was incomplete: %@" = "لم يكتمل التراجع عن الاستعادة: %@";
 "Rounds for time" = "جولات على الوقت";
 "SQLite backup failed with code %@" = "فشل نسخ SQLite الاحتياطي بالرمز %@";
-"Sausage-shaped, smooth" = "على شكل نقانق، ناعم";
 "Score is preliminary (calibrating: %@/%@)" = "الدرجة مبدئية (قيد المعايرة: %@/%@)";
 "Sedentary" = "قليل الحركة";
 "Separate" = "منفصل";
-"Separate hard lumps" = "كتل صلبة منفصلة";
 "Sesame" = "السمسم";
 "Sesame seed, oil, tahini, and hummus." = "بذور السمسم وزيته والطحينة والحمّص.";
 "Session only" = "الجلسة فقط";
@@ -235,11 +224,8 @@
 "Skim Milk" = "حليب منزوع الدسم";
 "Sleep" = "النوم";
 "Sleep · %@" = "النوم · %@";
-"Smooth, soft sausage" = "نقانق ناعمة وطرية";
 "Snack" = "وجبة خفيفة";
 "Snack time" = "حان وقت الوجبة الخفيفة";
-"Soft blobs with clear edges" = "كتل طرية بحواف واضحة";
-"Soft blobs, clearly separated" = "كتل طرية، منفصلة بوضوح";
 "Soreness" = "ألم العضلات";
 "Soy" = "الصويا";
 "Soy sauce, tofu, tempeh, and most meat substitutes." = "صلصة الصويا والتوفو والتمبيه ومعظم بدائل اللحوم.";
@@ -361,15 +347,12 @@
 "You recorded blood together with dizziness or weakness." = "سجّلت دمًا مع دوخة أو ضعف.";
 "You recorded black stool together with dizziness or weakness." = "سجّلت برازًا أسود مع دوخة أو ضعف.";
 "You recorded severe pain together with blood or black stool." = "سجّلت ألمًا شديدًا مع دم أو براز أسود.";
-"You recorded black stool. Iron tablets and some stomach medicines can cause this; if neither applies, it is worth asking a professional." = "سجّلت برازًا أسود. قد تسببه أقراص الحديد وبعض أدوية المعدة؛ وإن لم ينطبق أيٌّ منهما فمن المفيد سؤال مختص.";
-"You recorded red stool. Beetroot and red food colouring can cause this; if neither applies, it is worth asking a professional." = "سجّلت برازًا أحمر. قد يسببه الشمندر وملوّنات الطعام الحمراء؛ وإن لم ينطبق أيٌّ منهما فمن المفيد سؤال مختص.";
 "You recorded a small amount of blood." = "سجّلت كمية قليلة من الدم.";
 "You have recorded blood more than once in the last 7 days." = "سجّلت دمًا أكثر من مرة في آخر ٧ أيام.";
 "You recorded severe pain." = "سجّلت ألمًا شديدًا.";
 "You recorded dizziness or weakness." = "سجّلت دوخة أو ضعفًا.";
 "You have recorded very loose stool on 3 or more days in the last 7." = "سجّلت برازًا رخوًا جدًا في ٣ أيام أو أكثر من آخر ٧ أيام.";
 "You have recorded pale stool on more than one day in the last 7." = "سجّلت برازًا شاحبًا في أكثر من يوم من آخر ٧ أيام.";
-"You recorded a streak of blood. This can come from straining or a small tear, and often settles." = "سجّلت خطًا من الدم. قد ينتج عن الإجهاد عند التبرز أو تمزق صغير، وغالبًا ما يزول.";
 "You recorded pale stool. If it happens again, it is worth mentioning to a professional." = "سجّلت برازًا شاحبًا. إن تكرر فمن المفيد ذكره لمختص.";
 "You have recorded hard stools on 3 or more days in the last 7. Fluids, fibre and movement often help." = "سجّلت برازًا صلبًا في ٣ أيام أو أكثر من آخر ٧ أيام. السوائل والألياف والحركة تساعد غالبًا.";
 "Draft wording, not reviewed by a clinician. Almanac does not diagnose." = "صياغة مبدئية لم يراجعها طبيب. Almanac لا يشخّص.";
@@ -383,3 +366,39 @@
 "%@ foods are not in the food catalogue" = "أطعمة عددها %@ غير موجودة في فهرس الأطعمة";
 "1 food has no calorie figure" = "طعام واحد بلا قيمة سعرات";
 "%@ foods have no calorie figure" = "أطعمة عددها %@ بلا قيمة سعرات";
+"Pick your next shift pattern" = "اختر نمط مناوباتك التالي";
+"“%@” starts again tomorrow. Pick what runs next in Shifts & rhythm; until you do, it keeps running." = "يبدأ «%@» من جديد غدًا. اختر ما يليه في المناوبات والإيقاع، وإلى أن تختار يستمر كما هو.";
+"A long run of night shifts" = "سلسلة طويلة من المناوبات الليلية";
+"Tomorrow is night %@ in a row, past your run length of %@." = "غدًا الليلة رقم %@ على التوالي، بعد طول السلسلة الذي حددته وهو %@.";
+"Tonight is night %@ in a row, past your run length of %@." = "الليلة هي الليلة رقم %@ على التوالي، بعد طول السلسلة الذي حددته وهو %@.";
+
+/* Backup encryption (BackupEncryption) */
+"The passphrase needs at least %@ characters." = "تحتاج عبارة المرور إلى %@ أحرف على الأقل.";
+"The passphrase is wrong, or the file was changed after it was encrypted." = "عبارة المرور غير صحيحة، أو تغيّر الملف بعد تشفيره.";
+"This backup was encrypted by a newer version of Almanac." = "شُفّرت هذه النسخة الاحتياطية بإصدار أحدث من Almanac.";
+"This backup is not encrypted." = "هذه النسخة الاحتياطية غير مشفّرة.";
+
+/* Digestion advisory follow-up, 2026-11-09. Arabic draft, pending native clinical review. */
+"You recorded black stool. Foods, iron tablets and some medicines can darken stool, but bleeding can also cause it. Do not assume a food or medicine explains it; seek urgent medical advice." = "سجّلت برازًا أسود. قد تُغمّق الأطعمة وأقراص الحديد وبعض الأدوية لون البراز، لكن النزيف قد يسبّب ذلك أيضًا. لا تفترض أن الطعام أو الدواء هو السبب؛ اطلب مشورة طبية عاجلة.";
+"You recorded red stool. Foods such as beetroot can change its colour, but Almanac cannot tell whether it is blood. Ask a healthcare professional if the cause is unclear, it happens again, or you feel unwell." = "سجّلت برازًا أحمر. قد تغيّر أطعمة مثل الشمندر لونه، لكن Almanac لا يستطيع تحديد ما إذا كان دمًا. استشر مختصًا صحيًا إذا كان السبب غير واضح، أو تكرر ذلك، أو شعرت بتوعك.";
+"You recorded a streak of blood. Straining or a small tear can cause this, but Almanac cannot confirm the cause. Contact a healthcare professional for advice." = "سجّلت خطًا من الدم. قد يسبّبه الحزق أو شق صغير، لكن Almanac لا يستطيع تأكيد السبب. تواصل مع مختص صحي للحصول على المشورة.";
+"You recorded blood without a recognised amount. Almanac cannot judge how much bleeding there is. If it is heavy or does not stop, get emergency help now." = "سجّلت وجود دم دون تحديد كمية معروفة. لا يستطيع Almanac تقدير مقدار النزيف. إذا كان غزيرًا أو لا يتوقف، فاطلب المساعدة الطبية الطارئة الآن.";
+"If symptoms continue, change, or worry you, contact a healthcare professional. Do not wait for another Almanac entry to get help." = "إذا استمرت الأعراض أو تغيرت أو أقلقتك، فتواصل مع مختص صحي. لا تنتظر تسجيل إدخال آخر في Almanac لطلب المساعدة.";
+"Contact a healthcare professional for advice. Do not wait for more entries if symptoms continue or you feel unwell." = "تواصل مع مختص صحي للحصول على المشورة. لا تنتظر تسجيل المزيد من الإدخالات إذا استمرت الأعراض أو شعرت بتوعك.";
+"Get urgent medical help now. If bleeding is heavy or does not stop, you feel faint, or you have severe pain with bleeding, go to an emergency department or call your local emergency number. Do not drive yourself if you feel faint or dizzy." = "اطلب مساعدة طبية عاجلة الآن. إذا كان النزيف غزيرًا أو لا يتوقف، أو شعرت بقرب الإغماء، أو كان لديك ألم شديد مع النزيف، فتوجّه إلى قسم الطوارئ أو اتصل برقم الطوارئ المحلي. لا تقد السيارة بنفسك إذا شعرت بقرب الإغماء أو بالدوخة.";
+"Hard pellets" = "كريات صلبة";
+"Hard, knobbly log" = "قطعة طويلة صلبة ذات نتوءات";
+"Firm log with cracks" = "قطعة متماسكة ذات تشقّقات";
+"Smooth, soft log" = "قطعة ناعمة وطرية";
+"Soft, separate lumps" = "كتل طرية منفصلة";
+"Mushy, ragged pieces" = "قطع رخوة بحواف غير منتظمة";
+"Watery" = "مائي";
+"Dry and hard to pass" = "جافّ وصعب الإخراج";
+"Bumpy and hard to pass" = "ذو نتوءات وصعب الإخراج";
+"Formed, with a cracked surface" = "متشكّل، بسطح متشقّق";
+"Formed, smooth and easy to pass" = "متشكّل وناعم وسهل الإخراج";
+"Clearly divided, passed easily" = "منفصلة بوضوح وسهلة الإخراج";
+"Loose, with ragged edges" = "رخو بحواف غير منتظمة";
+"Liquid, with no solid pieces" = "سائل بلا قطع صلبة";
+"Could not write the export at %@" = "تعذّرت كتابة ملف التصدير في %@";
+"Could not remove: %@" = "تعذّرت الإزالة: %@";
