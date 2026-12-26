@@ -14750,6 +14750,726 @@
           }
         }
       }
+    },
+    "A diet never changes your calories. It only decides how they are split.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النظام الغذائي لا يغيّر سعراتك أبدًا، بل يقرر فقط كيف تُقسَّم."
+          }
+        }
+      }
+    },
+    "A diet splits the calories your goal sets, so the goal comes first.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يقسّم النظام الغذائي السعرات التي يحددها هدفك، لذلك يأتي الهدف أولًا."
+          }
+        }
+      }
+    },
+    "A raised day slows weight loss.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اليوم المرفوع السعرات يبطئ فقدان الوزن."
+          }
+        }
+      }
+    },
+    "Activity level": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مستوى النشاط"
+          }
+        }
+      }
+    },
+    "Add what is missing, or type your own calories.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أضف الناقص، أو اكتب سعراتك بنفسك."
+          }
+        }
+      }
+    },
+    "Carb limit": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حد الكربوهيدرات"
+          }
+        }
+      }
+    },
+    "Change diet": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تغيير النظام الغذائي"
+          }
+        }
+      }
+    },
+    "Change goal": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تغيير الهدف"
+          }
+        }
+      }
+    },
+    "Choose a diet": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر نظامًا غذائيًا"
+          }
+        }
+      }
+    },
+    "Choose a goal.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر هدفًا."
+          }
+        }
+      }
+    },
+    "Daily calories": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السعرات اليومية"
+          }
+        }
+      }
+    },
+    "Diet": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النظام الغذائي"
+          }
+        }
+      }
+    },
+    "Diets": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأنظمة الغذائية"
+          }
+        }
+      }
+    },
+    "Diets that count grams per kilogram use your goal weight. Without one they follow every weigh-in.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأنظمة التي تحسب الغرامات لكل كيلوغرام تستخدم وزنك المستهدف. ومن دونه تتبع كل قياس وزن."
+          }
+        }
+      }
+    },
+    "Draft figures and wording, not yet reviewed by a clinician. General information, not medical advice.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أرقام وصياغة مبدئية لم يراجعها طبيب بعد. معلومات عامة، وليست نصيحة طبية."
+          }
+        }
+      }
+    },
+    "Effort": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الجهد"
+          }
+        }
+      }
+    },
+    "Enter calories from 500 to 10,000, or leave it blank.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أدخل سعرات من ٥٠٠ إلى ١٠٬٠٠٠، أو اترك الحقل فارغًا."
+          }
+        }
+      }
+    },
+    "Enter grams from 0 to 2,000, or leave it blank.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أدخل غرامات من ٠ إلى ٢٬٠٠٠، أو اترك الحقل فارغًا."
+          }
+        }
+      }
+    },
+    "Enter minutes from 0 to 1,440.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أدخل دقائق من ٠ إلى ١٬٤٤٠."
+          }
+        }
+      }
+    },
+    "From %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "من %@"
+          }
+        }
+      }
+    },
+    "Goal": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الهدف"
+          }
+        }
+      }
+    },
+    "Goal and diet": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الهدف والنظام الغذائي"
+          }
+        }
+      }
+    },
+    "Goal weight": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الوزن المستهدف"
+          }
+        }
+      }
+    },
+    "Goal weight (kg), optional": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الوزن المستهدف (كغ)، اختياري"
+          }
+        }
+      }
+    },
+    "Grams a day. A blank field goes back to the diet's number.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بالغرام يوميًا. الحقل الفارغ يعود إلى رقم النظام الغذائي."
+          }
+        }
+      }
+    },
+    "Minutes": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الدقائق"
+          }
+        }
+      }
+    },
+    "Net carbs are total carbs minus fiber. A change counts from today on.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صافي الكربوهيدرات هو المجموع ناقص الألياف. يسري التغيير من اليوم."
+          }
+        }
+      }
+    },
+    "No diet": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا نظام غذائي"
+          }
+        }
+      }
+    },
+    "No target": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا هدف"
+          }
+        }
+      }
+    },
+    "Only your calories stay as a target. Past days keep the targets they had.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تبقى السعرات وحدها هدفًا. وتحتفظ الأيام الماضية بأهدافها."
+          }
+        }
+      }
+    },
+    "Questions": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أسئلة"
+          }
+        }
+      }
+    },
+    "Save plan": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حفظ الخطة"
+          }
+        }
+      }
+    },
+    "Set a goal first, and your numbers show here.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حدد هدفًا أولًا لتظهر أرقامك هنا."
+          }
+        }
+      }
+    },
+    "Set a goal to get a daily calorie target. A diet then splits those calories into carbs, protein and fat.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حدد هدفًا لتحصل على سعرات يومية. ثم يقسّمها النظام الغذائي إلى كربوهيدرات وبروتين ودهون."
+          }
+        }
+      }
+    },
+    "Set your goal": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حدد هدفك"
+          }
+        }
+      }
+    },
+    "Sets today's carbs until you log a workout. From then on, what you logged counts.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يحدد كربوهيدرات اليوم إلى أن تسجّل تمرينًا، وعندها يُحتسب ما سجّلته."
+          }
+        }
+      }
+    },
+    "Start": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابدأ"
+          }
+        }
+      }
+    },
+    "Start this diet": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابدأ هذا النظام"
+          }
+        }
+      }
+    },
+    "Starting today judges all of today by the new diet, with what you already logged.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البدء اليوم يقيّم اليوم كله بالنظام الجديد، ومعه ما سجّلته من قبل."
+          }
+        }
+      }
+    },
+    "Stop from tomorrow": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أوقفه من الغد"
+          }
+        }
+      }
+    },
+    "Stop this diet": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إيقاف هذا النظام"
+          }
+        }
+      }
+    },
+    "Stop this diet?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إيقاف هذا النظام؟"
+          }
+        }
+      }
+    },
+    "Stop today": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أوقفه اليوم"
+          }
+        }
+      }
+    },
+    "Target history": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سجل الأهداف"
+          }
+        }
+      }
+    },
+    "This diet counts grams per kilogram, so it needs your weight.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يحسب هذا النظام الغرامات لكل كيلوغرام، لذلك يحتاج إلى وزنك."
+          }
+        }
+      }
+    },
+    "This diet counts grams per kilogram. Your numbers show here once Almanac knows your weight.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يحسب هذا النظام الغرامات لكل كيلوغرام. تظهر أرقامك هنا حين يعرف Almanac وزنك."
+          }
+        }
+      }
+    },
+    "This diet works out %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يحسبها هذا النظام %@"
+          }
+        }
+      }
+    },
+    "To work out your calories, Almanac still needs: %@. Height, date of birth and sex are in Settings → Profile. You can also type your own calories.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لحساب سعراتك، ما زال Almanac يحتاج إلى: %@. الطول وتاريخ الميلاد والجنس في الإعدادات ← الملف الشخصي. ويمكنك أيضًا كتابة سعراتك بنفسك."
+          }
+        }
+      }
+    },
+    "Today's training calls for %@ of carbs. Your usual %@ has room for %@, so today's calories go up to %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يتطلب تدريب اليوم %1$@ من الكربوهيدرات. سعراتك المعتادة (%2$@) تتسع لـ%3$@، لذلك ترتفع سعرات اليوم إلى %4$@."
+          }
+        }
+      }
+    },
+    "Training planned today": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التدريب المخطط له اليوم"
+          }
+        }
+      }
+    },
+    "Use your own numbers": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استخدم أرقامك"
+          }
+        }
+      }
+    },
+    "Weight": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الوزن"
+          }
+        }
+      }
+    },
+    "What it does": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ماذا يفعل"
+          }
+        }
+      }
+    },
+    "Where it comes from": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "من أين جاء"
+          }
+        }
+      }
+    },
+    "Who it suits": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لمن يناسب"
+          }
+        }
+      }
+    },
+    "Worked out for you": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "محسوبة لك"
+          }
+        }
+      }
+    },
+    "Your calorie target is too low for this diet's full split, so part of it was lowered.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هدف سعراتك أقل مما يتطلبه التوزيع الكامل لهذا النظام، فخُفّض جزء منه."
+          }
+        }
+      }
+    },
+    "Your diet now": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نظامك الآن"
+          }
+        }
+      }
+    },
+    "Your diet stops tomorrow.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يتوقف نظامك الغذائي غدًا."
+          }
+        }
+      }
+    },
+    "Your goal": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هدفك"
+          }
+        }
+      }
+    },
+    "Your numbers today": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أرقامك اليوم"
+          }
+        }
+      }
+    },
+    "Your own %@ number, %@, was dropped.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رقمك الخاص لـ%1$@، وهو %2$@، أُزيل."
+          }
+        }
+      }
+    },
+    "Your own %@ number, %@, was kept.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رقمك الخاص لـ%1$@، وهو %2$@، بقي."
+          }
+        }
+      }
+    },
+    "Your own calories, optional": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سعراتك الخاصة، اختياري"
+          }
+        }
+      }
+    },
+    "Your own number": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رقمك الخاص"
+          }
+        }
+      }
+    },
+    "Your own numbers": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أرقامك الخاصة"
+          }
+        }
+      }
+    },
+    "%@ starts tomorrow.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ يبدأ غدًا."
+          }
+        }
+      }
+    },
+    "%@ eaten": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أُكل %@"
+          }
+        }
+      }
+    },
+    "%@ eaten, or more": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أُكل %@ أو أكثر"
+          }
+        }
+      }
+    },
+    "%@: yours is %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: رقمك %@"
+          }
+        }
+      }
+    },
+    "%lld g": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld غ"
+          }
+        }
+      }
+    },
+    "g": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "غ"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
