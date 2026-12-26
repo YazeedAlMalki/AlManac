@@ -54,6 +54,8 @@ let package = Package(
                             .copy("Kitchen/Resources/wikibooks-recipes.json"),
                             .copy("Nutrition/Resources/open-food-facts.sqlite"),
                             .copy("Nutrition/Resources/food-merges.json"),
+                            .copy("BodyFigure/Resources/figure-male.dat"),
+                            .copy("BodyFigure/Resources/figure-female.dat"),
                             .process("Localization/Resources")]),
         .testTarget(name: "AlmanacCoreTests", dependencies: ["AlmanacCore"], path: "Tests/AlmanacCoreTests")
     ]
