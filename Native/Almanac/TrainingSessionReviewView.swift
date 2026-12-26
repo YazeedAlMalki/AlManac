@@ -240,7 +240,7 @@ struct TrainingSessionReviewView: View {
     }
 
     private func durationLabel(_ seconds: Double) -> String {
-        let total = Int(seconds.rounded())
+        let total = Int(saturating: seconds.rounded())
         if total < 60 { return String(localized: "\(total)s") }
         let minutes = total / 60
         let rest = total % 60

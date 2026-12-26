@@ -300,7 +300,7 @@ private struct TrackingSupplementProvider: TimelineProviding {
     }
 
     private func numberText(_ value: Double) -> String {
-        NumberDisplay.localized(value.rounded() == value ? String(Int(value)) : String(format: "%.1f", value))
+        NumberDisplay.localized(value.rounded() == value ? String(Int(saturating: value)) : String(format: "%.1f", value))
     }
 
     private func bodyTitle(_ metric: String) -> String {

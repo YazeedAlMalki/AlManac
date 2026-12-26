@@ -84,13 +84,13 @@ struct NutritionSavedMealsView: View {
             VStack(alignment: .leading) {
                 Text(dish.nameText).foregroundStyle(.primary)
                 if let serving = model.oneServingGrams(dish.ref) {
-                    Text("Serving: \(Int(serving.rounded())) g")
+                    Text("Serving: \(Int(saturating: serving.rounded())) g")
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
             Spacer()
             if let kcal = model.kilocaloriesPer100g(dish.ref) {
-                Text("\(Int(kcal.rounded())) kcal/100g")
+                Text("\(Int(saturating: kcal.rounded())) kcal/100g")
                     .font(.caption).foregroundStyle(.secondary)
             }
         }
@@ -168,7 +168,7 @@ struct DishServingCountSheet: View {
                 }
                 if let wholeGrams {
                     Section {
-                        Text("Serving: \(Int((wholeGrams / Double(isCounted ? count : 1)).rounded())) g")
+                        Text("Serving: \(Int(saturating: (wholeGrams / Double(isCounted ? count : 1)).rounded())) g")
                             .accessibilityIdentifier("serving-count-preview")
                     }
                 }

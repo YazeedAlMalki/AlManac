@@ -154,7 +154,7 @@ struct NutritionFoodSearchView: View {
                 }
                 Spacer()
                 if let kcal = model.kilocaloriesPer100g(food.ref) {
-                    Text("\(Int(kcal.rounded())) kcal/100g")
+                    Text("\(Int(saturating: kcal.rounded())) kcal/100g")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

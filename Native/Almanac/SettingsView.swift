@@ -55,7 +55,7 @@ struct SettingsView: View {
                 Text("Almanac follows the language chosen for it in iOS Settings. Changing it restarts the app.")
             }
             Section("Daily goal") {
-                Stepper("\(Int(dailyGoal)) mL", value: $dailyGoal, in: 500...5000, step: 250)
+                Stepper("\(Int(saturating: dailyGoal)) mL", value: $dailyGoal, in: 500...5000, step: 250)
                     .onChange(of: dailyGoal) { _, newValue in
                         do { try model.saveDailyGoal(milliliters: newValue) }
                         catch { self.error = String(describing: error) }

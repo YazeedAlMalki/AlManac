@@ -129,7 +129,7 @@ struct QuickLogView: View {
 
                 HStack(spacing: 10) {
                     ForEach([250.0, 500.0, 750.0], id: \.self) { amount in
-                        Button("+\(Int(amount))") { logWater(amount) }
+                        Button("+\(Int(saturating: amount))") { logWater(amount) }
                             .buttonStyle(AlmanacSecondaryButtonStyle())
                     }
                 }
@@ -181,7 +181,7 @@ struct QuickLogView: View {
         do {
             try hydrationModel.log(amount: Milliliters(amount), note: nil)
             trackingModel.refresh()
-            waterConfirmation = String(localized: "\(Int(amount)) mL added")
+            waterConfirmation = String(localized: "\(Int(saturating: amount)) mL added")
             feedbackTrigger += 1
         } catch {
             self.error = String(describing: error)

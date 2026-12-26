@@ -391,7 +391,7 @@ private struct RecipeServingsQuestion: View {
                     }
                     .accessibilityIdentifier("recipe-servings-stepper")
                     if wholeGrams > 0 {
-                        Text("Serving: \(Int((wholeGrams / Double(count)).rounded())) g")
+                        Text("Serving: \(Int(saturating: (wholeGrams / Double(count)).rounded())) g")
                             .accessibilityIdentifier("recipe-servings-preview")
                     }
                 } header: {
