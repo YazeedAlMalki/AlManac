@@ -94,7 +94,9 @@ public struct VitalsRecordHealthBridge: HealthSampleWriting, @unchecked Sendable
 
         for sample in changeSet.added {
             guard let (metricName, unitName) = metricMap[sample.domain],
-                  let value = sample.value else { continue }
+                  // SQLite stores NaN as NULL, which the column refuses: that would
+                  // roll back the page and stop this sync for good. (Finding S-24.)
+                  let value = sample.value, value.isFinite else { continue }
             
             let logicalDayText = timeModel.logicalDay(sample.start).value
 

@@ -66,7 +66,7 @@ public struct HydrationLoggingService: Sendable {
                 message: localized("Similar drink logged %@s ago. Did you mean to log this drink?", NumberDisplay.localized(String(secondsAgo)))))
         }
         if settings.trackSugar, let sugar = scaledSugar, sugar > 35 {
-            warnings.append(DrinkLoggingWarning(type: .highSugar, message: localized("This drink has %@g sugar (high)", NumberDisplay.localized(String(Int(sugar))))))
+            warnings.append(DrinkLoggingWarning(type: .highSugar, message: localized("This drink has %@g sugar (high)", NumberDisplay.localized(String(Int(saturating: sugar))))))
         }
         if settings.trackSodium && scaledSodium > 300 {
             warnings.append(DrinkLoggingWarning(type: .highSodium,

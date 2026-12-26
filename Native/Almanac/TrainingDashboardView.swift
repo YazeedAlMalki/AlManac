@@ -16,6 +16,8 @@ struct TrainingDashboardView: View {
     @State private var pendingTemplate: PendingTemplate?
     @State private var editingBout: WorkoutBoutEntry?
     @State private var error: String?
+    /// Bouts a swipe asked to remove, held until confirmed.
+    @State private var pendingDelete: [WorkoutBoutEntry] = []
 
     private struct PendingTemplate: Identifiable {
         let template: PrescribedWorkoutEntry
@@ -133,6 +135,18 @@ struct TrainingDashboardView: View {
         }
         .task { model.refresh() }
         .refreshable { model.refresh() }
+        .almanacDestructiveConfirmation(
+            pendingDelete.count > 1
+                ? String(localized: "Delete \(pendingDelete.count) sessions?")
+                : String(localized: "Delete this session?"),
+            message: String(localized: "Every exercise logged in it is removed, and today's load is recalculated without it."),
+            isPresented: Binding(
+                get: { !pendingDelete.isEmpty },
+                set: { if !$0 { pendingDelete = [] } }
+            ),
+            confirmTitle: String(localized: "Delete"),
+            perform: confirmPendingDelete
+        )
         .editorError($error)
     }
 
@@ -155,10 +169,10 @@ struct TrainingDashboardView: View {
     @ViewBuilder
     private func summaryRows(_ summary: WorkoutLoadSummary) -> some View {
         if let tonnage = summary.totalTonnageKg {
-            summaryRow(String(localized: "Tonnage"), value: String(localized: "\(Int(tonnage.rounded())) kg"))
+            summaryRow(String(localized: "Tonnage"), value: String(localized: "\(Int(saturating: tonnage.rounded())) kg"))
         }
         if let distance = summary.totalDistanceMeters {
-            summaryRow(String(localized: "Distance"), value: String(localized: "\(Int(distance.rounded())) m"))
+            summaryRow(String(localized: "Distance"), value: String(localized: "\(Int(saturating: distance.rounded())) m"))
         }
         if let duration = summary.totalDurationSeconds {
             summaryRow(String(localized: "Time under load"), value: durationLabel(duration))
@@ -185,7 +199,7 @@ struct TrainingDashboardView: View {
     private func boutRow(_ bout: WorkoutBoutEntry) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(model.exerciseName(for: bout.exerciseCatalogId))
-            Text(isPlannedOnly(bout) ? "Planned · \(boutDetailLabel(bout))" : boutDetailLabel(bout))
+            Text(isPlannedOnly(bout) ? String(localized: "Planned · \(boutDetailLabel(bout))") : boutDetailLabel(bout))
                 .font(.caption).foregroundStyle(.secondary)
         }
     }
@@ -203,7 +217,7 @@ struct TrainingDashboardView: View {
             let sets = bout.actualSets ?? bout.prescribedSets
             let reps = bout.actualReps ?? bout.prescribedReps
             let load = bout.actualLoadKg ?? bout.prescribedLoadKg
-            let loadText = load.map { String(localized: "\(Int($0)) kg") } ?? "?"
+            let loadText = load.map { String(localized: "\(Int(saturating: $0)) kg") } ?? "?"
             return String(localized: "\(count(sets)) x \(count(reps)) @ \(loadText)")
         case "reps_bodyweight":
             let sets = bout.actualSets ?? bout.prescribedSets
@@ -211,7 +225,7 @@ struct TrainingDashboardView: View {
             return String(localized: "\(count(sets)) x \(count(reps))")
         case "distance":
             let distance = bout.actualDistanceMeters ?? bout.prescribedDistanceMeters
-            return distance.map { String(localized: "\(Int($0)) m") } ?? prescriptionTypeName(bout.prescriptionType)
+            return distance.map { String(localized: "\(Int(saturating: $0)) m") } ?? prescriptionTypeName(bout.prescriptionType)
         case "duration", "time_under_load", "hold_stretch":
             let duration = bout.actualDurationSeconds ?? bout.prescribedDurationSeconds
             return duration.map(durationLabel) ?? prescriptionTypeName(bout.prescriptionType)
@@ -229,17 +243,22 @@ struct TrainingDashboardView: View {
     }
 
     private func durationLabel(_ seconds: Double) -> String {
-        let total = Int(seconds.rounded())
+        let total = Int(saturating: seconds.rounded())
         let minutes = total / 60
         let secs = total % 60
         return minutes > 0 ? String(localized: "\(minutes)m \(secs)s") : String(localized: "\(secs)s")
     }
 
     private func delete(at offsets: IndexSet) {
-        for index in offsets {
-            do { try model.deleteBout(id: model.todaysBouts[index].id) }
+        pendingDelete = offsets.compactMap { model.todaysBouts.indices.contains($0) ? model.todaysBouts[$0] : nil }
+    }
+
+    private func confirmPendingDelete() {
+        for bout in pendingDelete {
+            do { try model.deleteBout(id: bout.id) }
             catch { self.error = String(describing: error) }
         }
+        pendingDelete = []
     }
 }
 
@@ -269,7 +288,7 @@ private struct TemplateChooser: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(template.name).foregroundStyle(.primary)
                             let count = counts[template.id] ?? 0
-                            Text(count == 1 ? "1 exercise" : "\(count) exercises")
+                            Text("\(count) exercises")
                                 .font(.caption).foregroundStyle(.secondary)
                         }
                     }

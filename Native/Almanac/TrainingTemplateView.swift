@@ -30,6 +30,10 @@ struct TrainingTemplateView: View {
     @State private var editing: PrescribedWorkoutEntry?
     @State private var error: String?
     @State private var readProblem: String?
+    /// A template a swipe asked to remove, held until confirmed. The delete is
+    /// soft (the footer says so), but the template still leaves the list with no
+    /// visible way back, so it asks first.
+    @State private var pendingDelete: PrescribedWorkoutEntry?
 
     var body: some View {
         List {
@@ -65,6 +69,16 @@ struct TrainingTemplateView: View {
         .sheet(item: $editing) { template in
             TemplateEditor(db: db, model: model, template: template) { reload() }
         }
+        .almanacDestructiveConfirmation(
+            pendingDelete.map { String(localized: "Delete the \($0.name) template?") } ?? "",
+            message: String(localized: "It leaves the template list. A past session keeps its record of using it."),
+            isPresented: Binding(
+                get: { pendingDelete != nil },
+                set: { if !$0 { pendingDelete = nil } }
+            ),
+            confirmTitle: String(localized: "Delete"),
+            perform: { if let template = pendingDelete { delete(template); pendingDelete = nil } }
+        )
         .editorError($error)
     }
 
@@ -93,11 +107,11 @@ struct TrainingTemplateView: View {
         .onTapGesture { editing = template }
         .swipeActions(edge: .trailing) {
             Button("Edit") { editing = template }
-            Button("Delete", role: .destructive) { delete(template) }
+            Button("Delete", role: .destructive) { pendingDelete = template }
         }
         .contextMenu {
             Button("Edit") { editing = template }
-            Button("Delete", role: .destructive) { delete(template) }
+            Button("Delete", role: .destructive) { pendingDelete = template }
         }
     }
 
@@ -291,15 +305,15 @@ private struct TemplateItemRow: Identifiable, Hashable {
         if let sets = draft.prescribedSets, let reps = draft.prescribedReps {
             parts.append("\(sets) × \(reps)")
         } else if let sets = draft.prescribedSets {
-            parts.append("\(sets) sets")
+            parts.append(String(localized: "\(sets) sets"))
         } else if let reps = draft.prescribedReps {
-            parts.append("\(reps) reps")
+            parts.append(String(localized: "\(reps) reps"))
         }
-        if let load = draft.prescribedLoadKg { parts.append("\(AlmanacNumber.compact(load)) kg") }
-        if let seconds = draft.prescribedDurationSeconds { parts.append("\(AlmanacNumber.compact(seconds)) s") }
-        if let meters = draft.prescribedDistanceMeters { parts.append("\(AlmanacNumber.compact(meters)) m") }
-        if let rounds = draft.prescribedRounds { parts.append("\(rounds) rounds") }
-        return parts.isEmpty ? "No numbers set" : parts.joined(separator: " · ")
+        if let load = draft.prescribedLoadKg { parts.append(String(localized: "\(AlmanacNumber.compact(load)) kg")) }
+        if let seconds = draft.prescribedDurationSeconds { parts.append(String(localized: "\(AlmanacNumber.compact(seconds)) s")) }
+        if let meters = draft.prescribedDistanceMeters { parts.append(String(localized: "\(AlmanacNumber.compact(meters)) m")) }
+        if let rounds = draft.prescribedRounds { parts.append(String(localized: "\(rounds) rounds")) }
+        return parts.isEmpty ? String(localized: "No numbers set") : parts.joined(separator: " · ")
     }
 }
 
@@ -365,7 +379,7 @@ private struct TemplateItemEditor: View {
         }
     }
 
-    private func field(_ title: String, text: Binding<String>, id: String) -> some View {
+    private func field(_ title: LocalizedStringKey, text: Binding<String>, id: String) -> some View {
         TextField(title, text: text)
             .keyboardType(.decimalPad)
             .accessibilityIdentifier(id)

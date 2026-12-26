@@ -91,6 +91,7 @@ public enum BackupEncryption {
             throw EncryptionError.passphraseTooShort(minimum: minimumPassphraseLength)
         }
         precondition((1...maximumIterations).contains(iterations), "iterations out of range")
+        try BackupService.refuseIfTooLarge(fileAt: source)
         let plaintext = [UInt8](try Data(contentsOf: URL(fileURLWithPath: source)))
         let salt = randomBytes(16)
         let nonce = randomBytes(12)
@@ -110,6 +111,7 @@ public enum BackupEncryption {
     /// Decrypts the file at `source` into `destination`, replacing it. Nothing
     /// is written unless the passphrase opens the file and its tag matches.
     public static func decrypt(fileAt source: String, to destination: String, passphrase: String) throws {
+        try BackupService.refuseIfTooLarge(fileAt: source)
         let bytes = [UInt8](try Data(contentsOf: URL(fileURLWithPath: source)))
         guard bytes.count >= magic.count, Array(bytes[0..<magic.count]) == magic else {
             throw EncryptionError.notEncrypted

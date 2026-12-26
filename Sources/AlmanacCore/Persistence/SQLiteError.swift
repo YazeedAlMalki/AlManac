@@ -1,7 +1,7 @@
 import Foundation
 import CSQLite
 
-public struct SQLiteError: Error, CustomStringConvertible, Sendable {
+public struct SQLiteError: Error, CustomStringConvertible, CustomDebugStringConvertible, Sendable {
     public let code: Int32
     public let message: String
     public let sql: String?
@@ -17,9 +17,13 @@ public struct SQLiteError: Error, CustomStringConvertible, Sendable {
         return SQLiteError(code: code, message: msg, sql: sql)
     }
 
-    public var description: String {
-        if let sql { return "SQLite error \(code): \(message) — while running: \(sql)" }
-        return "SQLite error \(code): \(message)"
+    /// What an error message on screen shows, so it leaves the statement out:
+    /// that is of no use to the person reading it. (Audit finding S-17.)
+    public var description: String { "SQLite error \(code): \(message)" }
+
+    /// The same with the statement, for `String(reflecting:)` and the debugger.
+    public var debugDescription: String {
+        sql.map { "\(description) — while running: \($0)" } ?? description
     }
 }
 

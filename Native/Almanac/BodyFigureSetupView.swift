@@ -104,7 +104,7 @@ struct BodyFigureSetupView: View {
         } catch { self.error = error.localizedDescription }
     }
 
-    /// Everything is checked before anything is saved.
+    /// Everything is checked before anything is saved, and saved together.
     private func save(allowUnusual: Bool = false) {
         if needs.contains(.shape), shape == nil {
             error = String(localized: "Choose which figure shape to use.")
@@ -123,7 +123,7 @@ struct BodyFigureSetupView: View {
             error = String(localized: "Choose the body type closest to yours.")
             return
         }
-        var readings: [(part: FigurePart, cm: Double)] = []
+        var readings: [BodyFigureStore.SetupAnswers.Reading] = []
         for part in parts {
             let text = (sizes[part] ?? "").trimmingCharacters(in: .whitespaces)
             if text.isEmpty { continue }
@@ -131,30 +131,21 @@ struct BodyFigureSetupView: View {
                 error = String(localized: "Check \(part.name): enter a number in centimeters, or leave it empty.")
                 return
             }
-            readings.append((part, cm))
+            readings.append(.init(part: part, cm: cm))
         }
         if !allowUnusual, readings.contains(where: { !$0.part.type.plausibleRange.contains($0.cm) }) {
             confirmUnusual = true
             return
         }
 
-        let now = Date()
         do {
-            let figure = BodyFigureStore(db: db)
-            if needs.contains(.shape), let shape { try figure.pickShape(shape) }
-            if needs.contains(.height) { try ProfileStore(db: db).updateHeight(heightCm) }
-            if needs.contains(.weight), let weightKg {
-                try BodyCompositionMeasurementStore(db: db).log(
-                    BodyCompositionMeasurementDraft(metric: "weight", value: weightKg, unit: "kg", timestamp: now, source: "manual"),
-                    logicalDay: TimeModel(timeZone: .current).logicalDay(now).value)
-            }
-            if needs.contains(.bodyType), let bodyType { try BodyTypeStore(db: db).choose(bodyType, at: now) }
-            for reading in readings {
-                try BodyMeasurementStore(db: db).logFromFigure(
-                    BodyMeasurementDraft(measuredAt: now, measurementType: reading.part.type, side: reading.part.side, valueCm: reading.cm),
-                    allowUnusualValue: true)
-            }
-            try figure.finishSetup(at: now)
+            try BodyFigureStore(db: db).completeSetup(
+                .init(shape: needs.contains(.shape) ? shape : nil,
+                      heightCm: needs.contains(.height) ? heightCm : nil,
+                      weightKg: needs.contains(.weight) ? weightKg : nil,
+                      bodyType: needs.contains(.bodyType) ? bodyType : nil,
+                      readings: readings),
+                at: Date())
             onDone()
             dismiss()
         } catch { self.error = error.localizedDescription }

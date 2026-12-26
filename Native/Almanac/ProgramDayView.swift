@@ -30,6 +30,9 @@ struct ProgramDayView: View {
     @State private var editing: PoolEditTarget?
     @State private var promptReadiness = false
     @State private var error: String?
+    /// A pool item a swipe asked to remove, held until confirmed. The removal is
+    /// permanent (`deletePoolItem`), so it asks.
+    @State private var pendingDelete: PoolItemEntry?
 
     var body: some View {
         List {
@@ -73,6 +76,21 @@ struct ProgramDayView: View {
             PoolItemEditor(model: model, catalog: trainingModel.exercises, target: target)
         }
         .editorError($error)
+        .almanacDestructiveConfirmation(
+            pendingDelete.map { String(localized: "Delete \(name($0)) from \(day.label)?") } ?? "",
+            message: String(localized: "It is removed from the day's rotation. This one cannot be put back."),
+            isPresented: Binding(
+                get: { pendingDelete != nil },
+                set: { if !$0 { pendingDelete = nil } }
+            ),
+            confirmTitle: String(localized: "Delete"),
+            perform: {
+                guard let item = pendingDelete else { return }
+                pendingDelete = nil
+                do { try model.deletePoolItem(id: item.id, programDayId: day.id) }
+                catch { self.error = String(describing: error) }
+            }
+        )
         .confirmationDialog("Factor in your readiness score?",
                             isPresented: $promptReadiness,
                             titleVisibility: .visible) {
@@ -154,8 +172,7 @@ struct ProgramDayView: View {
         .accessibilityIdentifier("pool-item-\(item.id)")
         .swipeActions(edge: .trailing) {
             Button("Delete", role: .destructive) {
-                do { try model.deletePoolItem(id: item.id, programDayId: day.id) }
-                catch { self.error = String(describing: error) }
+                pendingDelete = item
             }
             Button(item.isActive ? String(localized: "Remove") : String(localized: "Put back")) {
                 if item.isActive {
@@ -337,11 +354,11 @@ private struct PoolItemEditor: View {
                     }
                     if showsDuration {
                         Stepper(value: $durationSeconds, in: 5...600, step: 5) {
-                            label(String(localized: "Duration"), String(localized: "\(Int(durationSeconds)) s"))
+                            label(String(localized: "Duration"), String(localized: "\(Int(saturating: durationSeconds)) s"))
                         }
                     }
                     Stepper(value: $restSeconds, in: 0...600, step: 5) {
-                        label(String(localized: "Rest"), restSeconds > 0 ? String(localized: "\(Int(restSeconds)) s") : "—")
+                        label(String(localized: "Rest"), restSeconds > 0 ? String(localized: "\(Int(saturating: restSeconds)) s") : "—")
                     }
                 }
 
@@ -491,9 +508,9 @@ enum ProgramPrescriptionText {
             parts.append(String(localized: "\(sets) sets"))
         }
         if let loadKg, loadKg > 0 { parts.append(String(localized: "@ \(AlmanacNumber.compact(loadKg)) kg")) }
-        if let durationSeconds, durationSeconds > 0 { parts.append(String(localized: "\(Int(durationSeconds)) s")) }
+        if let durationSeconds, durationSeconds > 0 { parts.append(String(localized: "\(Int(saturating: durationSeconds)) s")) }
         if parts.isEmpty { parts.append(kind.displayName) }
-        if let restSeconds, restSeconds > 0 { parts.append(String(localized: "rest \(Int(restSeconds)) s")) }
+        if let restSeconds, restSeconds > 0 { parts.append(String(localized: "rest \(Int(saturating: restSeconds)) s")) }
         return parts.joined(separator: " · ")
     }
 
@@ -525,9 +542,9 @@ enum ProgramPrescriptionText {
     private static func number(_ value: Double?, field: PrescriptionChange.Field) -> String {
         guard let value else { return "—" }
         switch field {
-        case .sets, .reps: return "\(Int(value))"
+        case .sets, .reps: return "\(Int(saturating: value))"
         case .loadKg: return "\(AlmanacNumber.compact(value)) kg"
-        case .durationSeconds, .restSeconds: return "\(Int(value)) s"
+        case .durationSeconds, .restSeconds: return "\(Int(saturating: value)) s"
         }
     }
 }

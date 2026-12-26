@@ -35,6 +35,55 @@ public struct BodyFigureStore: Sendable {
         try save("setup_completed_at", .text(ISO8601DateFormatter().string(from: date)))
     }
 
+    /// The answers setup collected. An answer it did not ask for stays nil.
+    public struct SetupAnswers: Sendable {
+        public struct Reading: Sendable {
+            public let part: FigurePart
+            public let cm: Double
+
+            public init(part: FigurePart, cm: Double) {
+                self.part = part
+                self.cm = cm
+            }
+        }
+
+        public var shape: BiologicalSex?
+        public var heightCm: Double?
+        public var weightKg: Double?
+        public var bodyType: BodyType?
+        public var readings: [Reading]
+
+        public init(shape: BiologicalSex? = nil, heightCm: Double? = nil, weightKg: Double? = nil,
+                    bodyType: BodyType? = nil, readings: [Reading] = []) {
+            self.shape = shape
+            self.heightCm = heightCm
+            self.weightKg = weightKg
+            self.bodyType = bodyType
+            self.readings = readings
+        }
+    }
+
+    /// Saves every answer and marks setup finished, or saves nothing at all.
+    public func completeSetup(_ answers: SetupAnswers, at date: Date) throws {
+        try db.transaction {
+            if let shape = answers.shape { try pickShape(shape) }
+            if let heightCm = answers.heightCm { try ProfileStore(db: db).updateHeight(heightCm) }
+            if let weightKg = answers.weightKg {
+                try BodyCompositionMeasurementStore(db: db).log(
+                    BodyCompositionMeasurementDraft(metric: "weight", value: weightKg, unit: "kg", timestamp: date, source: "manual"),
+                    logicalDay: timeModel.logicalDay(date).value)
+            }
+            if let bodyType = answers.bodyType { try BodyTypeStore(db: db, timeModel: timeModel).choose(bodyType, at: date) }
+            let measurements = BodyMeasurementStore(db: db, timeModel: timeModel)
+            for reading in answers.readings {
+                try measurements.logFromFigure(
+                    BodyMeasurementDraft(measuredAt: date, measurementType: reading.part.type, side: reading.part.side, valueCm: reading.cm),
+                    allowUnusualValue: true)
+            }
+            try finishSetup(at: date)
+        }
+    }
+
     /// Male or female: the profile's sex, or for anyone else the shape they
     /// picked for the figure. Nil until one of the two is known.
     public func shape() throws -> BiologicalSex? {

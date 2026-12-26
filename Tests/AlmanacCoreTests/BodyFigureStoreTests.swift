@@ -86,4 +86,29 @@ struct BodyFigureStoreTests {
         #expect(measured[FigurePart(.waist)] == .measured(81, today))
         #expect(measured.values.filter(\.isEstimated).count == 8)
     }
+
+    private var answers: BodyFigureStore.SetupAnswers {
+        .init(shape: .male, heightCm: 175, weightKg: 80, bodyType: .average,
+              readings: [.init(part: FigurePart(.waist), cm: 82)])
+    }
+
+    @Test("Finishing setup saves every answer")
+    func setupSavesEveryAnswer() throws {
+        try store.completeSetup(answers, at: now)
+        #expect(try store.isSetUp())
+        #expect(try store.shape() == .male)
+        #expect(try ProfileStore(db: db).profile().heightCm == 175)
+        #expect(try BodyCompositionMeasurementStore(db: db).latestValue(for: "weight")?.value == 80)
+        #expect(try BodyMeasurementStore(db: db, timeModel: timeModel).recentEntries(limit: .max).map(\.valueCm) == [82])
+    }
+
+    @Test("When one answer cannot be saved, none of them are")
+    func setupIsAllOrNothing() throws {
+        var broken = answers
+        broken.readings.append(.init(part: FigurePart(.neck), cm: -1))
+        #expect(throws: (any Error).self) { try store.completeSetup(broken, at: now) }
+        #expect(try store.needs() == [.shape, .height, .weight, .bodyType])
+        #expect(try BodyMeasurementStore(db: db).recentEntries(limit: .max).isEmpty)
+        #expect(try !store.isSetUp())
+    }
 }

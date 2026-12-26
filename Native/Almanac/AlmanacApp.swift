@@ -205,8 +205,22 @@ struct AlmanacApp: App {
     /// by a plain `NavigationLink { … }` — Settings → All reminders, a trend's
     /// detail — is not in any path, so clearing the path alone would leave it
     /// on screen. A new identity is the one thing that pops those too.
+    @ViewBuilder
     private var selectedDestination: some View {
-        tabRoot.id(tabs.rootIdentity(for: tabs.selected))
+        // Prototype-only branch: a launch argument names one of the three Today
+        // directions under review. An ordinary launch returns nil here and the
+        // line below is exactly what shipped. See `Prototypes/`.
+        if let direction = PrototypeTodayHost.requestedDirection() {
+            PrototypeTodayHost(
+                direction: direction,
+                readiness: readinessModel,
+                hydration: hydrationModel,
+                nutrition: nutritionModel,
+                training: trainingModel
+            )
+        } else {
+            tabRoot.id(tabs.rootIdentity(for: tabs.selected))
+        }
     }
 
     @ViewBuilder
@@ -453,18 +467,17 @@ final class LaboratoryModel: ObservableObject {
             // install's Application Support copy on first launch.
             try AppGroupDatabase.adoptLegacyData()
             let db = try AppGroupDatabase.open()
-            let catalog = LabCatalogStore(db: db)
-            try LabCatalogSeed.seed(into: catalog)
-            let exercises = ExerciseCatalogStore(db: db)
-            try WorkoutGuideSeed.seed(into: exercises)
-            try ExerciseLibrarySeed.seed(into: exercises)
-            // Both content rules are checked here as well as in the test suite:
-            // shipping an uncredited source, or an exercise with no
-            // demonstration graphic, must not reach a user's device.
+            // Restore rehearses this same call on a backup before swapping it
+            // in, so a step that can fail on stored data goes inside it.
+            try LaunchContent.load(into: db)
+            // Checked here as well as in the test suite: shipping an uncredited
+            // source must not reach a user's device.
             try AttributionAudit.assertAttributed(AttributionCatalog.bundledSourceIds)
-            try ExerciseGraphicAudit.assertEveryExerciseHasGraphic(try exercises.all())
-            self.catalog = catalog
+            self.catalog = LabCatalogStore(db: db)
             self.db = db
+            // A Backups folder an earlier version made must also stay out of
+            // iCloud and computer backups. Never a reason not to open.
+            try? BackupService.prepareFolder(at: BackupView.backupsDirectory)
             let store = LabStore(db: db)
             self.store = store
             self.importJobs = LabImportJobStore(db: db)
@@ -566,6 +579,28 @@ func readable(_ raw: String) -> String { raw.replacingOccurrences(of: "_", with:
 /// An exercise's type in the app's language, from its stored English value.
 func prescriptionTypeName(_ raw: String) -> String {
     PrescriptionKind(rawValue: raw)?.displayName ?? readable(raw)
+}
+
+/// One bout's numbers in the words its prescription type calls for, or nil when
+/// it records none of them: a timed hold has no load in it.
+func performanceLabel(_ kind: PrescriptionKind, _ values: BoutActuals) -> String? {
+    var parts: [String] = []
+    if let sets = values.sets { parts.append(String(localized: "\(sets)×")) }
+    if kind.recordsReps, let reps = values.reps { parts.append(NumberDisplay.localized(String(reps))) }
+    if kind.recordsRounds, let rounds = values.rounds { parts.append(String(localized: "\(rounds) rounds")) }
+    if kind.recordsLoad, let load = values.loadKg {
+        parts.append(String(localized: "\(AlmanacNumber.compact(load)) kg"))
+    }
+    if kind.recordsDuration, let seconds = values.durationSeconds {
+        let total = Int(saturating: seconds.rounded())
+        let minutes = total / 60, rest = total % 60
+        parts.append(total < 60 ? String(localized: "\(total)s")
+            : rest == 0 ? String(localized: "\(minutes) min") : String(localized: "\(minutes)m \(rest)s"))
+    }
+    if kind.recordsDistance, let meters = values.distanceMeters {
+        parts.append(String(localized: "\(AlmanacNumber.compact(meters)) m"))
+    }
+    return parts.isEmpty ? nil : parts.joined(separator: " ")
 }
 
 extension View {

@@ -739,7 +739,7 @@ benchmark), and keeps D6 and D7 as built. D3 (how many dishes count as full
 coverage) is still open. The *Overrule by:* lines stay, to show where each one lives.
 
 **A regional dish is a recipe of reference foods, never typed-in values.** Each
-dish lists USDA, CIQUAL, CoFID or AFCD foods by weight, and its values are that
+dish lists USDA, CIQUAL or CoFID foods by weight (never AFCD: it is share-alike, `docs/adr/0002`), and its values are that
 recipe reduced per 100 g (`calculated_recipe`). A figure copied from a cookbook
 or a label has nowhere to go. *Overrule by:* adding a values file to
 `tools/nutrition/native/` and reading it in `sources/almanac.py`.
@@ -1068,7 +1068,7 @@ How the build applies that; **none of these has been confirmed:**
   description names.
 - **A merge is a search-time map, not a rewrite.** Every member keeps its rows,
   values and licence; the search lists the record (USDA first, then CoFID,
-  CIQUAL, AFCD) and finds it by any member's name (Migration 067). A logged
+  CIQUAL) and finds it by any member's name (Migration 067). A logged
   food keeps pointing at the row that was logged.
 - **"Unsure" is narrow.** Names may differ only by neutral words ("fresh",
   "average", "standard"…) with agreeing nutrient profiles. A name-overlap
@@ -1319,3 +1319,33 @@ target, as a fraction of travelled-plus-remaining. `nil` when there is no target
 no reading, fewer than two readings, no span, or the target is met — five
 distinct reasons, none of which is "0%".
 _Avoid_: progress, completion
+
+### Finishing the merge of PR #30 (2026-12-27)
+
+The owner approved merging #30 once every check passes. **None of these build
+calls has been confirmed.**
+
+- **The Today prototypes' 13 untranslated strings got draft Arabic**, and the
+  three unlabelled switches now carry "Recovery day" for VoiceOver. This is what
+  failed "xcodebuild (app + widget)" on 2026-11-21: the app compiled; the
+  "Untranslated strings" step did not pass. The Arabic is a machine draft, not
+  reviewed by a native speaker. *Overrule by:* editing the keys in
+  `Localizable.xcstrings`, or deleting `Native/Almanac/Prototypes/`.
+- **Pull requests that were waiting on each other are tested stacked**: each
+  branch merges the one before it, so its checks run on the exact tree `master`
+  will hold after the merge. Nothing merges until its own checks are green.
+  *Overrule by:* asking for one pull request at a time.
+
+### Finishing the body figure (2026-12-27)
+
+The owner approved merging it once every check passes. **None of these build
+calls has been confirmed.**
+
+- **Setup answers are saved together or not at all** (`BodyFigureStore.completeSetup`).
+  Before, a failure on a later answer kept the earlier ones, so setup reopened
+  asking for less than it had failed to save. *Overrule by:* taking the
+  transaction out of `completeSetup`.
+- **Every screen that lists circumference readings asks before deleting one.**
+  PR #30 added the question to Body circumferences; the new "See all" screen
+  deleted at once. Both now share `confirmsCircumferenceDelete`. *Overrule by:*
+  `AllCircumferencesView`.

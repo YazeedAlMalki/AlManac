@@ -11,6 +11,7 @@ struct BodyCircumferenceView: View {
     @State private var adding = false
     @State private var editing: BodyMeasurement?
     @State private var error: String?
+    @State private var pendingDelete: BodyMeasurement?
 
     var body: some View {
         BodyFigureView(db: db, refresh: refresh, onLogged: saved) {
@@ -28,7 +29,7 @@ struct BodyCircumferenceView: View {
             if let problem = healthModel.problem { Text(problem) }
             Section("Recent entries") {
                 ForEach(entries.prefix(3)) { entry in
-                    CircumferenceEntryRow(entry: entry, onEdit: { editing = entry }, onDelete: { delete(entry) })
+                    CircumferenceEntryRow(entry: entry, onEdit: { editing = entry }, onDelete: { pendingDelete = entry })
                 }
                 if entries.count > 3 {
                     NavigationLink("See all") {
@@ -47,6 +48,7 @@ struct BodyCircumferenceView: View {
         .sheet(item: $editing) { entry in
             CircumferenceEditor(db: db, entry: entry, onSaved: saved)
         }
+        .confirmsCircumferenceDelete($pendingDelete, perform: delete)
         .editorError($error)
     }
 
@@ -93,6 +95,21 @@ struct CircumferenceEntryRow: View {
                 Button("Delete", role: .destructive, action: onDelete)
             }
         }
+    }
+}
+
+extension View {
+    /// A circumference is a measurement someone took, so every screen that lists
+    /// readings asks before removing one.
+    func confirmsCircumferenceDelete(_ pending: Binding<BodyMeasurement?>,
+                                     perform: @escaping (BodyMeasurement) -> Void) -> some View {
+        almanacDestructiveConfirmation(
+            pending.wrappedValue.map { String(localized: "Delete this \($0.measurementType.title.lowercased()) reading?") } ?? "",
+            message: String(localized: "It is removed from Almanac. A copy already sent to Apple Health is left as it was."),
+            isPresented: Binding(get: { pending.wrappedValue != nil }, set: { if !$0 { pending.wrappedValue = nil } }),
+            confirmTitle: String(localized: "Delete"),
+            perform: { if let entry = pending.wrappedValue { perform(entry); pending.wrappedValue = nil } }
+        )
     }
 }
 

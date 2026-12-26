@@ -76,6 +76,7 @@ final class BodyFigureUITests: XCTestCase {
         XCTAssertTrue(oldest.waitForExistence(timeout: 10))
         oldest.swipeLeft()
         app.buttons["Delete"].tap()
+        XCTAssertTrue(app.confirmDeletion(), "the delete was not confirmed")
         XCTAssertTrue(app.waitUntil(timeout: 5) { !oldest.exists }, "the deleted reading is still listed")
     }
 
@@ -90,6 +91,7 @@ final class BodyFigureUITests: XCTestCase {
         XCTAssertTrue(app.reveal(older, direction: .down))
         older.swipeLeft()
         app.buttons["Delete"].tap()
+        XCTAssertTrue(app.confirmDeletion(), "the delete was not confirmed")
         XCTAssertTrue(app.waitUntil(timeout: 5) { !older.exists })
         for _ in 0..<6 where !row("waist").exists { app.swipeUp() }
         XCTAssertTrue(row("waist").exists)

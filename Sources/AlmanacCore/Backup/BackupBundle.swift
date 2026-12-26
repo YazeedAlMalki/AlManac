@@ -23,7 +23,8 @@ import Foundation
 ///
 /// A restore refuses to run when the bundle's `schema_version` differs from
 /// the live database's head, and refuses to mutate anything until the
-/// database payload and every document have matched their recorded digests.
+/// database payload and every document have matched their recorded digests,
+/// and the app has opened a private copy of the database as it would at launch.
 /// A bundle written before documents carried a digest (no `sha256` column)
 /// is still accepted, with its database checked and its documents not. Documents are staged
 /// first, then committed with rollback before the database is swapped, so a
@@ -246,6 +247,21 @@ public extension BackupService {
         // religious fast days" — on the private copy, before the swap, so the
         // restored night windows hold exactly the entries inside them.
         try NightNutritionWindowAssigner(db: restored).assignUnassigned()
+
+        // Last, the question that decides whether the app still works after the
+        // swap: can it open the result? The next launch runs the migrations and
+        // `LaunchContent`, and if either throws it stops at "Almanac could not
+        // open" every time, with the live data already gone. The gate above
+        // reads only the ledger's highest number, so a missing, renamed or
+        // undated row gets this far, and so does an exercise whose picture this
+        // app does not ship. Asking here, on the private copy, refuses the file
+        // while nothing has been replaced. (Audit finding S-20.)
+        do {
+            try MigrationRunner(migrations: AlmanacMigrations.all).migrate(restored)
+            try LaunchContent.load(into: restored)
+        } catch {
+            throw BackupError.corruptBundle(reason: "this app version could not open the database in it")
+        }
 
         var attemptedDocumentTargets: [URL] = []
         var originalDocuments: [(target: URL, data: Data?)] = []

@@ -61,7 +61,7 @@ struct HydrationLoggingView: View {
                 CustomDrinkView(model: model) { drink in
                     drinks = model.allDrinks()
                     selected = drink
-                    amountText = String(Int(drink.volumeMilliliters.rounded()))
+                    amountText = String(Int(saturating: drink.volumeMilliliters.rounded()))
                     addingDrink = false
                 }
             }
@@ -73,7 +73,7 @@ struct HydrationLoggingView: View {
                 Button("Cancel", role: .cancel) {}
             } message: {
                 if let drink = selected, let typical = CatalogDrinks.byID(drink.id)?.caffeineMilligrams {
-                    Text("Typical value for \(Int(drink.volumeMilliliters.rounded())) mL: \(AlmanacNumber.compact(typical)) mg.")
+                    Text("Typical value for \(Int(saturating: drink.volumeMilliliters.rounded())) mL: \(AlmanacNumber.compact(typical)) mg.")
                 }
             }
             .task { drinks = model.allDrinks() }
@@ -128,7 +128,7 @@ struct HydrationLoggingView: View {
             selected = drink
             // Pre-fill the drink's own serving size, so the common case is one
             // tap to pick and one to log.
-            amountText = String(Int(drink.volumeMilliliters.rounded()))
+            amountText = String(Int(saturating: drink.volumeMilliliters.rounded()))
         } label: {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
@@ -248,7 +248,7 @@ struct HydrationLoggingView: View {
     }
 
     private func scalingFootnote(_ drink: Drink, scale: Double) -> String {
-        let base = Int(drink.volumeMilliliters.rounded())
+        let base = Int(saturating: drink.volumeMilliliters.rounded())
         if abs(scale - 1) < 0.001 {
             return drink.isCustom
                 ? String(localized: "Your own figures for \(base) mL.")

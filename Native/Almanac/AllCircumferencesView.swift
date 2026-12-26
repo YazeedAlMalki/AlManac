@@ -10,17 +10,19 @@ struct AllCircumferencesView: View {
 
     @State private var entries: [BodyMeasurement] = []
     @State private var editing: BodyMeasurement?
+    @State private var pendingDelete: BodyMeasurement?
     @State private var error: String?
 
     var body: some View {
         List(entries) { entry in
-            CircumferenceEntryRow(entry: entry, onEdit: { editing = entry }, onDelete: { delete(entry) })
+            CircumferenceEntryRow(entry: entry, onEdit: { editing = entry }, onDelete: { pendingDelete = entry })
         }
         .navigationTitle("All entries")
         .task { reload() }
         .sheet(item: $editing) { entry in
             CircumferenceEditor(db: db, entry: entry) { reload(); onChanged() }
         }
+        .confirmsCircumferenceDelete($pendingDelete, perform: delete)
         .editorError($error)
     }
 
