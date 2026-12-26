@@ -38,6 +38,12 @@ struct SettingsView: View {
                         Label("Goal and diet", systemImage: AlmanacIcon.nutrition)
                     }
                     .accessibilityIdentifier("settings-goal-diet")
+                    NavigationLink {
+                        NutritionRingLimitsView(db: db)
+                    } label: {
+                        Label("Nutrition ring", systemImage: "circle.circle")
+                    }
+                    .accessibilityIdentifier("settings-nutrition-ring")
                 }
             }
             Section("Appearance") {

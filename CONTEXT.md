@@ -1418,3 +1418,29 @@ confirmed.**
 - **The DASH answer about sodium was changed.** The draft said Almanac tracks
   it; the food data has no sodium. *Overrule by:* adding sodium to the food
   bundle.
+
+### The Nutrition ring's limits (2026-12-27)
+
+The owner decided that each person sets the limits, with no ring until they do.
+**None of the build calls below has been confirmed.**
+
+- **Too much is judged at any hour; everything else waits for the end of the
+  day.** Before 04:00, or the end of a fast day's night, the ring shows "Day
+  still open" unless something is already over its limit or a minimum is already
+  reached. So a day with calories to stay under can only turn golden once it is
+  over. *Overrule by:* `NutritionRingReader.verdict`.
+- **A food without a number for a value stops that value being judged**, unless
+  what is known is already over the limit. The value says "Not enough data" and
+  is left out; the other values still decide the ring. Many foods have no fiber
+  figure, so counting fiber as zero would fail most days. *Overrule by:*
+  `NutritionRingReader.verdict` and `worst(of:)`.
+- **Limits are one pair for all five values**, between 0 and 100 percent, off
+  larger than hit. *Overrule by:* columns per value in `nutrition_ring_limits`.
+- **New limits count from today**, for all of today. Days before the first
+  setting have no ring. *Overrule by:* `NutritionRingLimitsView.save`.
+- **Nutrition is left out of a golden day only while there are no limits.** With
+  limits but no goal, or nothing logged, the day is not golden, as before.
+  *Overrule by:* `ActivityRingDay.isGolden`.
+- **A fast day's ring counts food from Maghrib to Fajr**, like the targets, so
+  suhoor shows on the day of the fast. Hydration still uses the 04:00 day.
+  *Overrule by:* `DayIntakeReader`.
