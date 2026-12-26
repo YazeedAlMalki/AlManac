@@ -21,6 +21,9 @@ public enum NotificationType: String, Sendable, Hashable, CaseIterable {
     /// A run of night shifts passes its run length (Migration070). Not in
     /// Appendix B; nothing suppresses it.
     case nightRun = "night_run"
+    /// Three months since the last body measurement (Migration072). Not in
+    /// Appendix B; nothing suppresses it.
+    case circumference
 }
 
 /// The five state axes Appendix B suppresses against, at the moment a
@@ -111,6 +114,10 @@ public enum NotificationSuppressionMatrix {
         case .nightRun:
             // Not an Appendix B row. It is about the night shift itself, so
             // the night-shift axis muting it would defeat it.
+            return false
+        case .circumference:
+            // Not an Appendix B row. It comes once in three months, so a
+            // muted one would not come back until the next reading.
             return false
         }
     }

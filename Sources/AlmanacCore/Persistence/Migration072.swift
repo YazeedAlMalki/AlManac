@@ -18,6 +18,12 @@ public enum Migration072_BodyFigure: Migration {
 
     static let firstAddedID: Int64 = 1 << 40
 
+    /// The reminder to measure again, on: the design has the app send it.
+    static let defaults: [(type: String, isEnabled: Bool, suppressDuringDryFast: Bool,
+                           suppressDuringConfirmedFast: Bool)] = [
+        ("circumference", true, false, false)
+    ]
+
     public static func up(_ db: Database) throws {
         try db.execute("""
         CREATE TABLE body_measurement_added (
@@ -69,5 +75,15 @@ public enum Migration072_BodyFigure: Migration {
               AND NOT EXISTS (SELECT 1 FROM custom_measurement_log l
                               WHERE l.definitionId = custom_measurement_definition.id);
         """)
+
+        let now = ISO8601DateFormatter().string(from: Date())
+        for rule in defaults {
+            try db.run("""
+            INSERT OR IGNORE INTO notification_rule
+                (type, isEnabled, suppressDuringDryFast, suppressDuringConfirmedFast, createdAt, updatedAt)
+            VALUES (?, ?, ?, ?, ?, ?);
+            """, [.text(rule.type), .integer(rule.isEnabled ? 1 : 0), .integer(rule.suppressDuringDryFast ? 1 : 0),
+                  .integer(rule.suppressDuringConfirmedFast ? 1 : 0), .text(now), .text(now)])
+        }
     }
 }

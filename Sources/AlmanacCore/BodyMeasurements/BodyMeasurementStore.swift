@@ -156,6 +156,11 @@ public struct BodyMeasurementStore: Sendable {
                      [.text(logicalDay)]).compactMap(rowToEntry)
     }
 
+    /// The day of the newest reading.
+    func lastDay() throws -> LogicalDay? {
+        try db.query("SELECT max(logical_day) AS day FROM \(Self.all);").first?.string("day").map(LogicalDay.init)
+    }
+
     /// Every reading up to and including a day, oldest first.
     func entries(through day: LogicalDay) throws -> [BodyMeasurement] {
         try db.query("SELECT * FROM \(Self.all) WHERE logical_day <= ? ORDER BY logical_day, measured_at, id;",
