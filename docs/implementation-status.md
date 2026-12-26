@@ -75,9 +75,16 @@ Left by the training organisation work:
   differ only in capitals have a fixed order, and one rule tidies both.
 - UI tests pick an exercise by body area in the template and program screens.
 
-**Open.** The exercise lists are still re-read on each return to the browser's
-first page (34 ms in a container). The owner chose to measure it on an iPhone
-before deciding (2026-12-25).
+**Left as it is.** The exercise lists are re-read on each return to the
+browser's first page. Measured on an iPhone 16 Pro on 2026-12-26, with the
+1,085 shipped exercises, ten reads each in a temporary copy of the app:
+
+| Build | No history | 2,000 logged bouts |
+|---|---|---|
+| Debug | about 11 ms | about 15 ms |
+| Release | about 5 ms | about 6 ms |
+
+That is far under the 100 ms at which caching was to be proposed.
 
 ### What ran
 
@@ -94,7 +101,8 @@ passed on a clean one.
 GitHub then ran the app build, the core tests and the whole UI suite on
 `6ffd33c` (run 51749838216), and all three passed.
 
-**Not run:** a real iPhone, and VoiceOver by ear.
+**Not run:** the new screens by hand on a real iPhone (only the read above was
+timed there), and VoiceOver by ear.
 
 ## 2026-12-24 — Training organisation: body area, muscle, exercise
 
