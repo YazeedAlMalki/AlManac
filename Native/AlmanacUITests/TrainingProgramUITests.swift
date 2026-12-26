@@ -457,6 +457,11 @@ final class TrainingProgramUITests: XCTestCase {
         startCurrentDay()
         let markDone = app.firstElement(identifierPrefix: "mark-done-")
         XCTAssertTrue(app.reveal(markDone), "a generated slot must offer marking its bout done")
+        // What VoiceOver says: the control is named once, not "—, Load".
+        let load = app.steppers.matching(NSPredicate(format: "label CONTAINS 'Load'")).firstMatch
+        XCTAssertTrue(app.reveal(load), "a slot with a prescribed load offers no load")
+        XCTAssertEqual(load.label, "Load")
+        XCTAssertFalse(app.staticTexts["Load"].exists, "the load's name is read out a second time")
         markDone.tap()
         XCTAssertTrue(app.waitUntil(timeout: 5) { !markDone.isEnabled },
                       "marking the bout done did not register its actuals")

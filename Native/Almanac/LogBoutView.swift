@@ -188,8 +188,13 @@ struct LogBoutView: View {
                     .font(AlmanacTypography.font(.body).monospacedDigit())
             }
         }
-        .accessibilityLabel("Load")
-        .accessibilityValue(load == 0 ? "Not set" : "\(AlmanacNumber.compact(load)) kilograms")
+        // Left to itself the row reads "Load, —, Load": both texts, then the
+        // control named from them and again by name.
+        .accessibilityRepresentation {
+            Stepper("Load", value: $load, in: 0...500, step: 1)
+                .accessibilityValue(load == 0 ? String(localized: "Not set")
+                                    : String(localized: "\(AlmanacNumber.compact(load)) kilograms"))
+        }
     }
 
     /// The load the bout will add to today's total, shown while logging rather

@@ -421,10 +421,17 @@ struct ProgramSessionView: View {
                     .font(AlmanacTypography.font(.data).monospacedDigit())
             }
             .labelsHidden()
-            .accessibilityLabel("Load")
-            .accessibilityValue(slot.log.actualLoadKg.map { "\(AlmanacNumber.compact($0)) kilograms" } ?? String(localized: "Not set"))
         }
         .frame(minHeight: AlmanacMetrics.minimumControl / 2)
+        // Left to itself the row reads "Load", then the control as "—, Load".
+        .accessibilityRepresentation {
+            Stepper("Load", value: Binding(
+                get: { slot.log.actualLoadKg ?? 0 },
+                set: { value in update(slot.slot) { $0.actualLoadKg = value } }),
+                in: 0...500, step: 1)
+            .accessibilityValue(slot.log.actualLoadKg.map { String(localized: "\(AlmanacNumber.compact($0)) kilograms") }
+                                ?? String(localized: "Not set"))
+        }
     }
 
     private func durationStepper(_ slot: SessionSlot) -> some View {

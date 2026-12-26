@@ -164,15 +164,12 @@ final class TrainingModel: ObservableObject {
                                  usage: ExerciseUsageStore(db: db).usage())
     }
 
-    /// One exercise's logged history, oldest session first, for the progress
-    /// view. `ExerciseProgressStore` has existed as a core-layer query since
-    /// 2026-09-18 with nothing reaching it; this is the seam. Read failures
-    /// return an empty history rather than throwing, because the caller is a
-    /// chart and an empty chart is a truthful answer to "no history yet",
-    /// while a thrown error would only be rendered as that same empty state
-    /// with a worse message.
-    func progress(for exerciseCatalogId: Int64) -> [ExerciseProgressPoint] {
-        guard let db else { return [] }
-        return (try? ExerciseProgressStore(db: db).history(exerciseCatalogId: exerciseCatalogId)) ?? []
+    /// One exercise's logged history, oldest session first, for its page. Throws,
+    /// so the page can tell a history it could not read from an empty one.
+    func progress(for exerciseCatalogId: Int64) throws -> [ExerciseProgressPoint] {
+        guard let db else {
+            throw EditorFailure(message: String(localized: "The database is unavailable."))
+        }
+        return try ExerciseProgressStore(db: db).history(exerciseCatalogId: exerciseCatalogId)
     }
 }
