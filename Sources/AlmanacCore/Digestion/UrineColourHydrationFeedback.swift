@@ -51,8 +51,8 @@ public enum UrineColourHydrationFeedback {
             case let .raise(from, to, grade):
                 return localized("Your latest urine was %@ after you reached your %@ mL target. Raise it to %@ mL? Draft wording, not clinician-reviewed.",
                                  grade.accessibilityLabel,
-                                 NumberDisplay.localized(String(Int(from.rounded()))),
-                                 NumberDisplay.localized(String(Int(to.rounded()))))
+                                 NumberDisplay.localized(String(Int(saturating: from.rounded()))),
+                                 NumberDisplay.localized(String(Int(saturating: to.rounded()))))
             }
         }
     }

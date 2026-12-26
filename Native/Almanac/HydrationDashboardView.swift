@@ -26,9 +26,9 @@ struct HydrationDashboardView: View {
         List {
             Section {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("\(Int(model.todayTotal.value)) mL").font(.largeTitle.bold())
+                    Text("\(Int(saturating: model.todayTotal.value)) mL").font(.largeTitle.bold())
                         .accessibilityIdentifier("hydration-today-total")
-                    Text("of \(Int(dailyGoal)) mL goal")
+                    Text("of \(Int(saturating: dailyGoal)) mL goal")
                         .font(.subheadline).foregroundStyle(.secondary)
                     ProgressView(value: min(model.todayTotal.value / max(dailyGoal, 1), 1))
                         .tint(AlmanacPalette.accent)
@@ -53,7 +53,7 @@ struct HydrationDashboardView: View {
                     HStack {
                         VStack(alignment: .leading) {
                             HStack(spacing: 6) {
-                                Text("\(Int(entry.amount.value)) mL")
+                                Text("\(Int(saturating: entry.amount.value)) mL")
                                 if let drink = entry.drink {
                                     Text(drink.displayName)
                                         .font(.caption).foregroundStyle(.secondary)
@@ -120,7 +120,7 @@ struct HydrationDashboardView: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("hydration.colour-feedback")
                     if case let .raise(_, to, _) = verdict {
-                        Button("Raise target to \(Int(to)) mL") {
+                        Button("Raise target to \(Int(saturating: to)) mL") {
                             do {
                                 try model.saveDailyGoal(milliliters: to)
                                 model.refresh()

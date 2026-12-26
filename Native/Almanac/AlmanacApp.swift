@@ -461,6 +461,9 @@ final class LaboratoryModel: ObservableObject {
             try AttributionAudit.assertAttributed(AttributionCatalog.bundledSourceIds)
             self.catalog = LabCatalogStore(db: db)
             self.db = db
+            // A Backups folder an earlier version made must also stay out of
+            // iCloud and computer backups. Never a reason not to open.
+            try? BackupService.prepareFolder(at: BackupView.backupsDirectory)
             let store = LabStore(db: db)
             self.store = store
             self.importJobs = LabImportJobStore(db: db)
@@ -571,7 +574,7 @@ func performanceLabel(_ kind: PrescriptionKind, _ values: BoutActuals) -> String
         parts.append(String(localized: "\(AlmanacNumber.compact(load)) kg"))
     }
     if kind.recordsDuration, let seconds = values.durationSeconds {
-        let total = Int(seconds.rounded())
+        let total = Int(saturating: seconds.rounded())
         let minutes = total / 60, rest = total % 60
         parts.append(total < 60 ? String(localized: "\(total)s")
             : rest == 0 ? String(localized: "\(minutes) min") : String(localized: "\(minutes)m \(rest)s"))

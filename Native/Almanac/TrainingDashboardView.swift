@@ -155,10 +155,10 @@ struct TrainingDashboardView: View {
     @ViewBuilder
     private func summaryRows(_ summary: WorkoutLoadSummary) -> some View {
         if let tonnage = summary.totalTonnageKg {
-            summaryRow(String(localized: "Tonnage"), value: String(localized: "\(Int(tonnage.rounded())) kg"))
+            summaryRow(String(localized: "Tonnage"), value: String(localized: "\(Int(saturating: tonnage.rounded())) kg"))
         }
         if let distance = summary.totalDistanceMeters {
-            summaryRow(String(localized: "Distance"), value: String(localized: "\(Int(distance.rounded())) m"))
+            summaryRow(String(localized: "Distance"), value: String(localized: "\(Int(saturating: distance.rounded())) m"))
         }
         if let duration = summary.totalDurationSeconds {
             summaryRow(String(localized: "Time under load"), value: durationLabel(duration))
@@ -203,7 +203,7 @@ struct TrainingDashboardView: View {
             let sets = bout.actualSets ?? bout.prescribedSets
             let reps = bout.actualReps ?? bout.prescribedReps
             let load = bout.actualLoadKg ?? bout.prescribedLoadKg
-            let loadText = load.map { String(localized: "\(Int($0)) kg") } ?? "?"
+            let loadText = load.map { String(localized: "\(Int(saturating: $0)) kg") } ?? "?"
             return String(localized: "\(count(sets)) x \(count(reps)) @ \(loadText)")
         case "reps_bodyweight":
             let sets = bout.actualSets ?? bout.prescribedSets
@@ -211,7 +211,7 @@ struct TrainingDashboardView: View {
             return String(localized: "\(count(sets)) x \(count(reps))")
         case "distance":
             let distance = bout.actualDistanceMeters ?? bout.prescribedDistanceMeters
-            return distance.map { String(localized: "\(Int($0)) m") } ?? prescriptionTypeName(bout.prescriptionType)
+            return distance.map { String(localized: "\(Int(saturating: $0)) m") } ?? prescriptionTypeName(bout.prescriptionType)
         case "duration", "time_under_load", "hold_stretch":
             let duration = bout.actualDurationSeconds ?? bout.prescribedDurationSeconds
             return duration.map(durationLabel) ?? prescriptionTypeName(bout.prescriptionType)
@@ -229,7 +229,7 @@ struct TrainingDashboardView: View {
     }
 
     private func durationLabel(_ seconds: Double) -> String {
-        let total = Int(seconds.rounded())
+        let total = Int(saturating: seconds.rounded())
         let minutes = total / 60
         let secs = total % 60
         return minutes > 0 ? String(localized: "\(minutes)m \(secs)s") : String(localized: "\(secs)s")

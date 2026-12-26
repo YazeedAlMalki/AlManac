@@ -110,14 +110,14 @@ struct NutritionQuickEntryView: View {
             NutritionSavedMealsView(model: model) { ref, name, defaultGrams in
                 selectedRef = ref
                 selectedName = name
-                if let defaultGrams { gramsText = String(Int(defaultGrams.rounded())) }
+                if let defaultGrams { gramsText = String(Int(saturating: defaultGrams.rounded())) }
             }
         }
         .sheet(isPresented: $showingRecipes) {
             KitchenRecipesView(model: model) { ref, name, defaultGrams in
                 selectedRef = ref
                 selectedName = name
-                if let defaultGrams { gramsText = String(Int(defaultGrams.rounded())) }
+                if let defaultGrams { gramsText = String(Int(saturating: defaultGrams.rounded())) }
             }
         }
         .editorError($error)
@@ -127,7 +127,7 @@ struct NutritionQuickEntryView: View {
     private var totalsSection: some View {
         Section("Today") {
             if let totals = model.todaysTotals, totals.mealsCounted > 0 {
-                LabeledContent("Total", value: String(localized: "\(Int(totals.kcal.rounded())) kcal"))
+                LabeledContent("Total", value: String(localized: "\(Int(saturating: totals.kcal.rounded())) kcal"))
                 // Keyed on the calories, not `isComplete`: a day mixing two
                 // sources always has some carbohydrate id one meal lacks, which
                 // says nothing about this figure.
@@ -151,7 +151,7 @@ struct NutritionQuickEntryView: View {
             }
             Spacer()
             if let kcal = logged.energy?.kilocalories {
-                Text("\(Int(kcal.rounded())) kcal").font(.caption).foregroundStyle(.secondary)
+                Text("\(Int(saturating: kcal.rounded())) kcal").font(.caption).foregroundStyle(.secondary)
             }
         }
     }

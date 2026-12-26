@@ -151,7 +151,7 @@ struct CircadianView: View {
     private var nightReadinessSection: some View {
         Section {
             Stepper(value: Binding(get: { capPercent }, set: setCap), in: 1...50, step: 1) {
-                Text("Most a run of nights takes off readiness: \(Int(capPercent))%")
+                Text("Most a run of nights takes off readiness: \(Int(saturating: capPercent))%")
                     .font(AlmanacTypography.font(.body))
             }
             .accessibilityIdentifier("saved-pattern-cap")

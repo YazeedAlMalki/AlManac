@@ -337,11 +337,11 @@ private struct PoolItemEditor: View {
                     }
                     if showsDuration {
                         Stepper(value: $durationSeconds, in: 5...600, step: 5) {
-                            label(String(localized: "Duration"), String(localized: "\(Int(durationSeconds)) s"))
+                            label(String(localized: "Duration"), String(localized: "\(Int(saturating: durationSeconds)) s"))
                         }
                     }
                     Stepper(value: $restSeconds, in: 0...600, step: 5) {
-                        label(String(localized: "Rest"), restSeconds > 0 ? String(localized: "\(Int(restSeconds)) s") : "—")
+                        label(String(localized: "Rest"), restSeconds > 0 ? String(localized: "\(Int(saturating: restSeconds)) s") : "—")
                     }
                 }
 
@@ -491,9 +491,9 @@ enum ProgramPrescriptionText {
             parts.append(String(localized: "\(sets) sets"))
         }
         if let loadKg, loadKg > 0 { parts.append(String(localized: "@ \(AlmanacNumber.compact(loadKg)) kg")) }
-        if let durationSeconds, durationSeconds > 0 { parts.append(String(localized: "\(Int(durationSeconds)) s")) }
+        if let durationSeconds, durationSeconds > 0 { parts.append(String(localized: "\(Int(saturating: durationSeconds)) s")) }
         if parts.isEmpty { parts.append(kind.displayName) }
-        if let restSeconds, restSeconds > 0 { parts.append(String(localized: "rest \(Int(restSeconds)) s")) }
+        if let restSeconds, restSeconds > 0 { parts.append(String(localized: "rest \(Int(saturating: restSeconds)) s")) }
         return parts.joined(separator: " · ")
     }
 
@@ -525,9 +525,9 @@ enum ProgramPrescriptionText {
     private static func number(_ value: Double?, field: PrescriptionChange.Field) -> String {
         guard let value else { return "—" }
         switch field {
-        case .sets, .reps: return "\(Int(value))"
+        case .sets, .reps: return "\(Int(saturating: value))"
         case .loadKg: return "\(AlmanacNumber.compact(value)) kg"
-        case .durationSeconds, .restSeconds: return "\(Int(value)) s"
+        case .durationSeconds, .restSeconds: return "\(Int(saturating: value)) s"
         }
     }
 }

@@ -194,7 +194,7 @@ public struct InsightsQuery: @unchecked Sendable {
             .reduce(0.0) { $0 + $1.value }
 
         return DailyAchievementInputs(
-            steps: Int(steps.rounded()),
+            steps: Int(saturating: steps.rounded()),
             stepsTarget: 0,
             trainingLoad: summary.totalTonnageKg ?? 0,
             highLoadThreshold: 0,
