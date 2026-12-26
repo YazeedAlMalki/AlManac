@@ -6,6 +6,7 @@ import AlmanacCore
 struct BodyCircumferenceView: View {
     let db: Database
     @ObservedObject var healthModel: HealthModel
+    let notificationModel: NotificationModel
     @State private var entries: [BodyMeasurement] = []
     @State private var refresh = 0
     @State private var adding = false
@@ -60,12 +61,24 @@ struct BodyCircumferenceView: View {
 
     private func saved() {
         reload()
-        Task { await healthModel.syncNow(); reload() }
+        Task {
+            await remind()
+            await healthModel.syncNow()
+            reload()
+        }
     }
 
+    /// The measuring reminder counts from the last reading, so it is moved now:
+    /// whoever stops opening the app is the person it is for, and the next pass
+    /// would only come when they open it again.
+    private func remind() async { await notificationModel.reconcileNotifications() }
+
     private func delete(_ entry: BodyMeasurement) {
-        do { try BodyMeasurementStore(db: db).delete(id: entry.id); reload() }
-        catch { self.error = error.localizedDescription }
+        do {
+            try BodyMeasurementStore(db: db).delete(id: entry.id)
+            reload()
+            Task { await remind() }
+        } catch { self.error = error.localizedDescription }
     }
 }
 
