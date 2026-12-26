@@ -28,6 +28,7 @@ struct AlmanacApp: App {
     }
 
     init() {
+        PrivacyNotice.recordFirstLaunch()
         AlmanacFontRegistration.registerBundledFonts()
         #if DEBUG
         if !AlmanacFontRegistration.hasDisplayFont() {

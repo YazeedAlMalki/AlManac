@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Almanac privacy notice</title>
+<style>
+:root{color-scheme:light dark;--ink:#1c1b19;--soft:#5d5a54;--paper:#fbfaf7;--line:#dcd8cf;--gap:#ffe9a8}
+@media(prefers-color-scheme:dark){:root{--ink:#eceae5;--soft:#aaa69d;--paper:#171614;--line:#3a3733;--gap:#5a4a12}}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 Georgia,"Times New Roman",serif}
+main{max-width:44rem;margin:0 auto;padding:3rem 1.25rem 5rem}
+h1{font-size:2rem;line-height:1.2}h2{font-size:1.3rem;margin-top:2.5rem}
+aside{border-left:3px solid var(--line);padding-left:1rem;color:var(--soft)}
+mark{background:var(--gap);color:inherit;padding:0 .2em}
+.table{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:.6rem .75rem .6rem 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Almanac privacy notice</h1>
+<aside><p><strong>Draft for legal review.</strong> Not published. Marked items are still to be completed.</p></aside>
+<p><strong>Publisher / contact:</strong> <mark>[name, address and contact for privacy questions]</mark><br><strong>Last updated:</strong> 2026-12-27</p>
+<h2>In one paragraph</h2>
+<p>Almanac keeps everything you record on your phone. It has no account, no server, no analytics, no advertising and no third-party SDK, and it makes no network requests of its own. Nothing is sent to the publisher or to anyone else unless you choose to share a backup or an export.</p>
+<h2>What is stored, and why</h2>
+<p>All of it is stored in a database on your phone. Each item is stored because a feature you use needs it.</p>
+<div class="table"><table>
+<tr><th>Data</th><th>Why it is needed</th></tr>
+<tr><td>Meals, water, caffeine, supplements</td><td>Nutrition, hydration and reminders</td></tr>
+<tr><td>Training sessions, programs, planned training, how hard a workout felt</td><td>Training, workout calories, and the targets of a diet that follows training</td></tr>
+<tr><td>Goal, chosen diet, your own target numbers, Nutrition ring limits</td><td>The day's targets, the Nutrition ring and the badges</td></tr>
+<tr><td>Body measurements, and the body type you may choose</td><td>Body tracking, and the body figure drawn from them. Almanac takes and stores no photos of you</td></tr>
+<tr><td>Sleep, resting heart rate, heart-rate variability, steps, energy, workouts and the active calories recorded with them, weight, body fat, lean mass, waist, water (from Apple Health, if you connect it)</td><td>Readiness, trends, workout calories and the history screens</td></tr>
+<tr><td>Laboratory reports and results</td><td>The laboratory feature</td></tr>
+<tr><td>Mood, soreness, digestion and urination logs</td><td>Wellness tracking and advisories</td></tr>
+<tr><td>Fasting sessions, religious-fast schedule, prayer settings and completion</td><td>Fasting and prayer features. This can reveal religious practice; it never leaves the phone</td></tr>
+<tr><td>Location (latitude and longitude)</td><td>Prayer times and qibla direction. Taken only when you tap "Use current location" or, once you have allowed it, when you open the app in automatic mode. It is kept on the phone until you change the city or erase your data</td></tr>
+<tr><td>Profile: name, date of birth, biological sex, height, blood type, allergens, sports, email</td><td>Calorie targets, workout calories, the body figure, allergen filtering and greetings. The email is only a gate for creating a backup (owner, 2026-10-20); it <strong>is not sent anywhere</strong> and stays on this phone</td></tr>
+<tr><td>Shift schedules</td><td>Readiness and reminders around shift work</td></tr>
+</table></div>
+<p>Targets, workout calories, badges, trends and the body figure are worked out on your phone from the records above. Workout calories and the body figure are estimates.</p>
+<p>Health and religious-practice data are sensitive categories under the GDPR (Art. 9) and the PDPL. Almanac processes them only on your phone.</p>
+<h2>Permissions</h2>
+<ul>
+<li><strong>Apple Health</strong> — read and write only the types you allow. Almanac writes water, waist circumference, weight, body fat and lean mass you log in Almanac. It does not use Health data for advertising or sell it.</li>
+<li><strong>Location (when in use)</strong> — prayer times and qibla only.</li>
+<li><strong>Notifications</strong> — reminders are scheduled on the phone. Their text can name prayers, fasts, supplements and body measuring, and may appear on the lock screen.</li>
+<li><strong>Home Screen widgets</strong>, if you add them, show today's water or your current fast to anyone who can see the screen.</li>
+</ul>
+<h2>What leaves your phone, and when</h2>
+<div class="table"><table>
+<tr><th>Action</th><th>What leaves</th><th>Protection</th></tr>
+<tr><td>You share a backup</td><td>An <strong>encrypted</strong> copy of the whole database and documents</td><td>ChaCha20-Poly1305; key from a passphrase you choose (PBKDF2-HMAC-SHA256, 600,000 rounds). Almanac cannot recover a lost passphrase</td></tr>
+<tr><td>You export your data</td><td>A readable JSON copy of your own records</td><td><strong>Not encrypted.</strong> Share it only with people and apps you trust</td></tr>
+<tr><td>You tap a source or licence link</td><td>Your browser opens that website</td><td>The website's own policy applies</td></tr>
+<tr><td>iCloud or computer backups of the phone</td><td>Almanac's data folder, but <strong>not</strong> its Backups folder</td><td>Apple's device-backup protections</td></tr>
+</table></div>
+<p>Backups kept in Almanac's own Backups folder are not encrypted by the app. They are inside the app's private storage and are left out of iCloud and computer backups.</p>
+<h2>Your choices</h2>
+<ul>
+<li><strong>Access and portability:</strong> Settings → Data → <em>Export my data</em>.</li>
+<li><strong>Deletion:</strong> Settings → Data → <em>Erase all data</em> deletes the database, backups, documents, settings and scheduled reminders on the phone and restarts the app. Deleting the app does the same. Data already in Apple Health stays in Apple Health until you remove it there. A backup or export you already gave to someone else is theirs.</li>
+<li><strong>Permissions:</strong> change or withdraw them in iOS Settings → Almanac.</li>
+<li><strong>Correction:</strong> edit any record in the app.</li>
+</ul>
+<h2>Retention</h2>
+<p>Records stay until you delete them. There is no server-side copy to delete.</p>
+<h2>Children</h2>
+<p><mark>[Decide the minimum age and state it. The app has no age gate.]</mark></p>
+<h2>Third-party content</h2>
+<p>Food, exercise and laboratory reference data comes from public datasets and projects credited, with their licences, under Settings → About → Data Sources &amp; Licenses.</p>
+<h2>Changes</h2>
+<p>When this notice changes, the app says so: a note appears at the top of Settings and stays until you open the notice. The date at the top of this page changes too. Almanac will not start sending your data anywhere without changing this notice first.</p>
+<h2>Known limits (honest list)</h2>
+<ul>
+<li>No app lock: anyone who can unlock the phone can open Almanac.</li>
+<li>The database is protected by iOS's default file protection, not an app-specific key.</li>
+<li>Stored coordinates are not rounded.</li>
+<li>Notification text can show on a locked screen.</li>
+<li>Almanac is not a medical device and its advisories are not clinician-reviewed.</li>
+</ul>
+</main>
+</body>
+</html>

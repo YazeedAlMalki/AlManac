@@ -1482,3 +1482,21 @@ and weight and time. The design, with every number's source, is in
   so nothing is counted twice. *Overrule by:* `isLikelyImported`.
 - **Workouts already imported are read from Health again, once**, to pick up
   their calories. Nothing is deleted. *Overrule by:* not possible once shipped.
+
+### The privacy notice (2026-12-27)
+
+Checked line by line against the code. Two statements were wrong: the in-app
+screen said location is used once, when asked (automatic mode also takes one fix
+each time the app opens), and both named a page that is now called Data Sources
+& Licenses. The body figure, goal and diet, workout calories and widgets were
+missing. The privacy manifest needed no change: nothing is collected.
+
+- **How people hear about changes:** a note at the top of Settings until they
+  open the notice. **Proposed wording and behaviour, for the owner and a lawyer.**
+  Raise `PrivacyNotice.version` to show it. *Overrule by:* the "Changes" section
+  of `docs/PRIVACY.md` and `SettingsView`.
+- **The web page is generated** from `docs/PRIVACY.md` by `tools/privacy_page.py`
+  into `docs/web/privacy.html`, marked as a draft and "noindex". Nothing is
+  online, and the repository has no Pages site. *Overrule by:* deleting both.
+- **Still in brackets, for the owner:** publisher name, address and contact, and
+  the minimum age. The web address is not chosen either.
