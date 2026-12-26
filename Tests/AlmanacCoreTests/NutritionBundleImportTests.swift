@@ -85,6 +85,39 @@ final class NutritionBundleImportTests: XCTestCase {
         XCTAssertEqual(try NutritionDishEditor(db: db).dishes(), [])
     }
 
+    /// Full coverage is 30 dishes (CONTEXT.md, "The first regional dishes"). Each
+    /// is found by its English, Arabic and transliterated name, and carries every
+    /// nutrient the calorie sum needs.
+    func testThirtyRegionalDishesShipAndTheSecondFifteenAreSearchable() throws {
+        let db = try migrated()
+        _ = try XCTUnwrap(NutritionReferenceBundle.installIfNeeded(into: db))
+        let shipped = try db.query(
+            "SELECT food_ref FROM nutrition_food WHERE food_ref LIKE 'almanac:regional-%'"
+        ) { $0.string(0) ?? "" }
+        XCTAssertEqual(shipped.count, 30)
+
+        let catalog = NutritionCatalog(db: db)
+        let names: [(String, [String])] = [
+            ("chicken-mandi", ["mandi", "مندي"]), ("lamb-machboos", ["machboos", "مجبوس"]),
+            ("maqluba", ["maqluba", "مقلوبة"]), ("thareed", ["thareed", "ثريد"]),
+            ("margoog", ["margoog", "مرقوق"]), ("kibbeh", ["kibbeh", "كبة"]),
+            ("musakhan", ["musakhan", "مسخن"]), ("mutabbaq", ["mutabbaq", "مطبق"]),
+            ("molokhia-chicken", ["molokhia", "ملوخية"]), ("okra-stew", ["bamia", "بامية"]),
+            ("kofta", ["kofta", "كفتة"]), ("koshari", ["koshari", "كشري"]),
+            ("basbousa", ["basbousa", "بسبوسة"]), ("chickpea-fatteh", ["fatteh", "فتة"]),
+            ("sayadieh", ["sayadieh", "صيادية"]),
+        ]
+        for (id, queries) in names {
+            let dish = ref("almanac:regional-\(id)")
+            for query in queries {
+                XCTAssertTrue(try catalog.search(query).map(\.ref).contains(dish), "\(id): \(query)")
+            }
+            let energy = try XCTUnwrap(try catalog.energy(for: dish, basis: .per100g), id)
+            XCTAssertGreaterThan(energy.kilocalories, 0, id)
+            XCTAssertEqual(energy.inputsTakenAsZero, [], id)
+        }
+    }
+
     func testEveryBundledFoodIsReadableThroughTheCatalog() throws {
         let db = try migrated()
         let report = try NutritionReferenceImporter(db: db).importBundle(at: bundle())
