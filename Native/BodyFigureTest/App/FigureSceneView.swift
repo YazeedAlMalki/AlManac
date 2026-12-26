@@ -4,10 +4,10 @@ import SwiftUI
 /// Shows the drawn body. All the shape work is in `BodyFigure/`; this only
 /// displays the triangles, lights them and turns them.
 struct FigureSceneView: UIViewRepresentable {
-    let shape: FigureShape
+    let sizes: FigureSizes
     /// Degrees, 0 facing the viewer.
     let angle: Double
-    /// Called with how long a torso redraw took, in milliseconds.
+    /// Called with how long a redraw took, in milliseconds.
     let onRedraw: (Double) -> Void
 
     /// Almanac's canvas colours (`DesignSystem.swift`).
@@ -20,8 +20,8 @@ struct FigureSceneView: UIViewRepresentable {
     @MainActor
     final class Coordinator {
         let body = Entity()
-        let torso = ModelEntity()
-        var drawn: FigureShape?
+        let skin = ModelEntity()
+        var drawn: FigureSizes?
     }
 
     func makeCoordinator() -> Coordinator { Coordinator() }
@@ -31,13 +31,10 @@ struct FigureSceneView: UIViewRepresentable {
 
         let anchor = AnchorEntity(world: .zero)
         let body = context.coordinator.body
-        body.addChild(context.coordinator.torso)
-        for limb in FigureMeshBuilder.limbs(shape) {
-            body.addChild(ModelEntity(mesh: Self.mesh(limb), materials: [Self.grey]))
-        }
+        body.addChild(context.coordinator.skin)
         anchor.addChild(body)
 
-        let middle = SIMD3<Float>(0, Float(shape.heightCm / 100) * 0.445, 0)
+        let middle = SIMD3<Float>(0, 0.765, 0)
         let camera = PerspectiveCamera()
         camera.camera.fieldOfViewInDegrees = 20
         camera.look(at: middle, from: middle + [0, 0.25, 4.8], relativeTo: nil)
@@ -62,14 +59,19 @@ struct FigureSceneView: UIViewRepresentable {
         view.environment.background = .color(Self.canvas(context.environment.colorScheme))
         let coordinator = context.coordinator
         coordinator.body.orientation = simd_quatf(angle: Float(angle * .pi / 180), axis: [0, 1, 0])
-        // Only the torso holds the waist and chest, so only it is redrawn.
-        guard coordinator.drawn != shape else { return }
+        guard coordinator.drawn != sizes else { return }
         let started = CACurrentMediaTime()
-        coordinator.torso.model = ModelComponent(mesh: Self.mesh(FigureMeshBuilder.torso(shape)), materials: [Self.grey])
+        guard let figure = Self.figure.mesh(sizes) else { return }
+        coordinator.skin.model = ModelComponent(mesh: Self.mesh(figure), materials: [Self.grey])
         let took = (CACurrentMediaTime() - started) * 1000
-        coordinator.drawn = shape
+        coordinator.drawn = sizes
         DispatchQueue.main.async { onRedraw(took) }
     }
+
+    /// The file is part of the app, so a missing or damaged one is a build
+    /// mistake that a throwaway app should stop on.
+    private static let figure = try! FigureBody(
+        data: Data(contentsOf: Bundle.main.url(forResource: "figure-body", withExtension: "dat")!))
 
     private static let grey = SimpleMaterial(color: UIColor(white: 0.62, alpha: 1), roughness: 0.85, isMetallic: false)
 

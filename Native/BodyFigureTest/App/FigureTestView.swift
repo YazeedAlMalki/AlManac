@@ -5,20 +5,20 @@ struct FigureTestView: View {
     private struct Sizes: Equatable { var waist: Double, chest: Double }
 
     @State private var moment = Moment.now
-    @State private var before = Sizes(waist: 96, chest: 102)
+    @State private var before = Sizes(waist: 88, chest: 104)
     @State private var now: Sizes
     @State private var angle: Double
     @State private var angleAtDragStart: Double?
     @State private var redraws: [Double] = []
 
-    /// `-waist 90 -chest 100 -angle 90` at launch, so a screenshot can be
+    /// `-waist 82 -chest 102 -angle 90` at launch, so a screenshot can be
     /// taken again exactly. Nothing is ever saved.
     init() {
         let given = UserDefaults.standard
         func number(_ key: String, _ fallback: Double) -> Double {
             given.object(forKey: key) == nil ? fallback : given.double(forKey: key)
         }
-        _now = State(initialValue: Sizes(waist: number("waist", 90), chest: number("chest", 100)))
+        _now = State(initialValue: Sizes(waist: number("waist", 82), chest: number("chest", 102)))
         _angle = State(initialValue: number("angle", 0))
     }
 
@@ -32,7 +32,7 @@ struct FigureTestView: View {
                 .multilineTextAlignment(.center)
 
             FigureSceneView(
-                shape: .testBody(waistCm: shown.wrappedValue.waist, chestCm: shown.wrappedValue.chest),
+                sizes: FigureSizes(waistCm: shown.wrappedValue.waist, chestCm: shown.wrappedValue.chest),
                 angle: angle,
                 onRedraw: { redraws = (redraws + [$0]).suffix(30) })
                 .gesture(DragGesture()
@@ -57,7 +57,7 @@ struct FigureTestView: View {
             .pickerStyle(.segmented)
 
             size("Waist", shown.waist, in: 65...125)
-            size("Chest", shown.chest, in: 80...130)
+            size("Chest", shown.chest, in: 94...130)
 
             Text("Before to Now: Waist \(change(now.waist - before.waist)) · Chest \(change(now.chest - before.chest))")
                 .font(.footnote.monospacedDigit())
@@ -72,13 +72,25 @@ struct FigureTestView: View {
 
     @Environment(\.colorScheme) private var colorScheme
 
+    /// Tap for half a centimetre; hold to keep going.
     private func size(_ name: String, _ value: Binding<Double>, in range: ClosedRange<Double>) -> some View {
-        HStack {
-            Text(name).frame(width: 52, alignment: .leading)
-            Slider(value: value, in: range, step: 0.5) { Text(name) }
+        func step(_ title: String, _ icon: String, by cm: Double) -> some View {
+            Button { value.wrappedValue = min(max(value.wrappedValue + cm, range.lowerBound), range.upperBound) } label: {
+                Image(systemName: icon).font(.title3.weight(.semibold)).frame(width: 44, height: 32)
+            }
+            .buttonStyle(.bordered)
+            .buttonRepeatBehavior(.enabled)
+            .disabled(cm < 0 ? value.wrappedValue <= range.lowerBound : value.wrappedValue >= range.upperBound)
+            .accessibilityLabel("\(title) \(name)")
+        }
+        return HStack {
+            Text(name).font(.headline)
+            Spacer()
+            step("Decrease", "minus", by: -0.5)
             Text("\(value.wrappedValue, specifier: "%.1f") cm")
-                .monospacedDigit()
-                .frame(width: 80, alignment: .trailing)
+                .font(.title3.monospacedDigit())
+                .frame(width: 104)
+            step("Increase", "plus", by: 0.5)
         }
     }
 

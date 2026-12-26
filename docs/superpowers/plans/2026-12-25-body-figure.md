@@ -160,7 +160,16 @@ If only question 3 fails, that is not a no: the outline of the older body (Task 
 
 ---
 
-# Part 2: the real feature (not started until the owner says so)
+# Gate result, 2026-12-26
+
+First look, drawn in code: **almost**. Turning was smooth, but the changes looked unnatural and the figure did not look athletic. The owner chose approach A, the MakeHuman backup, and asked for minus and plus buttons instead of sliders. Second look, MakeHuman: **yes, build it into Almanac**.
+
+What this changes, and overrides below and in Part 1:
+- The body is MakeHuman's (CC0 shape files only, none of its AGPL code). `bake_body.py` turns them into one small file; `FigureBody` moves the skin until every tape reads the wanted size.
+- A size the body cannot take is refused, never drawn wrong. The athletic body looks pinched with a chest under 94 cm and fails under about 86, so smaller bodies need their own starting shape.
+- Numbers are changed with minus and plus buttons, not sliders. The date slider in the design stays.
+
+# Part 2: the real feature (go-ahead given 2026-12-26)
 
 Tasks 5–9 do not depend on how the figure is drawn. Tasks 10–13 do, and are re-read after the gate. Every task is test-first: write the named tests, see them fail, implement, see them pass, commit.
 
@@ -188,10 +197,10 @@ It also moves readings from custom points named "forearm" or "shoulders" (cm, an
 
 ### Task 7: The body on a date
 
-**Files:** Create `BodyFigure/FigureBody.swift`, `FigureHistory.swift`. Test `FigureHistoryTests.swift`.
+**Files:** Create `BodyFigure/FigureHistory.swift`. Test `FigureHistoryTests.swift`.
 
 **Consumes:** `FigureEstimator` (Task 8) through a closure, so this task does not wait for it.
-**Produces:** `FigureHistory(db:timeModel:estimate:)` with `days() -> [LogicalDay]` (days with a built-in reading, plus today), `body(on: LogicalDay, showSides: Bool) -> FigureBody`, and `differences(from:to:showSides:) -> [FigureDifference]`. Each `FigureBody` value is `.measured(cm, day)`, `.lastKnown(cm, day)` or `.estimated(cm)`. A difference is `.cm(Double)` or `.notMeasuredOnBothDates`.
+**Produces:** `FigureHistory(db:timeModel:estimate:)` with `days() -> [LogicalDay]` (days with a built-in reading, plus today), `body(on: LogicalDay, showSides: Bool) -> FigureReadings`, and `differences(from:to:showSides:) -> [FigureDifference]`. Each `FigureReadings` value is `.measured(cm, day)`, `.lastKnown(cm, day)` or `.estimated(cm)`. A difference is `.cm(Double)` or `.notMeasuredOnBothDates`.
 
 Rules: newest reading on or before the day wins. Per side, that is the newest among that side's and unsided readings; with one side only, both use it. Symmetrical is the average of the two.
 
@@ -227,10 +236,12 @@ Rules: the baseline is body fat when the type was last chosen or kept (28-day av
 
 ### Task 10: The full figure
 
-**Files:** Modify `FigureShape` (values per side) and `FigureMeshBuilder` (female shape, all nine parts). Test `FigureMeshTests.swift`.
+**Files:** Modify `Native/BodyFigureTest/Tools/bake_body.py` (move it to `tools/body-figure/`), `FigureBody.swift` (all nine parts, a value per side). Test `FigureMeshTests.swift`.
 
-- [ ] Tests: Task 1's exactness for all nine parts, both sexes, left ≠ right; `shouldersMeasureAroundTheArms` (tape over torso and both upper arms); `limbsDoNotPassThroughEachOther` at the typo-guard maximums.
-- [ ] Tune the female shape as in Task 3 and send the owner screenshots.
+- [ ] Bake one starting shape per sex and body type from MakeHuman's muscle and weight shapes, each with its own moves and tapes for all nine parts. A smaller frame covers chests under 94 cm.
+- [ ] Limb tapes are level cuts across the limb, not the floor, so an arm or leg reads as a tape held square to it.
+- [ ] Tests: exactness for all nine parts, both sexes, left and right different; `shouldersMeasureAroundTheArms`; `limbsDoNotPassThroughEachOther` at the largest sizes; `everyBodyTypeCoversTheSizesItIsEstimatedAt`; a size that cannot be drawn is refused and the screen says so.
+- [ ] Send the owner pictures of both sexes and all six body types before Task 11 uses them.
 
 ### Task 11: The figure on the Body circumferences screen
 
@@ -252,6 +263,6 @@ Rules: the baseline is body fat when the type was last chosen or kept (28-day av
 ### Task 13: Finish
 
 - [ ] Arabic for every new string; the screen in Arabic, right to left, and at the largest text size.
-- [ ] `CONTEXT.md`: Body figure, Body type, Estimated part, What if (definitions from the design; What if is marked as not in version 1). `docs/features/body-figure.md` and the status entry. Credit ANSUR II on the attributions page.
+- [ ] `CONTEXT.md`: Body figure, Body type, Estimated part, What if (definitions from the design; What if is marked as not in version 1). `docs/features/body-figure.md` and the status entry. Credit MakeHuman (CC0) and, if used, ANSUR II on the attributions page.
 - [ ] Delete `Native/BodyFigureTest/`.
 - [ ] Full `swift test`, app build with the untranslated-strings check, full UI tests. Then on the iPhone: smooth turning, and one real logged change seen on the figure.
