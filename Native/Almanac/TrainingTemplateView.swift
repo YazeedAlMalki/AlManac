@@ -291,15 +291,15 @@ private struct TemplateItemRow: Identifiable, Hashable {
         if let sets = draft.prescribedSets, let reps = draft.prescribedReps {
             parts.append("\(sets) × \(reps)")
         } else if let sets = draft.prescribedSets {
-            parts.append("\(sets) sets")
+            parts.append(String(localized: "\(sets) sets"))
         } else if let reps = draft.prescribedReps {
-            parts.append("\(reps) reps")
+            parts.append(String(localized: "\(reps) reps"))
         }
-        if let load = draft.prescribedLoadKg { parts.append("\(AlmanacNumber.compact(load)) kg") }
-        if let seconds = draft.prescribedDurationSeconds { parts.append("\(AlmanacNumber.compact(seconds)) s") }
-        if let meters = draft.prescribedDistanceMeters { parts.append("\(AlmanacNumber.compact(meters)) m") }
-        if let rounds = draft.prescribedRounds { parts.append("\(rounds) rounds") }
-        return parts.isEmpty ? "No numbers set" : parts.joined(separator: " · ")
+        if let load = draft.prescribedLoadKg { parts.append(String(localized: "\(AlmanacNumber.compact(load)) kg")) }
+        if let seconds = draft.prescribedDurationSeconds { parts.append(String(localized: "\(AlmanacNumber.compact(seconds)) s")) }
+        if let meters = draft.prescribedDistanceMeters { parts.append(String(localized: "\(AlmanacNumber.compact(meters)) m")) }
+        if let rounds = draft.prescribedRounds { parts.append(String(localized: "\(rounds) rounds")) }
+        return parts.isEmpty ? String(localized: "No numbers set") : parts.joined(separator: " · ")
     }
 }
 
@@ -365,7 +365,7 @@ private struct TemplateItemEditor: View {
         }
     }
 
-    private func field(_ title: String, text: Binding<String>, id: String) -> some View {
+    private func field(_ title: LocalizedStringKey, text: Binding<String>, id: String) -> some View {
         TextField(title, text: text)
             .keyboardType(.decimalPad)
             .accessibilityIdentifier(id)
