@@ -461,6 +461,9 @@ final class LaboratoryModel: ObservableObject {
             try AttributionAudit.assertAttributed(AttributionCatalog.bundledSourceIds)
             self.catalog = LabCatalogStore(db: db)
             self.db = db
+            // A Backups folder an earlier version made must also stay out of
+            // iCloud and computer backups. Never a reason not to open.
+            try? BackupService.prepareFolder(at: BackupView.backupsDirectory)
             let store = LabStore(db: db)
             self.store = store
             self.importJobs = LabImportJobStore(db: db)
