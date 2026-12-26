@@ -22,32 +22,37 @@ struct ExerciseProgressView: View {
     @ObservedObject var model: TrainingModel
     let exercise: ExerciseCatalogEntry
 
-    @State private var history: [ExerciseProgressPoint] = []
-    @State private var loaded = false
+    @State private var history = ExerciseHistory()
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: AlmanacMetrics.sectionGap) {
                 header
 
-                if !loaded {
-                    ProgressView("Loading history").frame(maxWidth: .infinity)
-                } else if history.isEmpty {
-                    emptyState
-                } else {
-                    ExerciseProgressGraphsView(db: model.database, exercise: exercise, history: history)
-                    figures
-                    AlmanacSectionHeader(title: String(localized: "Logged"), detail: String(localized: "\(history.count) sessions"))
-                    AlmanacCard {
-                        VStack(alignment: .leading, spacing: 0) {
-                            ForEach(Array(history.enumerated()), id: \.element.boutId) { index, point in
-                                row(point)
-                                if index < history.count - 1 {
-                                    AlmanacRule()
+                if history.readFailed {
+                    AlmanacProblemNote(text: String(localized: "Could not read this exercise's history."))
+                }
+
+                if let points = history.points {
+                    if points.isEmpty {
+                        emptyState
+                    } else {
+                        ExerciseProgressGraphsView(db: model.database, exercise: exercise, history: points)
+                        figures
+                        AlmanacSectionHeader(title: String(localized: "Logged"), detail: String(localized: "\(history.sessionCount) sessions"))
+                        AlmanacCard {
+                            VStack(alignment: .leading, spacing: 0) {
+                                ForEach(Array(points.enumerated()), id: \.element.boutId) { index, point in
+                                    row(point)
+                                    if index < points.count - 1 {
+                                        AlmanacRule()
+                                    }
                                 }
                             }
                         }
                     }
+                } else if !history.readFailed {
+                    ProgressView("Loading history").frame(maxWidth: .infinity)
                 }
             }
             .frame(maxWidth: AlmanacMetrics.contentWidth, alignment: .leading)
@@ -65,8 +70,7 @@ struct ExerciseProgressView: View {
     }
 
     private func load() {
-        history = model.progress(for: exercise.id)
-        loaded = true
+        history.read { try model.progress(for: exercise.id) }
     }
 
     // MARK: - Pieces
@@ -111,7 +115,7 @@ struct ExerciseProgressView: View {
     }
 
     private var loadSeries: [LoadPoint] {
-        history.compactMap { point in
+        (history.points ?? []).compactMap { point in
             guard let load = point.actualLoadKg else { return nil }
             return LoadPoint(id: point.boutId, date: point.date, loadKg: load)
         }
@@ -160,7 +164,7 @@ struct ExerciseProgressView: View {
     }
 
     private var tonnageSeries: [TonnagePoint] {
-        history.compactMap { point in
+        (history.points ?? []).compactMap { point in
             guard let load = point.actualLoadKg,
                   let sets = point.actualSets,
                   let reps = point.actualReps else { return nil }

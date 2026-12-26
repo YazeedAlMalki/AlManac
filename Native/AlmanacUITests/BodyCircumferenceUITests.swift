@@ -70,6 +70,7 @@ final class BodyCircumferenceUITests: XCTestCase {
         let delete = app.buttons["Delete"]
         XCTAssertTrue(delete.waitForExistence(timeout: 5), "a manual row must offer deletion")
         delete.tap()
+        XCTAssertTrue(app.confirmDeletion(), "the delete was not confirmed")
         // Waited for: the row animates out, and a read straight after the tap
         // still found it (2026-11-03, 1 of 6).
         XCTAssertTrue(app.waitUntil(timeout: 5) { !app.staticTexts[noteText].exists },

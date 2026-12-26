@@ -331,10 +331,15 @@ final class OwnerRequestedFeaturesUITests: XCTestCase {
         openPickerFromTheLogForm()
         chooseBySearch(loaded)
         let volume = app.staticTexts["Volume"]
-        // Its label also reads out the row's texts, so only the start is fixed.
         let load = app.steppers.matching(NSPredicate(format: "label BEGINSWITH 'Load'")).firstMatch
         XCTAssertTrue(app.reveal(load), "\(loaded) offers no load")
-        load.buttons["Increment"].tap()
+        // What VoiceOver says: the name once, and the amount only as the value.
+        XCTAssertEqual(load.label, "Load")
+        XCTAssertFalse(app.staticTexts["—"].exists, "an unset load is read out a second time, as a dash")
+        XCTAssertFalse(app.staticTexts["Load"].exists, "the load's name is read out a second time")
+        // The control is one element to VoiceOver, so its "+" has no element of
+        // its own: tap where it is drawn, at the end of the row.
+        load.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
         XCTAssertTrue(volume.waitForExistence(timeout: 5), "a load does not show a volume")
         XCTAssertEqual(load.value as? String, "1 kilograms")
 
@@ -933,13 +938,15 @@ final class OwnerRequestedFeaturesUITests: XCTestCase {
         XCTAssertTrue(form.waitForNonExistence(timeout: 5), "the log form did not close with \(button)")
     }
 
-    /// The open exercise's page has `count` bouts, in its list and in its graph
-    /// of reps, which reads them for itself.
+    /// The open exercise's page has `count` bouts in its graph of reps, which
+    /// reads them for itself. All were logged today, into one session, which is
+    /// what the heading over the list counts.
     private func assertTheExercisePageCounts(_ count: Int) {
-        XCTAssertTrue(app.staticTexts[count == 1 ? "1 session" : "\(count) sessions"].waitForExistence(timeout: 5),
-                      "the page's list does not show \(count) logged")
         XCTAssertTrue(app.staticTexts["\(count) logged"].waitForExistence(timeout: 5),
                       "the page's graph does not show \(count) logged")
+        XCTAssertTrue(app.staticTexts["1 session"].waitForExistence(timeout: 5),
+                      "\(count) logged on one day are not headed as one session: "
+                      + "\(app.staticTexts.allElementsBoundByIndex.map(\.label))")
     }
 
     /// Deletes today's bouts of `names` on the Training screen. Without
