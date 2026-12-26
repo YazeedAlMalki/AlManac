@@ -314,7 +314,9 @@ jobs:
       - name: Test
         run: |
           set -euo pipefail
-          xcodebuild test \
+          # TEST_RUNNER_CI reaches the tests as CI: this simulator starts empty, so
+          # a test that may skip on a well-used one must fail here instead.
+          TEST_RUNNER_CI=true xcodebuild test \
             -project Native/Almanac.xcodeproj \
             -scheme Almanac \
             -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}" \
