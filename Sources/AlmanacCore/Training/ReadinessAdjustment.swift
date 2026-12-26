@@ -327,7 +327,7 @@ public enum ReadinessAdjustment {
     /// The floor is what makes a 0.85 factor on one set mean "one set" instead of
     /// "no session": doing less has to mean doing some.
     private static func scaledCount(_ value: Double, by factor: Double) -> Int {
-        max(1, Int(floor(value * factor)))
+        max(1, Int(saturating: floor(value * factor)))
     }
 
     /// Never rounds **up**. Rounding up is the one thing this whole table cannot

@@ -242,8 +242,9 @@ public struct GoalTargetBuilder {
         // A negative target is a sign the assumptions are wrong, not a number to
         // store. Someone who is told to eat minus 300 kcal deserves an error, and
         // a card showing "-300" is not it.
+        // Nor is one too large to hold: `nil`, where `Int(_:)` would stop the app.
         guard target > 0 else { return nil }
-        return Int(target.rounded())
+        return Int(exactly: target.rounded())
     }
 
     /// The suggested daily fluid, from the standard 35 mL/kg. A *suggestion*: the

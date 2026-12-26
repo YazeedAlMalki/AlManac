@@ -11,8 +11,11 @@ public struct BodyMeasurementHealthBridge: HealthSampleWriting, Sendable {
     public func apply(_ changeSet: HealthChangeSet, in db: Database) throws -> HealthApplyCounts {
         var inserted = 0, updated = 0, deleted = 0
         for sample in changeSet.added where sample.domain == .waistCircumference {
-            guard let value = sample.value, value.isFinite, value > 0,
-                  sample.unit == "cm", !sample.externalID.isEmpty else {
+            // A size nobody can have is skipped: an error would roll back the page
+            // and stop waist syncing at that sample for good. (Audit finding S-24.)
+            guard let value = sample.value, value.isFinite, value > 0 else { continue }
+            // A wrong unit or a missing id is this app's own provider at fault.
+            guard sample.unit == "cm", !sample.externalID.isEmpty else {
                 throw BodyMeasurementError.invalidValue
             }
             let existing = try db.query("SELECT source FROM body_measurement WHERE source_identifier = ?;",

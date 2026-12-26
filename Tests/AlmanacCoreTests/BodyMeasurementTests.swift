@@ -140,7 +140,9 @@ struct BodyMeasurementTests {
                                      healthDomain: .waistCircumference)
         provider.enqueue(.init(added: [waist("good")], deletedExternalIDs: [], nextAnchor: [1]), for: .waistCircumference)
         try await sync.syncOnce()
-        provider.enqueue(.init(added: [waist("another"), waist("bad", value: .nan)],
+        let wrongUnit = HealthSample(externalID: "bad", domain: .waistCircumference, start: date, end: date,
+                                     value: 33, unit: "in")
+        provider.enqueue(.init(added: [waist("another"), wrongUnit],
                                deletedExternalIDs: [], nextAnchor: [2]), for: .waistCircumference)
         await #expect(throws: BodyMeasurementError.invalidValue) { try await sync.syncOnce() }
         #expect(try sync.currentAnchor() == [1])

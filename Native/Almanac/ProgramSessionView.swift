@@ -435,12 +435,12 @@ struct ProgramSessionView: View {
                 get: { slot.log.actualDurationSeconds ?? 0 },
                 set: { value in update(slot.slot) { $0.actualDurationSeconds = value } }),
                 in: 0...1800, step: 5) {
-                Text(slot.log.actualDurationSeconds.map { String(localized: "\(Int($0)) s") } ?? "—")
+                Text(slot.log.actualDurationSeconds.map { String(localized: "\(Int(saturating: $0)) s") } ?? "—")
                     .font(AlmanacTypography.font(.data).monospacedDigit())
             }
             .labelsHidden()
             .accessibilityLabel("Duration")
-            .accessibilityValue(slot.log.actualDurationSeconds.map { "\(Int($0)) seconds" } ?? String(localized: "Not set"))
+            .accessibilityValue(slot.log.actualDurationSeconds.map { "\(Int(saturating: $0)) seconds" } ?? String(localized: "Not set"))
         }
         .frame(minHeight: AlmanacMetrics.minimumControl / 2)
     }
@@ -639,7 +639,7 @@ struct ProgramSessionView: View {
             parts.append(String(localized: "\(sets) sets"))
         }
         if let load = log.actualLoadKg, load > 0 { parts.append(String(localized: "@ \(AlmanacNumber.compact(load)) kg")) }
-        if let duration = log.actualDurationSeconds, duration > 0 { parts.append(String(localized: "\(Int(duration)) s")) }
+        if let duration = log.actualDurationSeconds, duration > 0 { parts.append(String(localized: "\(Int(saturating: duration)) s")) }
         return parts.isEmpty ? String(localized: "Not recorded") : parts.joined(separator: " ")
     }
 

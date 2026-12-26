@@ -84,7 +84,7 @@ struct WaterWidgetView: View {
                 if let goal = entry.goal, goal > 0 {
                     ProgressView(value: min(entry.total / goal, 1))
                         .tint(.teal)
-                    Text("of \(Int(goal)) ml goal")
+                    Text("of \(Int(saturating: goal)) ml goal")
                         .font(.caption2).foregroundStyle(.secondary)
                 }
                 Button(intent: LogWaterIntent()) {
@@ -98,6 +98,6 @@ struct WaterWidgetView: View {
     }
 
     private var totalText: String {
-        String(localized: "\(Int(entry.total.rounded())) ml")
+        String(localized: "\(Int(saturating: entry.total.rounded())) ml")
     }
 }
