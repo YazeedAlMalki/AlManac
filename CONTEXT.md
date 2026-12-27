@@ -1366,6 +1366,10 @@ calls has been confirmed.**
   branch merges the one before it, so its checks run on the exact tree `master`
   will hold after the merge. Nothing merges until its own checks are green.
   *Overrule by:* asking for one pull request at a time.
+- **Deleting an exercise from today names that exercise.** The question said the
+  whole session and every exercise in it would go, but only the one row does.
+  The Arabic is an unreviewed draft. *Overrule by:* the confirmation in
+  `TrainingDashboardView`.
 
 ### Finishing the body figure (2026-12-27)
 
