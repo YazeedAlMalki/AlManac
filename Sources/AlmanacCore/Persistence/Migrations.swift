@@ -124,7 +124,8 @@ public enum AlmanacMigrations {
         Migration068_ProfileEmail.self,
         Migration069_SavedShiftPatterns.self,
         Migration070_NightRuns.self,
-        Migration071_VitalsDayIndexes.self
+        Migration071_VitalsDayIndexes.self,
+        Migration072_BodyFigure.self
         // Technical Spec v1.0 was recovered on 2026-09-15 (see Migration014's
         // header). 014 transcribes the fourteen §5 tables Slice 2 needs, which
         // collide with nothing already here. Four spec tables DO collide with

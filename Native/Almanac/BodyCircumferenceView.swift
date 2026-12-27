@@ -6,14 +6,16 @@ import AlmanacCore
 struct BodyCircumferenceView: View {
     let db: Database
     @ObservedObject var healthModel: HealthModel
+    let notificationModel: NotificationModel
     @State private var entries: [BodyMeasurement] = []
+    @State private var refresh = 0
     @State private var adding = false
     @State private var editing: BodyMeasurement?
     @State private var error: String?
     @State private var pendingDelete: BodyMeasurement?
 
     var body: some View {
-        List {
+        BodyFigureView(db: db, refresh: refresh, onLogged: saved) {
             Button("Log circumference") { adding = true }
             // One row, not the list of points: the points and their charts are
             // their own screen, so this screen's recent entries stay where a
@@ -27,25 +29,14 @@ struct BodyCircumferenceView: View {
             Text("Centimeters only. Waist can sync with Apple Health; other points are manual.")
             if let problem = healthModel.problem { Text(problem) }
             Section("Recent entries") {
-                ForEach(entries) { entry in
-                    VStack(alignment: .leading) {
-                        Text("\(entry.measurementType.rawValue.capitalized)\(entry.side.map { " · " + $0.rawValue } ?? ""): \(entry.valueCm.formatted()) cm")
-                        Text(entry.measuredAt.almanacFormatted(date: .abbreviated, time: .shortened))
-                        if entry.source == .healthkit { Text("Synced from Health") }
-                        if let note = entry.note { Text(note) }
+                ForEach(entries.prefix(3)) { entry in
+                    CircumferenceEntryRow(entry: entry, onEdit: { editing = entry }, onDelete: { pendingDelete = entry })
+                }
+                if entries.count > 3 {
+                    NavigationLink("See all") {
+                        AllCircumferencesView(db: db, onChanged: saved)
                     }
-                    .swipeActions {
-                        if entry.source == .manual {
-                            Button("Delete", role: .destructive) { pendingDelete = entry }
-                            Button("Edit") { editing = entry }
-                        }
-                    }
-                    .contextMenu {
-                        if entry.source == .manual {
-                            Button("Edit") { editing = entry }
-                            Button("Delete", role: .destructive) { pendingDelete = entry }
-                        }
-                    }
+                    .accessibilityIdentifier("circumference-see-all")
                 }
             }
         }
@@ -58,39 +49,85 @@ struct BodyCircumferenceView: View {
         .sheet(item: $editing) { entry in
             CircumferenceEditor(db: db, entry: entry, onSaved: saved)
         }
-        // A circumference is a measurement someone took. Removing it used to
-        // happen on the first tap of a swipe, with no way back.
-        .almanacDestructiveConfirmation(
-            pendingDelete.map { String(localized: "Delete this \($0.measurementType.rawValue.lowercased()) reading?") } ?? "",
-            message: String(localized: "It is removed from Almanac. A copy already sent to Apple Health is left as it was."),
-            isPresented: Binding(
-                get: { pendingDelete != nil },
-                set: { if !$0 { pendingDelete = nil } }
-            ),
-            confirmTitle: String(localized: "Delete"),
-            perform: { if let entry = pendingDelete { delete(entry); pendingDelete = nil } }
-        )
+        .confirmsCircumferenceDelete($pendingDelete, perform: delete)
         .editorError($error)
     }
 
     private func reload() {
-        do { entries = try BodyMeasurementStore(db: db).recentEntries() }
+        do { entries = try BodyMeasurementStore(db: db).recentEntries(limit: 4) }
         catch { self.error = error.localizedDescription }
+        refresh += 1
     }
 
     private func saved() {
         reload()
-        Task { await healthModel.syncNow(); reload() }
+        Task {
+            await remind()
+            await healthModel.syncNow()
+            reload()
+        }
     }
 
+    /// The measuring reminder counts from the last reading, so it is moved now:
+    /// whoever stops opening the app is the person it is for, and the next pass
+    /// would only come when they open it again.
+    private func remind() async { await notificationModel.reconcileNotifications() }
+
     private func delete(_ entry: BodyMeasurement) {
-        do { try BodyMeasurementStore(db: db).delete(id: entry.id); reload() }
-        catch { self.error = error.localizedDescription }
+        do {
+            try BodyMeasurementStore(db: db).delete(id: entry.id)
+            reload()
+            Task { await remind() }
+        } catch { self.error = error.localizedDescription }
+    }
+}
+
+/// One reading, with edit and delete for the ones typed in here.
+@MainActor
+struct CircumferenceEntryRow: View {
+    let entry: BodyMeasurement
+    let onEdit: () -> Void
+    let onDelete: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading) {
+            Text("\(entry.measurementType.title)\(entry.side.map { " · " + $0.rawValue } ?? ""): \(entry.valueCm.formatted()) cm")
+            Text(entry.measuredAt.almanacFormatted(date: .abbreviated, time: .shortened))
+            if entry.source == .healthkit { Text("Synced from Health") }
+            if let note = entry.note { Text(note) }
+        }
+        .swipeActions {
+            if entry.source == .manual {
+                Button("Delete", role: .destructive, action: onDelete)
+                Button("Edit", action: onEdit)
+            }
+        }
+        .contextMenu {
+            if entry.source == .manual {
+                Button("Edit", action: onEdit)
+                Button("Delete", role: .destructive, action: onDelete)
+            }
+        }
+    }
+}
+
+extension View {
+    /// A circumference is a measurement someone took, so every screen that lists
+    /// readings asks before removing one.
+    func confirmsCircumferenceDelete(_ pending: Binding<BodyMeasurement?>,
+                                     perform: @escaping (BodyMeasurement) -> Void) -> some View {
+        almanacDestructiveConfirmation(
+            pending.wrappedValue.map { String(localized: "Delete this \($0.measurementType.title.lowercased()) reading?") } ?? "",
+            message: String(localized: "It is removed from Almanac. A copy already sent to Apple Health is left as it was."),
+            isPresented: Binding(get: { pending.wrappedValue != nil }, set: { if !$0 { pending.wrappedValue = nil } }),
+            confirmTitle: String(localized: "Delete"),
+            perform: { if let entry = pending.wrappedValue { perform(entry); pending.wrappedValue = nil } }
+        )
     }
 }
 
 @MainActor
-private struct CircumferenceEditor: View {
+struct CircumferenceEditor: View {
     let db: Database
     let entry: BodyMeasurement?
     let onSaved: () -> Void
@@ -114,7 +151,7 @@ private struct CircumferenceEditor: View {
         NavigationStack {
             Form {
                 if let entry {
-                    Text("\(entry.measurementType.rawValue.capitalized)\(entry.side.map { " · " + $0.rawValue } ?? "")")
+                    Text("\(entry.measurementType.title)\(entry.side.map { " · " + $0.rawValue } ?? "")")
                     Text("Corrections and deletions here do not change previously exported Apple Health samples.")
                 } else if loaded && points.isEmpty {
                     // Every built-in hidden and no point of the owner's own:
@@ -234,7 +271,7 @@ struct CircumferencePointsView: View {
                 Text("Hiding a point keeps its readings. Owner points are in centimetres and have no sides.")
             }
             Section("Add a point") {
-                TextField("Name, for example forearm", text: $newName)
+                TextField("Name, for example wrist", text: $newName)
                     .accessibilityIdentifier("circumference-new-point")
                 Button("Add point") { add() }
                     .disabled(newName.trimmingCharacters(in: .whitespaces).isEmpty)
@@ -242,7 +279,7 @@ struct CircumferencePointsView: View {
             }
             Section("Built-in points") {
                 ForEach(BodyMeasurementType.allCases, id: \.self) { type in
-                    Toggle(type.rawValue.capitalized, isOn: Binding(
+                    Toggle(type.title, isOn: Binding(
                         get: { !hidden.contains(type) },
                         set: { setShown(type, $0) }))
                     .accessibilityIdentifier("circumference-show-\(type.rawValue)")

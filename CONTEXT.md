@@ -1278,6 +1278,39 @@ Choices made in building it. **None of these has been confirmed.**
   changing back shows it again. *Overrule by:* `BoutActuals.shown(for:)`.
 - **The new Arabic strings are drafts**, not reviewed by a native speaker.
 
+### Body figure (2026-12-26)
+
+**Body figure**:
+The grey, headless body on the Body circumferences screen, drawn from the
+person's own readings on a chosen date. An estimate, never a picture of them.
+_Avoid_: avatar, model, scan, mannequin
+
+**Body type**:
+One of six starting shapes (lean, average, muscular, skinny fat, higher body
+fat, much higher body fat) the person picks. It shapes only the parts they have
+not measured, and changes only when they choose.
+_Avoid_: somatotype, build
+
+**Estimated part**:
+A part never measured by the chosen date, guessed from sex, height, weight and
+body type. Drawn lighter grey and called "Estimated". Not a **Last measured**
+part, which is an earlier reading still in use.
+_Avoid_: predicted, calculated, default
+
+**What if**:
+A preview of a body the person does not have yet. **Not in version 1.**
+_Avoid_: goal body, simulation
+
+Choices made while building it (details in `docs/features/body-figure.md`):
+
+- **The three-month reminder is planned at once**, not held to the planner's 48
+  hours, or it would never reach someone who stopped opening the app.
+  *Overrule by:* `NotificationPlanner.circumferenceReminder`.
+- **The older body is a line drawn over the picture**, so it still shows where
+  it was smaller than today's.
+- **Tapping one side of the figure with side tracking off logs one reading for
+  both sides**, and the sheet says so.
+
 ### Weighing
 
 **Meter fraction**:
@@ -1306,3 +1339,17 @@ calls has been confirmed.**
   whole session and every exercise in it would go, but only the one row does.
   The Arabic is an unreviewed draft. *Overrule by:* the confirmation in
   `TrainingDashboardView`.
+
+### Finishing the body figure (2026-12-27)
+
+The owner approved merging it once every check passes. **None of these build
+calls has been confirmed.**
+
+- **Setup answers are saved together or not at all** (`BodyFigureStore.completeSetup`).
+  Before, a failure on a later answer kept the earlier ones, so setup reopened
+  asking for less than it had failed to save. *Overrule by:* taking the
+  transaction out of `completeSetup`.
+- **Every screen that lists circumference readings asks before deleting one.**
+  PR #30 added the question to Body circumferences; the new "See all" screen
+  deleted at once. Both now share `confirmsCircumferenceDelete`. *Overrule by:*
+  `AllCircumferencesView`.

@@ -307,7 +307,7 @@ struct AlmanacApp: App {
             }
         case .bodyCircumference:
             if let db = model.db {
-                BodyCircumferenceView(db: db, healthModel: healthModel)
+                BodyCircumferenceView(db: db, healthModel: healthModel, notificationModel: notificationModel)
             }
         case .bodyComposition:
             MeasurementsView(db: model.db, trackingModel: trackingModel)
@@ -516,6 +516,10 @@ final class LaboratoryModel: ObservableObject {
             // database is shared across runs, so a UI test names the schedule
             // it starts from. See `ShiftSeedPlan`.
             if let plan = ShiftSeedPlan.fromLaunchArguments(ProcessInfo.processInfo.arguments) {
+                try plan.apply(into: db, now: Date(), timeModel: TimeModel(timeZone: .current))
+            }
+            // Same two gates, for the body figure. See `FigureSeedPlan`.
+            if let plan = FigureSeedPlan.fromLaunchArguments(ProcessInfo.processInfo.arguments) {
                 try plan.apply(into: db, now: Date(), timeModel: TimeModel(timeZone: .current))
             }
             // Same two gates: a UI test asks to see "Which fasts do you keep?"

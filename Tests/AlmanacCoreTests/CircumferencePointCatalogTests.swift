@@ -3,7 +3,7 @@ import Foundation
 @testable import AlmanacCore
 
 /// BRD §6.6: custom circumference measurements are owner-priority,
-/// "user-definable, charted". The seven built-in points stop being a fixed list:
+/// "user-definable, charted". The built-in points stop being a fixed list:
 /// the owner hides the ones they do not measure and adds their own, and every
 /// point has a series to chart. Tested at `CircumferencePointCatalog`, the seam
 /// the circumference screen calls.
@@ -14,7 +14,7 @@ struct CircumferencePointCatalogTests {
 
     private func at(_ text: String) -> Date { ISO8601DateFormatter().date(from: text)! }
 
-    @Test("With nothing chosen, the seven built-in points are offered in their usual order")
+    @Test("With nothing chosen, the built-in points are offered in their usual order")
     func defaults() throws {
         #expect(try catalog.points() == BodyMeasurementType.allCases.map(CircumferencePoint.builtIn))
     }
@@ -42,21 +42,22 @@ struct CircumferencePointCatalogTests {
 
     @Test("An owner point is added in centimetres and offered after the built-ins")
     func addOwnerPoint() throws {
-        let point = try catalog.addPoint(name: "  Forearm ")
+        let point = try catalog.addPoint(name: "  Wrist ")
         guard case let .owner(id, name) = point else {
             Issue.record("expected an owner point, got \(point)")
             return
         }
-        #expect(name == "Forearm")
+        #expect(name == "Wrist")
         #expect(try CustomMeasurementStore(db: db).definition(id: id)?.unit == "cm")
         #expect(try catalog.points().last == point)
     }
 
     @Test("A point cannot be added twice, or under a built-in's name, or with no name")
     func duplicateNames() throws {
-        _ = try catalog.addPoint(name: "Forearm")
-        #expect(throws: CircumferencePointError.duplicateName) { try catalog.addPoint(name: "forearm") }
+        _ = try catalog.addPoint(name: "Wrist")
+        #expect(throws: CircumferencePointError.duplicateName) { try catalog.addPoint(name: "wrist") }
         #expect(throws: CircumferencePointError.duplicateName) { try catalog.addPoint(name: "Waist") }
+        #expect(throws: CircumferencePointError.duplicateName) { try catalog.addPoint(name: "Forearm") }
         #expect(throws: CircumferencePointError.emptyName) { try catalog.addPoint(name: "   ") }
     }
 
@@ -83,7 +84,7 @@ struct CircumferencePointCatalogTests {
 
     @Test("An owner point's series is its own log, oldest first, bounded by the range")
     func ownerSeries() throws {
-        let point = try catalog.addPoint(name: "Forearm")
+        let point = try catalog.addPoint(name: "Wrist")
         guard case let .owner(id, _) = point else { return }
         let custom = CustomMeasurementStore(db: db)
         try custom.log(CustomMeasurementLogDraft(definitionId: id, value: 29, timestamp: at("2026-10-12T08:00:00Z")),
@@ -103,7 +104,7 @@ struct CircumferencePointCatalogTests {
     @Test("Logging to a point goes to the right store")
     func logToPoint() throws {
         try catalog.log(to: .builtIn(.waist), valueCm: 84, at: at("2026-10-14T08:00:00Z"))
-        let owner = try catalog.addPoint(name: "Forearm")
+        let owner = try catalog.addPoint(name: "Wrist")
         try catalog.log(to: owner, valueCm: 29, at: at("2026-10-14T08:00:00Z"))
         let range = (at("2026-10-01T00:00:00Z"), at("2026-11-01T00:00:00Z"))
         #expect(try catalog.series(for: .builtIn(.waist), from: range.0, to: range.1).flatMap(\.values).map(\.value) == [84])
