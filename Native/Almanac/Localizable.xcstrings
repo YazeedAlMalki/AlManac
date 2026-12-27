@@ -13891,16 +13891,6 @@
         }
       }
     },
-    "Delete %lld sessions?": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "أتحذف %lld من الجلسات؟"
-          }
-        }
-      }
-    },
     "Delete the %@ %@ reading?": {
       "localizations": {
         "ar": {
@@ -13957,26 +13947,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "أتحذف هذا السجل؟"
-          }
-        }
-      }
-    },
-    "Delete this session?": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "أتحذف هذه الجلسة؟"
-          }
-        }
-      }
-    },
-    "Every exercise logged in it is removed, and today's load is recalculated without it.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يُحذف كل تمرين سُجّل فيها، ويُعاد حساب حمل اليوم من دونها."
           }
         }
       }
@@ -15787,6 +15757,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "تغيّر إشعار الخصوصية"
+          }
+        }
+      }
+    },
+    "Only this exercise is removed, and today's load is recalculated without it.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُحذف هذا التمرين وحده، ويُعاد حساب حمل اليوم من دونه."
           }
         }
       }
