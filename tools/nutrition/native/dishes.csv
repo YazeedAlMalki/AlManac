@@ -14,3 +14,18 @@ saleeg,Saleeg (rice in milk and broth with chicken),سليق,saleeg,cooked,2300,
 harees,Harees (wheat and lamb porridge),هريس,harees,cooked,2000,,,Durum wholewheat stands in for harees wheat; about 2 L water added and 800 g lost to long simmering
 shish-tawook,Shish tawook (grilled chicken skewers),شيش طاووق,shish tawook,cooked,588,,,Chicken weighed grilled; only the marinade that stays on is counted
 luqaimat,Luqaimat with honey,لقيمات بالعسل,luqaimat,cooked,620,,,Honey stands in for date syrup (none in a shippable source); about half the batter water lost and 80 g oil absorbed in frying
+chicken-mandi,Chicken mandi,مندي دجاج,mandi dajaj,cooked,2310,,,Chicken weighed roasted and rice weighed cooked; onion weighed raw and loses about 50 g
+lamb-machboos,Lamb machboos,مجبوس لحم,machboos laham,cooked,2560,,,"Lamb and rice weighed cooked; vegetables weighed raw and lose about 125 g; no dried lime in CIQUAL, so it is left out"
+maqluba,Maqluba (upside-down rice with chicken and aubergine),مقلوبة,maqluba,cooked,2817,,,"Chicken, rice, aubergine and cauliflower weighed cooked, so the yield is the components' sum; 70 g oil absorbed frying the vegetables"
+thareed,Thareed (lamb and vegetable stew over bread),ثريد,thareed,cooked,3000,,,"Lamb, potato, carrot and courgette weighed cooked; about 1 L of broth added, 260 g lost to simmering; pita stands for thin regag bread"
+margoog,Margoog (dough and lamb stew),مرقوق,margoog,cooked,2660,,,"Dough from brown wheat flour; lamb, courgette, pumpkin and aubergine weighed cooked; about 1.1 L water added for dough and broth, 250 g lost to simmering"
+kibbeh,Fried kibbeh (bulgur and beef),كبة مقلية,kibbeh maqliya,cooked,1180,,,Bulgur soaked (250 g water taken up); beef and onion weighed raw; about 20 % of the wet mix lost in frying; 80 g oil absorbed
+musakhan,Musakhan (chicken with onions on flatbread),مسخن,musakhan,cooked,1971,,,"Chicken and onion weighed cooked, so the yield is the components' sum; no sumac in CIQUAL, so it is left out; pita stands for taboon bread"
+mutabbaq,"Mutabbaq (pan-fried pastry with beef, egg and leek)",مطبق,mutabbaq,cooked,1130,,,Beef weighed cooked; dough takes 160 g water; about 230 g lost in the filling and in the pan; 70 g oil in the dough and absorbed
+molokhia-chicken,Molokhia with chicken,ملوخية بالدجاج,mulukhiyah bil dajaj,cooked,1750,,,"Dried leaves; chicken weighed cooked; about 1.2 L broth added, 180 g lost to simmering; CIQUAL's molokhia dish is an oil-rich beef version, so not used as a benchmark"
+okra-stew,Okra stew with lamb,بامية باللحم,bamia bil laham,cooked,1780,,,Okra and lamb weighed cooked; about 400 g water added and 200 g lost to simmering
+kofta,Grilled kofta (beef and parsley skewers),كفتة مشوية,kofta mashwiya,cooked,560,,ciqual:25221,Beef and onion weighed raw; about 28 % of the raw weight lost on the grill
+koshari,"Koshari (rice, lentils and pasta with tomato sauce)",كشري,koshari,cooked,1770,,,"Rice, pasta, lentils and chickpeas weighed cooked; onions and tomatoes weighed raw and lose about 350 g"
+basbousa,Basbousa (semolina cake in syrup),بسبوسة,basbousa,cooked,1270,,,Syrup made with 200 g water; about 180 g water lost in baking and boiling the syrup
+chickpea-fatteh,"Chickpea fatteh (chickpeas, yogurt and toasted bread)",فتة حمص,fattet hummus,cooked,1390,,,Chickpeas weighed cooked; bread weighed before toasting and loses about 40 g
+sayadieh,Sayadieh (fish with browned-onion rice),صيادية سمك,sayadieh,cooked,2410,,,Fish and rice weighed cooked; onions weighed raw and lose about 260 g browning

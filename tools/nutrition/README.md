@@ -15,7 +15,7 @@ references below (§n) point there.
 | ANSES-CIQUAL 2025 | `ciqual` | B | All 3,484 foods |
 | CoFID 2021 | `cofid` | B | All 2,887 rows of `1.3 Proximates` |
 | AFCD Release 3 | `afcd` | C | All 1,588 foods, per 100 g and (213 liquids) per 100 mL. **Never ships**: FSANZ's Data User Licence Agreement is based on CC BY-SA 3.0 AU, which is share-alike (`docs/adr/0002`). `all` skips it; `union` withholds it; `union --all-groups` keeps it for local research and `bundle` then refuses. |
-| Almanac-native | `almanac` | N | Regional dishes authored in `native/*.csv` (15 so far); see "Almanac-native dishes" |
+| Almanac-native | `almanac` | N | Regional dishes authored in `native/*.csv` (30); see "Almanac-native dishes" |
 
 Canonical nutrients are only what calorie calculation needs (energy, protein,
 fat, carbohydrate, fibre, alcohol). The dictionary splits some of these into
@@ -282,6 +282,9 @@ neutral words — `NEUTRAL` — whose nutrient profiles agree within
 beyond the tolerance are listed as conflicts; both stay. The record is the
 USDA member if any (Foundation, SR Legacy, FNDDS), then CoFID, CIQUAL, AFCD.
 `almanac:` dishes are never merged. Re-run `merge` after every `bundle`.
+After `rebuild_from_bundle.py`, pass `--bundle` with the shipped
+`almanac.sqlite`: without it `merge` reads the lake's older build, and
+`food-merges.json` then carries that file's hash.
 
 ## Energy: stored vs calculated
 
