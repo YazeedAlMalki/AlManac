@@ -324,7 +324,7 @@ App never assumes: sleeps at night, wakes morning, readiness is fixed-morning, l
 
 *Supersedes the badge-based Monthly Achievement Calendar (BRD ≤ v1.5). Same concept (per-day achievement/completion tracking), reimplemented as rings.*
 
-**Open dependency (separate spec, TBD):** **Diet Profile** — user-selected/configured diet type (keto, balanced/standard, low-carb, high-protein, custom, etc.), each with its own macro/calorie target definition. The Nutrition ring reads its targets from this profile. The profile system is out of scope here and needs its own spec pass before the Nutrition ring's target logic can be fully implemented.
+**Dependency, met 2026-12-27 (`docs/features/diet-profile.md`):** **Diet Profile** — user-selected/configured diet type (keto, balanced/standard, low-carb, high-protein, custom, etc.), each with its own macro/calorie target definition. The Nutrition ring reads its targets from this profile. The profile system is out of scope here and needs its own spec pass before the Nutrition ring's target logic can be fully implemented.
 **Parked (not in scope):** Daily Statements banner (Home screen, book- and user-attributed quotes). Revisit separately once statement source content is ready.
 
 **Location:** Home screen, alongside readiness/dashboard content (§6.15).
@@ -348,7 +348,7 @@ App never assumes: sleeps at night, wakes morning, readiness is fixed-morning, l
     - **Mess:** outside the band significantly (primarily over-target); rendered in a deliberately negative/"disgusting" color.
   - **Overall state = worst state among the 5 values** (worst-case-wins, not an average). E.g. protein "hit" + fat "mess" → ring renders "mess," driven by fat.
   - **Tap-through:** tapping the ring (or the day, consistent with the calendar's tap interaction) reveals the per-value breakdown: which value(s) drove the displayed state and each value's individual status.
-  - **Still undefined (needs Diet Profile spec):** actual hit/off/mess thresholds per value (e.g. % deviation bands), and how they vary by diet type (e.g. keto carb tolerance vs. balanced).
+  - **Limits (owner, 2026-12-27):** the user sets two percentages in Settings, hit and off; anything beyond off is mess. Almanac suggests no numbers. Until they are set there is no Nutrition ring, it is left out of the all-rings-closed check, and one line leads to the setting. Past days keep the limits in force then. Targets and the side that counts come from `docs/features/diet-profile.md`.
 - **Digestion ring:** separate, **toggle-controlled in Settings** (on/off), visually distinct from the three core rings. **Fill condition explicitly undecided and not gated on anything.** There is no universal daily bowel-movement target, since normal ranges vary by individual; the ring needs its own definition later and does not block this section. The §6.3 clinician-review requirement for digestion advisory content stands independently and is unaffected.
 - **All-rings-closed state:** when every enabled ring is in its best state (hydration + training filled, nutrition "hit," digestion if enabled in its eventual best state), the day cell renders a distinct "golden/shiny" treatment. This is the direct replacement for the former `perfect_log` badge.
 - **Accessibility (§6.20):** ring state never relies on color alone. Each state (hit/off/mess, filled/unfilled) needs a non-color indicator (fill proportion/shape/pattern, VoiceOver label naming the state).

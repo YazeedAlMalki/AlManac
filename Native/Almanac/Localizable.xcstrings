@@ -15441,6 +15441,206 @@
         }
       }
     },
+    "Nutrition ring": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حلقة التغذية"
+          }
+        }
+      }
+    },
+    "Hit: up to": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ضمن الهدف: حتى"
+          }
+        }
+      }
+    },
+    "Off: up to": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خارج الهدف: حتى"
+          }
+        }
+      }
+    },
+    "Hit": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ضمن الهدف"
+          }
+        }
+      }
+    },
+    "Target": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الهدف"
+          }
+        }
+      }
+    },
+    "Saved. It counts from today on.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حُفظ، ويسري من اليوم."
+          }
+        }
+      }
+    },
+    "How far from a target still counts": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كم يُسمح بالابتعاد عن الهدف"
+          }
+        }
+      }
+    },
+    "A percentage of each target, from 0 to 100, with off larger than hit. Anything further away is well outside. The furthest value decides the ring, and past days keep the limits they had.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسبة مئوية من كل هدف، من ٠ إلى ١٠٠، ويجب أن تكون الثانية أكبر من الأولى. وما زاد على ذلك فبعيد عن الهدف. القيمة الأبعد هي التي تقرر الحلقة، وتحتفظ الأيام الماضية بحدودها."
+          }
+        }
+      }
+    },
+    "With your calories": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مع سعراتك"
+          }
+        }
+      }
+    },
+    "The ring also needs a goal, so there is something to judge by.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحتاج الحلقة أيضًا إلى هدف، ليكون هناك ما تُقاس به."
+          }
+        }
+      }
+    },
+    "up to %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حتى %@"
+          }
+        }
+      }
+    },
+    "from %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "من %@"
+          }
+        }
+      }
+    },
+    "%@ to %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ إلى %@"
+          }
+        }
+      }
+    },
+    "0": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "0"
+          }
+        }
+      }
+    },
+    "Within target": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ضمن الهدف"
+          }
+        }
+      }
+    },
+    "Day still open": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اليوم لم ينتهِ"
+          }
+        }
+      }
+    },
+    "Not enough data": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بيانات غير كافية"
+          }
+        }
+      }
+    },
+    "A food that day is missing the numbers this needs": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "طعام في ذلك اليوم تنقصه الأرقام المطلوبة"
+          }
+        }
+      }
+    },
+    "Set the Nutrition ring's limits": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حدد حدود حلقة التغذية"
+          }
+        }
+      }
+    },
+    "Set a goal for the Nutrition ring": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حدد هدفًا لحلقة التغذية"
+          }
+        }
+      }
+    },
     "%@ eaten, or less": {
       "localizations": {
         "ar": {

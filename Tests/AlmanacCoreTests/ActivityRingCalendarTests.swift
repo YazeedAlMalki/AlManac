@@ -178,6 +178,9 @@ final class ActivityRingCalendarTests: XCTestCase {
         try HydrationStore(db: db, zone: ZoneContext(timeModel.timeZone))
             .log(HydrationLogDraft(amount: Milliliters(1_000), loggedAt: date))
         try WorkoutSessionStore(db: db).log(WorkoutSessionDraft(date: "2026-09-24"))
+        // With limits set, so the ring exists and only the targets are missing.
+        // Without limits nutrition is left out: `NutritionRingTests`.
+        try RingLimitsStore(db: db).save(try XCTUnwrap(RingLimits(hitPercent: 10, offPercent: 25)), from: LogicalDay("2026-09-01"))
         let rings = ActivityRingCalendar(db: db, timeModel: timeModel)
 
         let complete = try XCTUnwrap(rings.month(containing: date).day(on: "2026-09-24"))
