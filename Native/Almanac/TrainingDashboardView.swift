@@ -16,6 +16,8 @@ struct TrainingDashboardView: View {
     @State private var pendingTemplate: PendingTemplate?
     @State private var editingBout: WorkoutBoutEntry?
     @State private var error: String?
+    /// Bouts a swipe asked to remove, held until confirmed.
+    @State private var pendingDelete: [WorkoutBoutEntry] = []
 
     private struct PendingTemplate: Identifiable {
         let template: PrescribedWorkoutEntry
@@ -133,6 +135,18 @@ struct TrainingDashboardView: View {
         }
         .task { model.refresh() }
         .refreshable { model.refresh() }
+        .almanacDestructiveConfirmation(
+            pendingDelete.first.map {
+                String(localized: "Delete \(model.exerciseName(for: $0.exerciseCatalogId)) from today?")
+            } ?? "",
+            message: String(localized: "Only this exercise is removed, and today's load is recalculated without it."),
+            isPresented: Binding(
+                get: { !pendingDelete.isEmpty },
+                set: { if !$0 { pendingDelete = [] } }
+            ),
+            confirmTitle: String(localized: "Delete"),
+            perform: confirmPendingDelete
+        )
         .editorError($error)
     }
 
@@ -235,11 +249,17 @@ struct TrainingDashboardView: View {
         return minutes > 0 ? String(localized: "\(minutes)m \(secs)s") : String(localized: "\(secs)s")
     }
 
+    /// A swipe names one row, so there is one exercise to ask about.
     private func delete(at offsets: IndexSet) {
-        for index in offsets {
-            do { try model.deleteBout(id: model.todaysBouts[index].id) }
+        pendingDelete = offsets.compactMap { model.todaysBouts.indices.contains($0) ? model.todaysBouts[$0] : nil }
+    }
+
+    private func confirmPendingDelete() {
+        for bout in pendingDelete {
+            do { try model.deleteBout(id: bout.id) }
             catch { self.error = String(describing: error) }
         }
+        pendingDelete = []
     }
 }
 

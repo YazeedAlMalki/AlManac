@@ -41,6 +41,33 @@ public struct Attribution: Sendable, Hashable {
     }
 }
 
+/// One headed group on the Data Sources & Licenses page.
+public struct AttributionSection: Sendable, Hashable {
+    public let title: String
+    public let entries: [Attribution]
+}
+
+extension AttributionCatalog {
+    /// The page's groups, in display order. The ids are listed by hand so the order is a decision;
+    /// an entry no group names still shows, under "Other", so a credit can never drop off the page.
+    private static let sectionPlan: [(title: String, ids: [String])] = [
+        ("Nutrition data", ["usda", "ciqual", "cofid"]),
+        ("Packaged products", ["off"]),
+        ("Recipes", ["wikibooks-cookbook"]),
+        ("Exercises", ["workout-guide", "everkinetic", "free-exercise-db", "wger"]),
+    ]
+
+    public static var sections: [AttributionSection] {
+        let named = Set(sectionPlan.flatMap(\.ids))
+        var result = sectionPlan.map { plan in
+            AttributionSection(title: plan.title, entries: plan.ids.compactMap(entry(for:)))
+        }
+        let other = entries.filter { !named.contains($0.sourceId) }
+        if !other.isEmpty { result.append(AttributionSection(title: "Other", entries: other)) }
+        return result.filter { !$0.entries.isEmpty }
+    }
+}
+
 public struct MissingAttribution: Error, CustomStringConvertible, Sendable {
     public let sourceId: String
     public init(sourceId: String) { self.sourceId = sourceId }
@@ -102,7 +129,7 @@ public enum AttributionCatalog {
     /// Sources the build ships. Append-only; adding an id here without a
     /// matching `entries` row fails `AttributionAudit`.
     public static let bundledSourceIds: [String] = [
-        "workout-guide", "everkinetic", "free-exercise-db", "wger", "usda", "ciqual", "cofid", "afcd",
+        "workout-guide", "everkinetic", "free-exercise-db", "wger", "usda", "ciqual", "cofid",
         "bristol-stool-form-scale", "loinc", "wikibooks-cookbook", "off"
     ]
 
@@ -214,19 +241,6 @@ public enum AttributionCatalog {
                 + "values are preserved.",
             sourceNotice: "Contains public sector information licensed under the Open Government Licence v3.0. "
                 + "Source: McCance and Widdowson's The Composition of Foods Integrated Dataset 2021, Public Health England."
-        ),
-        Attribution(
-            sourceId: "afcd",
-            title: "Australian Food Composition Database, Release 3",
-            author: "Food Standards Australia New Zealand",
-            sourceURL: "https://www.foodstandards.gov.au/science-data/food-nutrient-databases/afcd",
-            licenses: [ccBy40],
-            isModified: true,
-            modificationNote: "Converted into Almanac's normalized nutrition schema; only mapped foods, "
-                + "nutrients and portions are retained. Published energy values were converted from kJ "
-                + "to kcal.",
-            sourceNotice: "Food Standards Australia New Zealand. Australian Food Composition Database, "
-                + "Release 3. Licensed under CC BY 4.0. FSANZ does not endorse Almanac or its use of the work."
         ),
         // The digestion screens use the seven-type scale of Lewis & Heaton. Since
         // 2026-10-22 (audit P0-1) the type names and summaries are Almanac's own
