@@ -275,7 +275,7 @@ source is still removing its rows. AlmanacCore installs the map
 
 Matches, strongest first: **code** (USDA's own links in `source_record`:
 Foundation and SR Legacy sharing an NDB number; an FNDDS food whose only
-ingredient is an SR Legacy food), **same** (equal normalised English names,
+ingredient is an SR Legacy food, unless their profiles disagree), **same** (equal normalised English names,
 comma-separated parts in any order), **unsure** (names differing only by
 neutral words — `NEUTRAL` — whose nutrient profiles agree within
 `TOLERANCE`, against every member of both groups). Values that disagree
