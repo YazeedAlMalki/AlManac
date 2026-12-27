@@ -13,7 +13,9 @@ names, values and licence. Removing a source still removes only its rows.
 How two foods are matched, strongest first:
 
 - code: USDA's own links. A Foundation food and an SR Legacy food with the same
-  NDB number; an FNDDS food whose only ingredient is an SR Legacy food.
+  NDB number; an FNDDS food whose only ingredient is an SR Legacy food, unless
+  their profiles disagree: "Shrimp, dried" (250 kcal) is made from canned shrimp
+  (100 kcal) and is not it.
 - same: equal normalised English names, unless their energy differs by more
   than half (APART, against the group's median, never under 25 kcal): "Coconut milk" at 22 kcal (the drink) and at 199 kcal
   (the canned cream) share a name, not a food. Those stay separate records and
@@ -117,10 +119,14 @@ def energy_apart(x: float | None, y: float | None) -> bool:
     return abs(x - y) > max(TOLERANCE["energy_kcal"][0], APART * max(x, y))
 
 
+def profiles_conflict(a: dict, b: dict) -> bool:
+    """A profile nutrient both foods state does not agree."""
+    return any(not agree(n, a[n], b[n]) for n in PROFILE if n in a and n in b)
+
+
 def profiles_agree(a: dict, b: dict) -> bool:
     """Every profile nutrient both foods state agrees, and they share at least three."""
-    shared = [n for n in PROFILE if n in a and n in b]
-    return len(shared) >= 3 and all(agree(n, a[n], b[n]) for n in shared)
+    return sum(n in a and n in b for n in PROFILE) >= 3 and not profiles_conflict(a, b)
 
 
 # --- Reading the bundle ----------------------------------------------------------
@@ -172,6 +178,7 @@ SOLE = re.compile(r"sole input fdc_id=(\S*) sr_code=(\S*)")
 
 def code_links(foods: list[dict]) -> list[tuple[str, str]]:
     """USDA's own same-food links, read from source_record (usda.py writes them)."""
+    profile = {f["food_ref"]: f["profile"] for f in foods}
     sr_by_ndb, sr_refs = {}, set()
     foundation, fndds = [], []
     for f in foods:
@@ -189,7 +196,7 @@ def code_links(foods: list[dict]) -> list[tuple[str, str]]:
     links = [(ref, sr_by_ndb[ndb]) for ref, ndb in foundation if ndb in sr_by_ndb]
     for ref, input_fdc, sr_code in fndds:
         target = f"usda:{input_fdc}" if f"usda:{input_fdc}" in sr_refs else sr_by_ndb.get(sr_code.lstrip("0"))
-        if target:
+        if target and not profiles_conflict(profile[ref], profile[target]):
             links.append((ref, target))
     return links
 
@@ -332,7 +339,7 @@ def write_log(path: Path, bundle: Path, records, by_member, counts, apart=(), by
         "",
         "Rule (owner, 2026-10-19): one record per real food across every source. Foods are matched "
         "on USDA's own codes (**code**: a Foundation and an SR Legacy food with one NDB number, an "
-        "FNDDS food whose only ingredient is an SR Legacy food), on equal normalised English names "
+        "FNDDS food whose only ingredient is an SR Legacy food with agreeing values), on equal normalised English names "
         "(**same**, unless their energy per 100 g differs by more than half: owner, 2026-10-22), or on names that differ only by words naming nothing about the food ("
         + ", ".join(f"*{w}*" for w in sorted(NEUTRAL)) + ") and whose nutrient profiles agree "
         "(**unsure**; energy within 25 kcal or 12 %, protein, fat and carbohydrate within 1.5–2 g "

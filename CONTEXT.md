@@ -554,7 +554,9 @@ type names in Almanac's own words.
 
 Settled while taking Slice 7 toward done. **None of these has been confirmed.**
 The three owner gates for this slice (progress photos, the lab import-job
-failure row, verified LOINC codes) were left blank and are **not** decided here.
+failure row, verified LOINC codes) were left blank and are **not** decided here. (Progress
+photos have since been decided: removed for good on 2026-12-27, with the body
+figure as the alternative.)
 
 **Only a reading the person typed can be corrected or deleted.** An imported
 reading belongs to Health or the device (BRD §5.6). A correction does not change
@@ -1094,6 +1096,13 @@ How the build applies that; **none of these has been confirmed:**
   values and licence; the search lists the record (USDA first, then CoFID,
   CIQUAL) and finds it by any member's name (Migration 067). A logged
   food keeps pointing at the row that was logged.
+- **An FNDDS food is its only ingredient only when the numbers agree**
+  (2026-12-27, found in review). USDA makes "Shrimp, dried" (250 kcal) from canned
+  shrimp (100 kcal), and the search showed only the canned one. 19 of 1,402 such
+  links were wrong this way and are gone. Fifteen more join a cooked food to the
+  raw one with values that agree ("Spinach, cooked, as ingredient", 33 kcal, and
+  "Spinach, raw", 23): kept, by the rule "same, or unsure: merge". *Overrule by:*
+  `code_links` in `merge.py`.
 - **"Unsure" is narrow.** Names may differ only by neutral words ("fresh",
   "average", "standard"…) with agreeing nutrient profiles. A name-overlap
   threshold was measured first on the shipped bundle and merged sirloin with
@@ -1377,6 +1386,9 @@ calls has been confirmed.**
   PR #30 added the question to Body circumferences; the new "See all" screen
   deleted at once. Both now share `confirmsCircumferenceDelete`. *Overrule by:*
   `AllCircumferencesView`.
+- **The figure corrects the day's latest reading only if it was typed.** When
+  Apple Health measured last, a new value is a new reading: correcting an older
+  one would leave the figure showing Health's. *Overrule by:* `logFromFigure`.
 
 ### Building the Diet Profile (2026-12-27)
 
