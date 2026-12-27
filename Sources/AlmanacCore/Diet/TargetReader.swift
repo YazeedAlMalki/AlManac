@@ -69,9 +69,9 @@ public struct TargetReader: Sendable {
     /// the day is over the plan no longer counts, so a workout that never
     /// happened leaves a rest day.
     func trainingTier(on day: LogicalDay) throws -> TrainingTier {
-        let logged = try WorkoutSessionStore(db: db).sessions(date: day.value).compactMap { session in
-            session.durationMinutes.map { (minutes: $0, effort: session.rpe) }
-        }
+        let bouts = WorkoutBoutStore(db: db)
+        let logged = try WorkoutSessionStore(db: db).sessions(date: day.value)
+            .compactMap(bouts.timeAndEffort(of:)).map { (minutes: $0.minutes, effort: $0.effort) }
         if logged.isEmpty, day >= (try today()), let plan = try PlannedTrainingStore(db: db).plan(on: day) {
             return .of([(minutes: plan.minutes, effort: plan.effort)])
         }

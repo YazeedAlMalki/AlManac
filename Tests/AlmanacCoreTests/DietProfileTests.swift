@@ -35,6 +35,17 @@ struct DietProfileTests {
         try weigh(80, "2026-09-01T08:00:00+03:00")
         try planner().setGoal(goal, activity: .moderate, goalWeightKg: goalWeight, ownCalories: ownCalories)
     }
+    private func logExercise(in session: Int64, seconds: Double, sets: Int? = nil, effort: Int? = nil) throws {
+        let catalog = ExerciseCatalogStore(db: db)
+        if try catalog.all().isEmpty {
+            try catalog.insert(ExerciseCatalogDraft(sourceId: "wger", exerciseId: "1", name: "Rowing",
+                                                    prescriptionType: "duration", licenseGroup: "cc0"))
+        }
+        let exercise = try #require(try catalog.all().first)
+        try WorkoutBoutStore(db: db).log(WorkoutBoutDraft(
+            sessionId: session, exerciseCatalogId: exercise.id, prescriptionType: exercise.prescriptionType,
+            actualSets: sets, actualDurationSeconds: seconds, rpe: effort))
+    }
     private func train(_ minutes: Int, effort: Int? = nil, on day: String = "2026-09-10") throws {
         try WorkoutSessionStore(db: db).log(WorkoutSessionDraft(date: day, durationMinutes: minutes, rpe: effort))
     }
@@ -186,6 +197,27 @@ struct DietProfileTests {
         #expect(try GoalTargetSnapshotStore(db: db).history().count == 2, "training adds no snapshot")
     }
 
+    @Test("An exercise logged on its own counts by its own time and effort, every repeat of it")
+    func exerciseWithoutASessionTime() throws {
+        try setUp()
+        try planner().commit(.carbPeriodized, start: .today)
+        try PlannedTrainingStore(db: db).save(PlannedTraining(minutes: 30), on: LogicalDay("2026-09-10"))
+        // "Log an exercise" makes a session with no time or effort of its own.
+        let session = try WorkoutSessionStore(db: db).log(WorkoutSessionDraft(date: "2026-09-10"))
+        try logExercise(in: session, seconds: 2_700, sets: 2, effort: 6)
+        #expect(try targets("2026-09-10")?.trainingTier == .high, "2 × 45 min at effort 6 is a load of 540")
+        #expect(try targets("2026-09-10")?[.carbs]?.value == 640)
+    }
+
+    @Test("A session's own time is used as it is: its exercises are not added on top")
+    func exercisesAreNotCountedTwice() throws {
+        try setUp()
+        try planner().commit(.carbPeriodized, start: .today)
+        let session = try WorkoutSessionStore(db: db).log(WorkoutSessionDraft(date: "2026-09-10", durationMinutes: 30))
+        try logExercise(in: session, seconds: 5_400)
+        #expect(try targets("2026-09-10")?.trainingTier == .light)
+    }
+
     @Test("A plan nobody followed leaves a rest day once the day is over")
     func thePlanEndsWithTheDay() throws {
         try setUp()
@@ -284,8 +316,8 @@ struct DietProfileTests {
         try eat(usda, 100, noon)
         try eat(ciqual, 100, noon)
         let day = try DayIntakeReader(db: db, timeModel: timeModel).intake(on: LogicalDay("2026-09-10"))
-        #expect(day.totalCarbs == IntakeAmount(amount: 100, isComplete: true))
-        #expect(day.netCarbs == IntakeAmount(amount: 80, isComplete: true))
+        #expect(day.totalCarbs == IntakeAmount(amount: 100, least: 100))
+        #expect(day.netCarbs == IntakeAmount(amount: 80, least: 80))
         #expect(day.fiber.amount == 20 && day.protein.amount == 10 && day.hasEntries)
     }
 
@@ -295,10 +327,18 @@ struct DietProfileTests {
         try eat(noFiber, 100, noon)
         let reader = DayIntakeReader(db: db, timeModel: timeModel)
         var day = try reader.intake(on: LogicalDay("2026-09-10"))
-        #expect(day.netCarbs == IntakeAmount(amount: 50, isComplete: false))
+        #expect(day.netCarbs == IntakeAmount(amount: 50, least: 0), "it could all be fiber, and never more than 50")
+        #expect(day.netCarbs.canBeLess && !day.netCarbs.canBeMore && !day.netCarbs.isComplete)
         #expect(day.totalCarbs.isComplete && day.protein.isComplete && !day.fiber.isComplete)
         try eat(noFiber, nil, noon)
         day = try reader.intake(on: LogicalDay("2026-09-10"))
         #expect(!day.calories.isComplete && !day.protein.isComplete && day.protein.amount == 5)
+        #expect(day.netCarbs == IntakeAmount(amount: 50, least: 0, canBeMore: true))
+    }
+
+    @Test("A food with no carbs has no net carbs either, fiber figure or not")
+    func noCarbsNoDoubt() throws {
+        try eat(addFood("d", ["carbohydrate_by_difference": 0, "protein": 30, "fat_total": 3]), 100, noon)
+        #expect(try DayIntakeReader(db: db, timeModel: timeModel).intake(on: LogicalDay("2026-09-10")).netCarbs.isComplete)
     }
 }

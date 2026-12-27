@@ -362,3 +362,29 @@ public enum WorkoutBoutStoreError: Error, Sendable, Equatable {
     /// `PrescribedWorkoutStoreError.unknownContainerType`.
     case unknownEquipmentVariant(String)
 }
+
+extension WorkoutBoutStore {
+    /// How long a session took and how hard it felt, or nil when nothing says
+    /// how long.
+    ///
+    /// An exercise logged on its own makes a session with neither, so both then
+    /// come from the exercises: their times added up, a repeated one each time,
+    /// and their effort averaged by time. `isWhole` is false when one of them
+    /// has no time, so the session took longer than this.
+    public func timeAndEffort(of session: WorkoutSessionEntry) throws -> (minutes: Int, effort: Int?, isWhole: Bool)? {
+        if let minutes = session.durationMinutes { return (minutes, session.rpe, true) }
+        let done = try bouts(sessionId: session.id).filter { !$0.wasSkippedForSession }
+        let timed: [(seconds: Double, effort: Int?)] = done.compactMap { bout in
+            let once = bout.actualDurationSeconds.map { $0 * Double(bout.actualSets ?? 1) }
+            guard let seconds = bout.elapsedSeconds ?? once, seconds > 0 else { return nil }
+            return (seconds, bout.rpe)
+        }
+        guard !timed.isEmpty else { return nil }
+        let seconds = timed.reduce(0) { $0 + $1.seconds }
+        let rated = timed.filter { $0.effort != nil }
+        let ratedSeconds = rated.reduce(0) { $0 + $1.seconds }
+        let weighted = rated.reduce(0) { $0 + $1.seconds * Double($1.effort ?? 0) }
+        let effort = rated.isEmpty ? nil : Int(saturating: (weighted / ratedSeconds).rounded())
+        return (max(1, Int(saturating: (seconds / 60).rounded())), session.rpe ?? effort, timed.count == done.count)
+    }
+}

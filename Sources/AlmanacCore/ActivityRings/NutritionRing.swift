@@ -119,15 +119,15 @@ public struct NutritionRingReader: Sendable {
 
     static func verdict(_ eaten: IntakeAmount, _ target: DayTarget, _ limits: RingLimits,
                         dayIsOver: Bool) -> NutritionRingValue.Verdict {
-        let gap = eaten.amount - target.value
+        let gap = eaten.least - target.value
         func classify(_ distance: Double) -> NutritionRingValue.Verdict {
             // Compared as amounts, not percentages: a target of 0 has no percentage.
             // The hair of slack keeps 110 of 100 inside a 10 percent limit.
             func within(_ percent: Double) -> Bool { distance <= target.value * percent / 100 + 1e-9 }
             return within(limits.hitPercent) ? .hit : within(limits.offPercent) ? .off : .mess
         }
-        // Eaten is at least what is known, so too much is certain at any hour
-        // and with any food missing its number, and so is a floor reached.
+        // At least this much was eaten, so too much is certain at any hour and
+        // with any food missing its number, and so is a floor reached.
         if gap > 0, target.direction != .floor {
             let over = classify(gap)
             if over != .hit { return over }
@@ -135,6 +135,8 @@ public struct NutritionRingReader: Sendable {
         if gap >= 0, target.direction == .floor { return .hit }
         // Anything else could still change: with the rest of the day, or with the number that is missing.
         guard dayIsOver else { return .stillOpen }
+        // Fiber that is not known only lowers net carbs, so a limit they keep without it is kept.
+        if target.direction == .cap, !eaten.canBeMore, classify(eaten.amount - target.value) == .hit { return .hit }
         guard eaten.isComplete else { return .notEnoughData }
         return target.direction == .cap || gap > 0 ? .hit : classify(-gap)
     }
