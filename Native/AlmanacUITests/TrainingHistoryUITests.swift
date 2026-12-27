@@ -221,6 +221,8 @@ final class TrainingHistoryUITests: XCTestCase {
         let delete = app.buttons["Delete"]
         XCTAssertTrue(delete.waitForExistence(timeout: 5), "today's bout offers no delete")
         delete.tap()
+        XCTAssertTrue(app.alerts["Delete Ab Wheel Rollout from today?"].waitForExistence(timeout: 5),
+                      "the question does not name the one exercise it deletes: \(app.alerts.firstMatch.label)")
         XCTAssertTrue(app.confirmDeletion(), "the delete was not confirmed")
         XCTAssertTrue(app.waitUntil(timeout: 5) { !app.element(wheelID).exists },
                       "the deleted exercise is still on today")
