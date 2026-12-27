@@ -15671,12 +15671,22 @@
         }
       }
     },
-    "%@ eaten. %@.": {
+    "%@ eaten, or less": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "أُكل %@. %@."
+            "value": "أُكل %@ أو أقل"
+          }
+        }
+      }
+    },
+    "About %@ eaten": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أُكل نحو %@"
           }
         }
       }

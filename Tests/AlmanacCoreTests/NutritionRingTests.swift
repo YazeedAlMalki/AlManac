@@ -46,7 +46,7 @@ struct NutritionRingTests {
     // MARK: - One value
 
     private func judge(_ eaten: Double, _ direction: TargetDirection, complete: Bool = true, over: Bool = true) -> NutritionRingValue.Verdict {
-        NutritionRingReader.verdict(IntakeAmount(amount: eaten, isComplete: complete), DayTarget(value: 100, direction: direction),
+        NutritionRingReader.verdict(IntakeAmount(amount: eaten, least: eaten, canBeMore: !complete), DayTarget(value: 100, direction: direction),
                                     limits, dayIsOver: over)
     }
 
@@ -73,6 +73,25 @@ struct NutritionRingTests {
     ])
     func missingNumbers(_ eaten: Double, _ direction: TargetDirection, _ verdict: NutritionRingValue.Verdict) {
         #expect(judge(eaten, direction, complete: false) == verdict)
+    }
+
+    @Test("Net carbs with a fiber figure missing count against the day only for what is certain", arguments: [
+        // least, shown, direction, day over
+        (20.0, 130.0, TargetDirection.cap, true, NutritionRingValue.Verdict.notEnoughData),
+        (20, 130, .cap, false, .stillOpen), (130, 150, .cap, false, .mess), (20, 105, .cap, true, .hit),
+        (20, 105, .band, true, .notEnoughData), (20, 105, .floor, true, .notEnoughData), (100, 130, .floor, true, .hit),
+    ])
+    func fiberNotKnown(_ least: Double, _ shown: Double, _ direction: TargetDirection, _ over: Bool, _ verdict: NutritionRingValue.Verdict) {
+        #expect(NutritionRingReader.verdict(IntakeAmount(amount: shown, least: least), DayTarget(value: 100, direction: direction),
+                                            limits, dayIsOver: over) == verdict)
+    }
+
+    @Test("Keto: 45 g of carbs with no fiber figure is not called a mess")
+    func ketoWithoutFiber() throws {
+        try setUp(.maintain, .keto)
+        try eat(carbs: 45, protein: 120, fat: 150, fiber: nil)
+        #expect(try ring()[.carbs]?.verdict == .notEnoughData)
+        #expect(try ring()[.carbs]?.eaten.amount == 45)
     }
 
     @Test("The worst value decides, and one that cannot be judged is left out")
