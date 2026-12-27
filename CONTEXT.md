@@ -554,7 +554,9 @@ type names in Almanac's own words.
 
 Settled while taking Slice 7 toward done. **None of these has been confirmed.**
 The three owner gates for this slice (progress photos, the lab import-job
-failure row, verified LOINC codes) were left blank and are **not** decided here.
+failure row, verified LOINC codes) were left blank and are **not** decided here. (Progress
+photos have since been decided: removed for good on 2026-12-27, with the body
+figure as the alternative.)
 
 **Only a reading the person typed can be corrected or deleted.** An imported
 reading belongs to Health or the device (BRD §5.6). A correction does not change
