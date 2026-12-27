@@ -37,21 +37,22 @@ final class AttributionsUITests: XCTestCase {
                       "the first group should be the nutrition data")
 
         // Title, author, source link and licence link, for workout-guide. The exercise
-        // sources sit in a later group, so scroll to them.
+        // sources sit in a later group, so scroll to each line: how much of the
+        // page is built depends on how far a swipe went.
         let workoutGuide = app.staticTexts["workout-guide exercise illustrations and exercise list"]
         XCTAssertTrue(app.reveal(workoutGuide, maxSwipes: 40), "the exercise group is missing")
-        XCTAssertTrue(app.staticTexts["Bryl Lim"].exists)
-        XCTAssertTrue(app.buttons["https://github.com/bryllim/workout-guide"].exists)
+        XCTAssertTrue(app.reveal(app.staticTexts["Bryl Lim"]))
+        XCTAssertTrue(app.reveal(app.buttons["https://github.com/bryllim/workout-guide"]))
         XCTAssertTrue(app.buttons["CC BY-SA 4.0"].exists)
 
         // The upstream the 76 derived frames come from, credited too.
-        XCTAssertTrue(app.staticTexts["Everkinetic exercise illustrations"].exists)
-        XCTAssertTrue(app.buttons["https://github.com/everkinetic/data"].exists)
+        XCTAssertTrue(app.reveal(app.staticTexts["Everkinetic exercise illustrations"]))
+        XCTAssertTrue(app.reveal(app.buttons["https://github.com/everkinetic/data"]))
 
         // Criterion 3: a modified image says so, and says what changed.
         let modified = app.staticTexts.containing(
             NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@", "Modified:", "vector-traced")).firstMatch
-        XCTAssertTrue(modified.exists, "a derived image must be marked as modified and say what changed")
+        XCTAssertTrue(app.reveal(modified), "a derived image must be marked as modified and say what changed")
     }
 
     /// The per-author list — the requirement's "alternatively" clause for
