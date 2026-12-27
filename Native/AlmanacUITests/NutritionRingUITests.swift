@@ -37,10 +37,14 @@ final class NutritionRingUITests: XCTestCase {
     }
 
     private func replace(_ field: XCUIElement, with text: String) {
-        // The far end of the field puts the cursor after the text, so every
-        // delete removes a character; spare deletes at the start do nothing.
+        // Command-A selects the old text wherever the cursor is. A tap does not
+        // settle that: in a field being edited it can put the cursor in front of
+        // a short number, where deletes remove nothing (GitHub, iOS 26.5).
         let old = field.value as? String ?? ""
-        field.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+        if field.value(forKey: "hasKeyboardFocus") as? Bool != true {
+            field.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+        }
+        field.typeKey("a", modifierFlags: .command)
         field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count + 4) + text)
         XCTAssertTrue(app.waitUntil(timeout: 5) { field.value as? String == text },
                       "the field holds \(field.value ?? "nothing"), not \(text)")
