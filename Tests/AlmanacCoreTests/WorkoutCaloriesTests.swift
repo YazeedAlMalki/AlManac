@@ -17,9 +17,9 @@ struct WorkoutCaloriesTests {
         try TargetPlanner(db: db, timeModel: timeModel, clock: FixedClock(at("2026-09-01T08:00:00+03:00"))).logWeight(kg)
     }
     private func profile(sex: String?, born: String?) throws {
-        _ = try ProfileStore(db: db).profile()
-        try db.run("UPDATE profile SET biologicalSex = ?, dateOfBirth = ? WHERE id = 1;",
-                   [sex.map { .text($0) } ?? .null, born.map { .text($0) } ?? .null])
+        let store = ProfileStore(db: db)
+        try store.updateBiologicalSex(sex)
+        try store.updateDateOfBirth(born)
     }
     @discardableResult
     private func log(minutes: Int? = nil, effort: Int? = nil, start: String? = nil, end: String? = nil) throws -> Int64 {
