@@ -53,9 +53,10 @@ public struct WorkoutCalorieEstimator: Sendable {
     // MARK: - Heart rate
 
     /// Every exercise must say its heart rate and its time: an average over part
-    /// of a workout says nothing about the rest of it.
+    /// of a workout says nothing about the rest of it. One skipped that day has
+    /// neither, and was not part of it.
     private func fromHeartRate(_ session: WorkoutSessionEntry, weight: Double) throws -> Double? {
-        let bouts = try WorkoutBoutStore(db: db).bouts(sessionId: session.id)
+        let bouts = try WorkoutBoutStore(db: db).bouts(sessionId: session.id).filter { !$0.wasSkippedForSession }
         let profile = try ProfileStore(db: db).profile()
         guard !bouts.isEmpty, let age = GoalTargetBuilder(effectiveDate: session.date, goal: .maintain, referenceDate: session.date)
             .ageYears(from: profile.dateOfBirth, to: session.date) else { return nil }
@@ -85,7 +86,7 @@ public struct WorkoutCalorieEstimator: Sendable {
                                              candidates: imported.compactMap(Self.window)) != nil
     }
 
-    private static func window(_ session: WorkoutSessionEntry) -> HealthKitWorkoutSample? {
+    static func window(_ session: WorkoutSessionEntry) -> HealthKitWorkoutSample? {
         let format = ISO8601DateFormatter()
         guard let start = session.startTimestamp.flatMap(format.date(from:)),
               let end = session.endTimestamp.flatMap(format.date(from:)) else { return nil }
