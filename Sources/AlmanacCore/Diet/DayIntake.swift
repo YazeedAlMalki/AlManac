@@ -17,6 +17,12 @@ public struct IntakeAmount: Sendable, Hashable {
         amount += value
         self.least += least ?? value
     }
+
+    /// Part of a food's number is known, and the rest is not.
+    mutating func add(knownPart: Double) {
+        add(knownPart)
+        canBeMore = true
+    }
 }
 
 /// What one nutrition day holds, food and drinks together.
@@ -29,8 +35,9 @@ public struct DayIntake: Sendable, Hashable {
     public internal(set) var fiber = IntakeAmount()
     /// Fiber included.
     public internal(set) var totalCarbs = IntakeAmount()
-    /// Total less fiber. A food whose fiber is unknown adds its total carbs, all
-    /// of which might be fiber, so nothing to `least`.
+    /// Total less fiber. When a food's fiber is unknown, the net carbs its source
+    /// states; failing that its total carbs, all of which might be fiber, so
+    /// nothing to `least`.
     public internal(set) var netCarbs = IntakeAmount()
 
     /// A day with nothing logged.
@@ -65,6 +72,17 @@ public struct DayIntakeReader: Sendable {
     /// The nutrition day an instant belongs to.
     public func day(of instant: Date) throws -> LogicalDay {
         Self.day(of: instant, nights: try nights(), timeModel: timeModel)
+    }
+
+    /// The sessions of a nutrition day. One done in a fast's night belongs to the
+    /// day of the fast; any other keeps the date it was logged for.
+    func sessions(on day: LogicalDay) throws -> [WorkoutSessionEntry] {
+        let nights = try nights(), format = ISO8601DateFormatter(), store = WorkoutSessionStore(db: db)
+        // A night runs into the next logical day.
+        return try [day, timeModel.day(after: day)].compactMap { $0 }.flatMap { try store.sessions(date: $0.value) }.filter { session in
+            let start = session.startTimestamp.flatMap(format.date(from:))
+            return (start.flatMap { Self.night(of: $0, nights: nights) } ?? LogicalDay(session.date)) == day
+        }
     }
 
     public func intake(on day: LogicalDay) throws -> DayIntake {
@@ -112,8 +130,12 @@ public struct DayIntakeReader: Sendable {
     }
 
     private static func day(of instant: Date, nights: [NutritionWindow], timeModel: TimeModel) -> LogicalDay {
+        night(of: instant, nights: nights) ?? timeModel.logicalDay(instant)
+    }
+
+    /// The day of the fast whose night an instant falls in.
+    private static func night(of instant: Date, nights: [NutritionWindow]) -> LogicalDay? {
         nights.first { instant >= $0.startTimestamp && instant < $0.endTimestamp }.map { LogicalDay($0.date) }
-            ?? timeModel.logicalDay(instant)
     }
 }
 
@@ -133,8 +155,15 @@ extension DayIntake {
         protein.add(amount("protein"))
         fat.add(amount("fat_total"))
         fiber.add(fibre)
-        totalCarbs.add(carbs)
-        netCarbs.add(carbs.map { max(0, $0 - (fibre ?? 0)) }, atLeast: fibre == nil ? 0 : nil)
+        let stated = grams.flatMap { grams in
+            GeneralAtwater.availableCarbohydrateGrams(from: values, basis: .per100g).map { $0 * grams / 100 }
+        }
+        if carbs == nil, let stated { totalCarbs.add(knownPart: stated) } else { totalCarbs.add(carbs) }
+        if fibre == nil, let stated {
+            netCarbs.add(stated)
+        } else {
+            netCarbs.add(carbs.map { max(0, $0 - (fibre ?? 0)) }, atLeast: fibre == nil ? 0 : nil)
+        }
     }
 
     /// A drink states calories and perhaps sugar. Sugar is carbohydrate; when it
