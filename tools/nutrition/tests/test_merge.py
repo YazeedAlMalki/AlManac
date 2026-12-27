@@ -75,6 +75,22 @@ class Matching(unittest.TestCase):
         self.assertEqual(groups, {frozenset({"usda:1", "usda:2", "usda:3"})})
         self.assertEqual({m["kind"] for m in matches}, {"code"})
 
+    def test_an_fndds_food_is_not_its_only_ingredient_when_the_numbers_disagree(self):
+        # USDA 2706366 and 171972: dried shrimp is made from canned shrimp, and
+        # is two and a half times it. An NDB number still links two analyses of
+        # one food, however far apart they are.
+        canned = {"energy_kcal": 100, "protein": 20.42, "fat_total": 1.36, "carbohydrate_by_difference": 0}
+        dried = {"energy_kcal": 250, "protein": 51.05, "fat_total": 3.4, "carbohydrate_by_difference": 0}
+        sole = "food.csv fdc_id={id}; survey_fndds_food.csv food_code={id}; input_food.csv sole input fdc_id=1 sr_code=15152"
+        path = bundle(self, [
+            ("usda:1", "Crustaceans, shrimp, mixed species, canned", SR.format(id=1, code="15152"), canned),
+            ("usda:2", "Shrimp, dried", sole.format(id=2), dried),
+            ("usda:3", "Shrimp, canned", sole.format(id=3), canned),
+            ("usda:4", "Shrimp, canned, new analysis", FDN.format(id=4, code="15152"), {**canned, "protein": 30}),
+        ])
+        groups, _, _ = records(path)
+        self.assertEqual(groups, {frozenset({"usda:1", "usda:3", "usda:4"})})
+
     def test_foundation_is_the_record_over_sr_legacy_and_fndds_whatever_their_order(self):
         # SR Legacy has the lower id and FNDDS lists a sole SR input: Foundation still wins.
         path = bundle(self, [

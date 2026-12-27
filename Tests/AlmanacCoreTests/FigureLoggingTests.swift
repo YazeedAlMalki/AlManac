@@ -50,6 +50,20 @@ struct FigureLoggingTests {
         #expect(rows.allSatisfy { !$0.isEdited })
     }
 
+    @Test("When Apple Health measured last, a new value is a new reading, so the figure shows it")
+    func healthInBetweenIsNotSkippedOver() throws {
+        let morning = try store.logFromFigure(.init(measuredAt: at("2026-10-14T09:00:00+03:00"), measurementType: .waist, valueCm: 85))
+        try db.run("""
+        INSERT INTO body_measurement (measured_at, logical_day, measurement_type, value_cm, source, source_identifier)
+        VALUES ('2026-10-14T09:00:00Z', '2026-10-14', 'waist', 86, 'healthkit', 'abc');
+        """)
+        let later = try store.logFromFigure(.init(measuredAt: at("2026-10-14T18:00:00+03:00"), measurementType: .waist, valueCm: 84))
+        #expect(later != morning)
+        #expect(try store.recentEntries().map(\.valueCm) == [84, 86, 85], "newest first, and nothing is changed")
+        try store.logFromFigure(.init(measuredAt: at("2026-10-14T19:00:00+03:00"), measurementType: .waist, valueCm: 83))
+        #expect(try store.recentEntries().map(\.valueCm) == [83, 86, 85], "the last reading is typed again, so it is corrected")
+    }
+
     @Test("A correction still asks about an unlikely size, and changes nothing until told to")
     func unusualCorrectionsAreAskedAbout() throws {
         try store.logFromFigure(.init(measuredAt: at(evening), measurementType: .neck, valueCm: 38))

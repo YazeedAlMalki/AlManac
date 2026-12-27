@@ -38,12 +38,6 @@
    "score": 1.0
   },
   {
-   "foodRef": "usda:2706353",
-   "kind": "code",
-   "recordRef": "usda:171978",
-   "score": 1.0
-  },
-  {
    "foodRef": "ciqual:10016",
    "kind": "same",
    "recordRef": "cofid:16-254",
@@ -69,18 +63,6 @@
   },
   {
    "foodRef": "usda:2706338",
-   "kind": "code",
-   "recordRef": "usda:174214",
-   "score": 1.0
-  },
-  {
-   "foodRef": "usda:2706342",
-   "kind": "code",
-   "recordRef": "usda:174214",
-   "score": 1.0
-  },
-  {
-   "foodRef": "usda:2706343",
    "kind": "code",
    "recordRef": "usda:174214",
    "score": 1.0
@@ -178,19 +160,13 @@
   {
    "foodRef": "ciqual:10031",
    "kind": "same",
-   "recordRef": "usda:174206",
-   "score": 1.0
-  },
-  {
-   "foodRef": "usda:174206",
-   "kind": "code",
-   "recordRef": "usda:174206",
+   "recordRef": "usda:2706348",
    "score": 1.0
   },
   {
    "foodRef": "usda:2706348",
-   "kind": "code",
-   "recordRef": "usda:174206",
+   "kind": "same",
+   "recordRef": "usda:2706348",
    "score": 1.0
   },
   {
@@ -951,12 +927,6 @@
   },
   {
    "foodRef": "usda:2262075",
-   "kind": "code",
-   "recordRef": "usda:2262075",
-   "score": 1.0
-  },
-  {
-   "foodRef": "usda:2707588",
    "kind": "code",
    "recordRef": "usda:2262075",
    "score": 1.0
@@ -3429,7 +3399,7 @@
   },
   {
    "foodRef": "usda:2705714",
-   "kind": "code",
+   "kind": "same",
    "recordRef": "usda:2259796",
    "score": 1.0
   },
@@ -3956,6 +3926,18 @@
    "score": 1.0
   },
   {
+   "foodRef": "cofid:16-249",
+   "kind": "same",
+   "recordRef": "usda:2706366",
+   "score": 1.0
+  },
+  {
+   "foodRef": "usda:2706366",
+   "kind": "same",
+   "recordRef": "usda:2706366",
+   "score": 1.0
+  },
+  {
    "foodRef": "cofid:17-010",
    "kind": "same",
    "recordRef": "usda:171401",
@@ -4311,12 +4293,6 @@
   },
   {
    "foodRef": "usda:174275",
-   "kind": "code",
-   "recordRef": "usda:1104705",
-   "score": 1.0
-  },
-  {
-   "foodRef": "usda:2707451",
    "kind": "code",
    "recordRef": "usda:1104705",
    "score": 1.0
@@ -6183,12 +6159,6 @@
   },
   {
    "foodRef": "usda:2003594",
-   "kind": "code",
-   "recordRef": "usda:2003594",
-   "score": 1.0
-  },
-  {
-   "foodRef": "usda:2709324",
    "kind": "code",
    "recordRef": "usda:2003594",
    "score": 1.0
@@ -8828,18 +8798,6 @@
    "score": 1.0
   },
   {
-   "foodRef": "usda:169773",
-   "kind": "code",
-   "recordRef": "usda:169773",
-   "score": 1.0
-  },
-  {
-   "foodRef": "usda:2708708",
-   "kind": "code",
-   "recordRef": "usda:169773",
-   "score": 1.0
-  },
-  {
    "foodRef": "usda:169779",
    "kind": "code",
    "recordRef": "usda:169779",
@@ -9410,18 +9368,6 @@
    "score": 1.0
   },
   {
-   "foodRef": "usda:170067",
-   "kind": "code",
-   "recordRef": "usda:170067",
-   "score": 1.0
-  },
-  {
-   "foodRef": "usda:2710003",
-   "kind": "code",
-   "recordRef": "usda:170067",
-   "score": 1.0
-  },
-  {
    "foodRef": "usda:170073",
    "kind": "code",
    "recordRef": "usda:170073",
@@ -9455,18 +9401,6 @@
    "foodRef": "usda:170441",
    "kind": "unsure",
    "recordRef": "usda:170094",
-   "score": 1.0
-  },
-  {
-   "foodRef": "usda:170103",
-   "kind": "code",
-   "recordRef": "usda:170103",
-   "score": 1.0
-  },
-  {
-   "foodRef": "usda:2709972",
-   "kind": "code",
-   "recordRef": "usda:170103",
    "score": 1.0
   },
   {
@@ -9645,12 +9579,6 @@
   },
   {
    "foodRef": "usda:2346394",
-   "kind": "code",
-   "recordRef": "usda:2346394",
-   "score": 1.0
-  },
-  {
-   "foodRef": "usda:2707531",
    "kind": "code",
    "recordRef": "usda:2346394",
    "score": 1.0
@@ -13208,12 +13136,6 @@
    "score": 1.0
   },
   {
-   "foodRef": "usda:2706366",
-   "kind": "code",
-   "recordRef": "usda:171972",
-   "score": 1.0
-  },
-  {
    "foodRef": "usda:2706367",
    "kind": "code",
    "recordRef": "usda:171972",
@@ -13241,18 +13163,6 @@
    "foodRef": "usda:2758991",
    "kind": "code",
    "recordRef": "usda:2758991",
-   "score": 1.0
-  },
-  {
-   "foodRef": "usda:172035",
-   "kind": "code",
-   "recordRef": "usda:172035",
-   "score": 1.0
-  },
-  {
-   "foodRef": "usda:2708339",
-   "kind": "code",
-   "recordRef": "usda:172035",
    "score": 1.0
   },
   {
@@ -13289,18 +13199,6 @@
    "foodRef": "usda:2706916",
    "kind": "code",
    "recordRef": "usda:172084",
-   "score": 1.0
-  },
-  {
-   "foodRef": "usda:172094",
-   "kind": "code",
-   "recordRef": "usda:172094",
-   "score": 1.0
-  },
-  {
-   "foodRef": "usda:2708792",
-   "kind": "code",
-   "recordRef": "usda:172094",
    "score": 1.0
   },
   {
@@ -13425,12 +13323,6 @@
   },
   {
    "foodRef": "usda:172184",
-   "kind": "code",
-   "recordRef": "usda:748236",
-   "score": 1.0
-  },
-  {
-   "foodRef": "usda:2707172",
    "kind": "code",
    "recordRef": "usda:748236",
    "score": 1.0
@@ -17930,30 +17822,6 @@
    "score": 1.0
   },
   {
-   "foodRef": "usda:174208",
-   "kind": "code",
-   "recordRef": "usda:174208",
-   "score": 1.0
-  },
-  {
-   "foodRef": "usda:2706349",
-   "kind": "code",
-   "recordRef": "usda:174208",
-   "score": 1.0
-  },
-  {
-   "foodRef": "usda:174216",
-   "kind": "code",
-   "recordRef": "usda:174216",
-   "score": 1.0
-  },
-  {
-   "foodRef": "usda:2706350",
-   "kind": "code",
-   "recordRef": "usda:174216",
-   "score": 1.0
-  },
-  {
    "foodRef": "usda:174260",
    "kind": "code",
    "recordRef": "usda:174260",
@@ -18261,12 +18129,6 @@
   },
   {
    "foodRef": "usda:174600",
-   "kind": "code",
-   "recordRef": "usda:746783",
-   "score": 1.0
-  },
-  {
-   "foodRef": "usda:2706200",
    "kind": "code",
    "recordRef": "usda:746783",
    "score": 1.0

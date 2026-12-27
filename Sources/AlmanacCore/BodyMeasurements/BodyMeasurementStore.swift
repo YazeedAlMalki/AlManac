@@ -122,13 +122,15 @@ public struct BodyMeasurementStore: Sendable {
     /// Logging from the body figure. A second manual reading of the same point
     /// and side on one logical day corrects the first; anything else is a new
     /// row. The correction keeps the first reading's instant, and its note
-    /// unless a new one is given. An Apple Health row is never touched.
+    /// unless a new one is given. An Apple Health row is never touched, and when
+    /// it is the day's latest there is nothing to correct: an older reading,
+    /// corrected, would stay behind it and the figure would not change.
     @discardableResult
     public func logFromFigure(_ draft: BodyMeasurementDraft, allowUnusualValue: Bool = false) throws -> Int64 {
-        let sameReading = try entries(for: timeModel.logicalDay(draft.measuredAt).value).last {
-            $0.source == .manual && $0.measurementType == draft.measurementType && $0.side == draft.side
+        let latest = try entries(for: timeModel.logicalDay(draft.measuredAt).value).last {
+            $0.measurementType == draft.measurementType && $0.side == draft.side
         }
-        guard let sameReading else { return try log(draft, allowUnusualValue: allowUnusualValue) }
+        guard let sameReading = latest, sameReading.source == .manual else { return try log(draft, allowUnusualValue: allowUnusualValue) }
         try edit(id: sameReading.id, valueCm: draft.valueCm, note: draft.note ?? sameReading.note,
                  allowUnusualValue: allowUnusualValue)
         return sameReading.id

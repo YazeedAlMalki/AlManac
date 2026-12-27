@@ -554,7 +554,9 @@ type names in Almanac's own words.
 
 Settled while taking Slice 7 toward done. **None of these has been confirmed.**
 The three owner gates for this slice (progress photos, the lab import-job
-failure row, verified LOINC codes) were left blank and are **not** decided here.
+failure row, verified LOINC codes) were left blank and are **not** decided here. (Progress
+photos have since been decided: removed for good on 2026-12-27, with the body
+figure as the alternative.)
 
 **Only a reading the person typed can be corrected or deleted.** An imported
 reading belongs to Health or the device (BRD §5.6). A correction does not change
@@ -1094,6 +1096,13 @@ How the build applies that; **none of these has been confirmed:**
   values and licence; the search lists the record (USDA first, then CoFID,
   CIQUAL) and finds it by any member's name (Migration 067). A logged
   food keeps pointing at the row that was logged.
+- **An FNDDS food is its only ingredient only when the numbers agree**
+  (2026-12-27, found in review). USDA makes "Shrimp, dried" (250 kcal) from canned
+  shrimp (100 kcal), and the search showed only the canned one. 19 of 1,402 such
+  links were wrong this way and are gone. Fifteen more join a cooked food to the
+  raw one with values that agree ("Spinach, cooked, as ingredient", 33 kcal, and
+  "Spinach, raw", 23): kept, by the rule "same, or unsure: merge". *Overrule by:*
+  `code_links` in `merge.py`.
 - **"Unsure" is narrow.** Names may differ only by neutral words ("fresh",
   "average", "standard"…) with agreeing nutrient profiles. A name-overlap
   threshold was measured first on the shipped bundle and merged sirloin with
@@ -1377,6 +1386,9 @@ calls has been confirmed.**
   PR #30 added the question to Body circumferences; the new "See all" screen
   deleted at once. Both now share `confirmsCircumferenceDelete`. *Overrule by:*
   `AllCircumferencesView`.
+- **The figure corrects the day's latest reading only if it was typed.** When
+  Apple Health measured last, a new value is a new reading: correcting an older
+  one would leave the figure showing Health's. *Overrule by:* `logFromFigure`.
 
 ### Building the Diet Profile (2026-12-27)
 
@@ -1500,6 +1512,24 @@ and weight and time. The design, with every number's source, is in
   so nothing is counted twice. *Overrule by:* `isLikelyImported`.
 - **Workouts already imported are read from Health again, once**, to pick up
   their calories. Nothing is deleted. *Overrule by:* not possible once shipped.
+
+### The privacy notice (2026-12-27)
+
+Checked line by line against the code. Two statements were wrong: the in-app
+screen said location is used once, when asked (automatic mode also takes one fix
+each time the app opens), and both named a page that is now called Data Sources
+& Licenses. The body figure, goal and diet, workout calories and widgets were
+missing. The privacy manifest needed no change: nothing is collected.
+
+- **How people hear about changes:** a note at the top of Settings until they
+  open the notice. **Proposed wording and behaviour, for the owner and a lawyer.**
+  Raise `PrivacyNotice.version` to show it. *Overrule by:* the "Changes" section
+  of `docs/PRIVACY.md` and `SettingsView`.
+- **The web page is generated** from `docs/PRIVACY.md` by `tools/privacy_page.py`
+  into `docs/web/privacy.html`, marked as a draft and "noindex". Nothing is
+  online, and the repository has no Pages site. *Overrule by:* deleting both.
+- **Still in brackets, for the owner:** publisher name, address and contact, and
+  the minimum age. The web address is not chosen either.
 
 ### Scoring the last 70 points (2026-12-27)
 
