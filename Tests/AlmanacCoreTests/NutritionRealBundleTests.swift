@@ -18,8 +18,8 @@ final class NutritionRealBundleTests: XCTestCase {
         try MigrationRunner(migrations: AlmanacMigrations.all).migrate(db)
         let report = try NutritionReferenceImporter(db: db).importBundle(at: (path as NSString).expandingTildeInPath)
         XCTAssertEqual(report.namespaces, [.almanac, .ciqual, .cofid, .usda])
-        XCTAssertEqual(report.foodCount, 20006)
-        XCTAssertEqual(report.valueCount, 114708)
+        XCTAssertEqual(report.foodCount, 20021)
+        XCTAssertEqual(report.valueCount, 114798)
 
         let catalog = NutritionCatalog(db: db)
         func ref(_ text: String) -> SourceIdentifier { SourceIdentifier(parsing: text)! }
