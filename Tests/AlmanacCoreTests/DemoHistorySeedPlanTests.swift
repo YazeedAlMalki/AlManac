@@ -33,6 +33,20 @@ struct DemoHistorySeedPlanTests {
         #expect(DemoHistorySeedPlan.fromLaunchArguments(["-AlmanacSeedDemoHistory", "90"])?.days == 90)
     }
 
+    /// A merge once kept a plan, its tests and its documentation, and lost the
+    /// line that starts it. Nothing failed, and the argument did nothing.
+    @Test("The app starts every seed plan there is")
+    func everyPlanIsStarted() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let app = try String(contentsOf: root.appendingPathComponent("Native/Almanac/AlmanacApp.swift"), encoding: .utf8)
+        let sources = root.appendingPathComponent("Sources/AlmanacCore")
+        let files = try #require(FileManager.default.enumerator(at: sources, includingPropertiesForKeys: nil))
+        let plans = files.compactMap { $0 as? URL }.map(\.lastPathComponent)
+            .filter { $0.hasSuffix("SeedPlan.swift") }.map { String($0.dropLast(".swift".count)) }
+        #expect(plans.count >= 6)
+        for plan in plans { #expect(app.contains("\(plan).fromLaunchArguments("), "\(plan) is never started") }
+    }
+
     @Test("Every module gets history, once")
     func plantsEveryModuleOnce() throws {
         try WorkoutGuideSeed.seed(into: ExerciseCatalogStore(db: db))
