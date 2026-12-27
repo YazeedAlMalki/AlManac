@@ -26,7 +26,7 @@ struct WorkoutCaloriesTests {
         try WorkoutSessionStore(db: db).log(WorkoutSessionDraft(
             date: day, startTimestamp: start.map(at), endTimestamp: end.map(at), durationMinutes: minutes, rpe: effort))
     }
-    private func bout(_ session: Int64, bpm: Int? = nil, seconds: Double?, effort: Int? = nil) throws {
+    private func bout(_ session: Int64, bpm: Int? = nil, seconds: Double?, effort: Int? = nil, skipped: Bool = false) throws {
         let catalog = ExerciseCatalogStore(db: db)
         if try catalog.all().isEmpty {
             try catalog.insert(ExerciseCatalogDraft(sourceId: "wger", exerciseId: "1", name: "Treadmill",
@@ -35,7 +35,7 @@ struct WorkoutCaloriesTests {
         let exercise = try #require(try catalog.all().first)
         try WorkoutBoutStore(db: db).log(WorkoutBoutDraft(
             sessionId: session, exerciseCatalogId: exercise.id, prescriptionType: exercise.prescriptionType,
-            elapsedSeconds: seconds, avgHeartRate: bpm, rpe: effort))
+            elapsedSeconds: seconds, avgHeartRate: bpm, rpe: effort, wasSkippedForSession: skipped))
     }
     private func importWorkout(_ id: String, _ start: String, _ end: String, kcal: Double?) throws {
         try WorkoutSessionHealthBridge(db: db, clock: FixedClock(at("2026-09-10T20:00:00+03:00")), timeModel: timeModel,
@@ -130,6 +130,16 @@ struct WorkoutCaloriesTests {
         #expect(try calories(session) == WorkoutCalories(kilocalories: 240, source: .effort))
     }
 
+    @Test("An exercise skipped in the session has no heart rate to wait for")
+    func skippedExercise() throws {
+        try weigh(80)
+        try profile(sex: "male", born: "1996-01-01")
+        let session = try log(minutes: 60, effort: 8)
+        try bout(session, bpm: 150, seconds: 3_600)
+        try bout(session, seconds: nil, skipped: true)
+        #expect(try calories(session) == WorkoutCalories(kilocalories: 800, source: .heartRate))
+    }
+
     // MARK: - Apple Health, and counting once
 
     @Test("Apple's figure wins over everything, exactly, and needs nothing else")
@@ -175,6 +185,21 @@ struct WorkoutCaloriesTests {
         let evening = try log(minutes: 60, effort: 5, start: "2026-09-10T19:00:00+03:00", end: "2026-09-10T20:00:00+03:00")
         #expect(try calories(same) == nil && calories(untimed) == nil && calories(zeroLength) == nil)
         #expect(try calories(evening)?.kilocalories == 240, "a different workout")
+    }
+
+    @Test("Imported first, then logged by hand: the day's training level counts it once, with the effort typed")
+    func trainingLevelCountsOnce() throws {
+        let reader = TargetReader(db: db, timeModel: timeModel, clock: FixedClock(at("2026-09-11T12:00:00+03:00")))
+        func tier() throws -> TrainingTier { try reader.trainingTier(on: LogicalDay(day)) }
+        try importWorkout("hk", "2026-09-10T07:00:00+03:00", "2026-09-10T08:00:00+03:00", kcal: 433)
+        #expect(try tier() == .moderate)
+        let same = try log(minutes: 60, effort: 5, start: "2026-09-10T07:02:00+03:00", end: "2026-09-10T08:02:00+03:00")
+        #expect(try tier() == .moderate, "one hour, not two")
+        try WorkoutSessionStore(db: db).setEffort(id: same, to: 9)
+        #expect(try tier() == .of([(minutes: 60, effort: 9)]))
+        #expect(try tier() != .moderate)
+        try log(minutes: 60, effort: 5, start: "2026-09-10T19:00:00+03:00", end: "2026-09-10T20:00:00+03:00")
+        #expect(try tier() == .of([(minutes: 60, effort: 9), (minutes: 60, effort: 5)]), "a different workout")
     }
 
     @Test("A workout never changes the day's calorie target")

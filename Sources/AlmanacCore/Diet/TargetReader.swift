@@ -69,13 +69,31 @@ public struct TargetReader: Sendable {
     /// the day is over the plan no longer counts, so a workout that never
     /// happened leaves a rest day.
     func trainingTier(on day: LogicalDay) throws -> TrainingTier {
-        let bouts = WorkoutBoutStore(db: db)
-        let logged = try DayIntakeReader(db: db, timeModel: timeModel).sessions(on: day)
-            .compactMap(bouts.timeAndEffort(of:)).map { (minutes: $0.minutes, effort: $0.effort) }
+        let logged = try load(of: DayIntakeReader(db: db, timeModel: timeModel).sessions(on: day))
         if logged.isEmpty, day >= (try today()), let plan = try PlannedTrainingStore(db: db).plan(on: day) {
             return .of([(minutes: plan.minutes, effort: plan.effort)])
         }
         return .of(logged)
+    }
+
+    /// Minutes and effort, each workout once. One logged by hand after Health
+    /// had already imported it is there twice: the imported one counts, with the
+    /// effort typed for the other if it has none. Only times that overlap say it
+    /// is the same workout, so one with no times is counted.
+    private func load(of sessions: [WorkoutSessionEntry]) throws -> [(minutes: Int, effort: Int?)] {
+        let bouts = WorkoutBoutStore(db: db)
+        let imported = sessions.filter { $0.healthKitUUID != nil }.compactMap(WorkoutCalorieEstimator.window)
+        var typedEffort: [String: Int] = [:]
+        let once = try sessions.filter { session in
+            guard session.healthKitUUID == nil, let own = WorkoutCalorieEstimator.window(session),
+                  let same = WorkoutHealthKitMatcher.match(sessionStart: own.start, sessionEnd: own.end, candidates: imported)
+            else { return true }
+            typedEffort[same.externalID] = try bouts.timeAndEffort(of: session)?.effort
+            return false
+        }
+        return try once.compactMap { session in
+            try bouts.timeAndEffort(of: session).map { ($0.minutes, $0.effort ?? typedEffort[String(session.id)]) }
+        }
     }
 
     private func isRamadanFast(_ day: LogicalDay) throws -> Bool {
