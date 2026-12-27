@@ -1,6 +1,6 @@
 # Food merge log
 
-Written by `python3 -m almanac_nutrition merge`; do not edit by hand. Bundle: `almanac.sqlite` sha256 `a3c57b806f12`.
+Written by `python3 -m almanac_nutrition merge`; do not edit by hand. Bundle: `almanac.sqlite` sha256 `12feb7d941e7`.
 
 Rule (owner, 2026-10-19): one record per real food across every source. Foods are matched on USDA's own codes (**code**: a Foundation and an SR Legacy food with one NDB number, an FNDDS food whose only ingredient is an SR Legacy food), on equal normalised English names (**same**, unless their energy per 100 g differs by more than half: owner, 2026-10-22), or on names that differ only by words naming nothing about the food (*all*, *average*, *commercial*, *fresh*, *generic*, *mean*, *plain*, *regular*, *standard*, *type*, *typical*, *variety*) and whose nutrient profiles agree (**unsure**; energy within 25 kcal or 12 %, protein, fat and carbohydrate within 1.5–2 g or 15 %, per 100 g). Every member keeps its own rows and licence; the search shows the record (USDA first, then CoFID, CIQUAL). Almanac's own dishes are never merged.
 

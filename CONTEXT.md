@@ -955,6 +955,30 @@ row. `tool_revision` in `bundle_meta` reads `45d4e81…+dirty` for that reason.
 `almanac:` food, or the 15 would have appeared in "my dishes" as editable.
 *Overrule by:* `NutritionDishEditor.dishes()`.
 
+### The second 15 regional dishes (2026-12-27)
+
+The owner confirmed 30 dishes as full coverage. **Which 15 has not been
+confirmed**, nor have the recipes.
+
+- **The 15:** chicken mandi, lamb machboos, maqluba, thareed, margoog, fried
+  kibbeh, musakhan, mutabbaq, molokhia with chicken, okra stew with lamb,
+  grilled kofta, koshari, basbousa, chickpea fatteh, sayadieh. Typical home
+  versions written for Almanac; every ingredient is a CIQUAL food.
+- **Kunafa and stuffed vine leaves were dropped**: CIQUAL has no shredded pastry
+  and no plain vine leaf, so both needed a poor stand-in. Chickpea fatteh and
+  sayadieh took their places.
+- **Left out, not replaced:** dried lime (machboos) and sumac (musakhan). Pita
+  stands for regag in thareed and for taboon in musakhan. Each is in `notes`.
+- **Molokhia has no benchmark.** CIQUAL's molokhia dish is an oil-rich beef
+  version (189 kcal per 100 g against 85 here), not the same dish.
+*Overrule by:* `tools/nutrition/native/*.csv`, then `rebuild_from_bundle.py`.
+
+**Checked:** each dish is within 15 % of its ingredients' energy; kofta is 250
+kcal per 100 g against CIQUAL's 234. With `--no-dishes` the rebuild matched the
+shipped bundle row for row; with them, the only change is the 15 dishes. It was
+built from a clean commit, so `tool_revision` no longer ends in `+dirty` (audit
+item S-13).
+
 ### Scoring the 2026-10-17 merge
 
 Three calls made in scoring `da1da96` (`docs/implementation-status.md`, "the
