@@ -27,8 +27,10 @@ public struct WorkoutCalorieEstimator: Sendable {
         if let kcal = try fromHeartRate(session, weight: weight) {
             return WorkoutCalories(kilocalories: Self.rounded(kcal), source: .heartRate)
         }
-        guard let minutes = session.durationMinutes, minutes > 0, let mets = session.rpe.flatMap(Self.mets(effort:)) else { return nil }
-        return WorkoutCalories(kilocalories: Self.rounded((mets - 1) * weight * Double(minutes) / 60), source: .effort)
+        // Part of a workout's time would be part of its calories, shown as all of them.
+        guard let took = try WorkoutBoutStore(db: db).timeAndEffort(of: session), took.isWhole, took.minutes > 0,
+              let mets = took.effort.flatMap(Self.mets(effort:)) else { return nil }
+        return WorkoutCalories(kilocalories: Self.rounded((mets - 1) * weight * Double(took.minutes) / 60), source: .effort)
     }
 
     /// An estimate from a formula is not good to the calorie.

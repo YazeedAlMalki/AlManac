@@ -234,7 +234,7 @@ replaces the 6 October "on hold". No Compendium table is used or copied.
 |---|---|---|---|
 | 1 | Apple Health | the imported workout has active calories | Apple's own figure |
 | 2 | Heart rate | every exercise in the workout has an average heart rate and a time; weight, birth date and sex (male or female) are known | Keytel et al. 2005, the equation without VO2max, less rest |
-| 3 | Weight × time × effort | the workout has minutes and an effort of 5 or more; weight is known | (METs − 1) × kg × hours |
+| 3 | Weight × time × effort | the workout, or every exercise in it, has minutes; effort is 5 or more; weight is known | (METs − 1) × kg × hours |
 
 - **All three are active calories**, above rest, like Apple's. Rest is 1 MET,
   1 kcal per kg per hour (WHO, GPAQ Analysis Guide, p. 3).

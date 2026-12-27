@@ -26,16 +26,16 @@ struct WorkoutCaloriesTests {
         try WorkoutSessionStore(db: db).log(WorkoutSessionDraft(
             date: day, startTimestamp: start.map(at), endTimestamp: end.map(at), durationMinutes: minutes, rpe: effort))
     }
-    private func bout(_ session: Int64, bpm: Int?, seconds: Double?) throws {
+    private func bout(_ session: Int64, bpm: Int? = nil, seconds: Double?, effort: Int? = nil) throws {
         let catalog = ExerciseCatalogStore(db: db)
         if try catalog.all().isEmpty {
             try catalog.insert(ExerciseCatalogDraft(sourceId: "wger", exerciseId: "1", name: "Treadmill",
-                                                    prescriptionType: "distance_time", licenseGroup: "cc0"))
+                                                    prescriptionType: "duration", licenseGroup: "cc0"))
         }
         let exercise = try #require(try catalog.all().first)
         try WorkoutBoutStore(db: db).log(WorkoutBoutDraft(
             sessionId: session, exerciseCatalogId: exercise.id, prescriptionType: exercise.prescriptionType,
-            elapsedSeconds: seconds, avgHeartRate: bpm))
+            elapsedSeconds: seconds, avgHeartRate: bpm, rpe: effort))
     }
     private func importWorkout(_ id: String, _ start: String, _ end: String, kcal: Double?) throws {
         try WorkoutSessionHealthBridge(db: db, clock: FixedClock(at("2026-09-10T20:00:00+03:00")), timeModel: timeModel,
@@ -65,6 +65,16 @@ struct WorkoutCaloriesTests {
         #expect(try calories(log(minutes: 60, effort: 8)) == nil)
         try weigh(80)
         #expect(try calories(log(effort: 8)) == nil)
+    }
+
+    @Test("An exercise logged on its own brings its own time and effort")
+    func exerciseOnItsOwn() throws {
+        try weigh(80)
+        let session = try log()
+        try bout(session, seconds: 3_600, effort: 5)
+        #expect(try calories(session) == WorkoutCalories(kilocalories: 240, source: .effort))
+        try bout(session, seconds: nil, effort: 5)
+        #expect(try calories(session) == nil, "part of the time would pass for all of it")
     }
 
     // MARK: - Heart rate
