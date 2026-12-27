@@ -1349,3 +1349,6 @@ calls has been confirmed.**
   PR #30 added the question to Body circumferences; the new "See all" screen
   deleted at once. Both now share `confirmsCircumferenceDelete`. *Overrule by:*
   `AllCircumferencesView`.
+- **The figure corrects the day's latest reading only if it was typed.** When
+  Apple Health measured last, a new value is a new reading: correcting an older
+  one would leave the figure showing Health's. *Overrule by:* `logFromFigure`.

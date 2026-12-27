@@ -522,6 +522,12 @@ final class LaboratoryModel: ObservableObject {
             if let plan = FigureSeedPlan.fromLaunchArguments(ProcessInfo.processInfo.arguments) {
                 try plan.apply(into: db, now: Date(), timeModel: TimeModel(timeZone: .current))
             }
+            // Same two gates, for a person rather than a test: months of
+            // history across every module, so the app can be looked at as it
+            // is after long use. See `DemoHistorySeedPlan`.
+            if let plan = DemoHistorySeedPlan.fromLaunchArguments(ProcessInfo.processInfo.arguments) {
+                try plan.apply(into: db)
+            }
             // Same two gates: a UI test asks to see "Which fasts do you keep?"
             // again, whatever an earlier run answered.
             if ProcessInfo.processInfo.arguments.contains(FastingCoordinator.askFastsAgainArgument) {
