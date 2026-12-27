@@ -20,9 +20,11 @@ final class DietProfileUITests: XCTestCase {
         let calories = app.element("target-calories")
         XCTAssertTrue(app.waitUntil(timeout: 10) { calories.exists && calories.label.contains("At most 2,000 kcal") }, label(calories))
 
+        stopAnyDiet()
+
         // Zone: the numbers are there before it is chosen, and it says no clinician has read it.
         openDiet("zone")
-        let carbs = app.element("target-carbs")
+        let carbs = app.anything("target-carbs")
         XCTAssertTrue(app.reveal(carbs))
         XCTAssertTrue(carbs.label.contains("About 200 g"), carbs.label)
         let question = app.staticTexts["What does 40/30/30 mean?"]
@@ -30,12 +32,16 @@ final class DietProfileUITests: XCTestCase {
         question.tap()
         XCTAssertTrue(app.staticTexts["40 percent of your calories from carbs, 30 percent from protein and 30 percent from fat."]
             .waitForExistence(timeout: 5))
-        XCTAssertTrue(app.reveal(app.element("diet-review-note")))
+        XCTAssertTrue(app.reveal(app.anything("diet-review-note")))
         start("Start today")
         back(); back()
         XCTAssertTrue(app.waitUntil(timeout: 10) { self.app.element("diet-current").label.contains("Zone") })
-        XCTAssertTrue(app.element("target-carbs").label.contains("About 200 g"), label(app.element("target-carbs")))
-        XCTAssertTrue(app.element("target-calories").label.contains("At most 2,000 kcal"), "the diet changed the calories")
+        // The page comes back where it was left, with the numbers above the fold.
+        XCTAssertTrue(app.reveal(carbs, direction: .down))
+        XCTAssertTrue(carbs.label.contains("About 200 g"), carbs.label)
+        let usual = app.anything("target-calories")
+        XCTAssertTrue(app.reveal(usual, direction: .down))
+        XCTAssertTrue(usual.label.contains("At most 2,000 kcal"), "the diet changed the calories: \(usual.label)")
 
         // Their own protein, which the next diet has to ask about.
         XCTAssertTrue(app.reveal(app.buttons["diet-own"]))
@@ -56,12 +62,13 @@ final class DietProfileUITests: XCTestCase {
         XCTAssertTrue(app.reveal(keep))
         keep.tap()
         app.buttons["commit-start"].tap()
-        XCTAssertTrue(app.buttons["diet-start"].waitForExistence(timeout: 10))
+        // Not `diet-start`: with a weight the page has its numbers, and the button is further down.
+        XCTAssertTrue(app.waitUntil(timeout: 10) { !self.app.buttons["commit-start"].exists }, "Start did not close the question")
         back(); back()
 
         // Today is still Zone, and the choice is in the history.
         XCTAssertTrue(app.waitUntil(timeout: 10) { self.app.element("diet-current").label.contains("Zone") })
-        XCTAssertTrue(app.staticTexts["Low-Fat starts tomorrow."].exists)
+        XCTAssertTrue(app.reveal(app.staticTexts["Low-Fat starts tomorrow."]))
         XCTAssertTrue(app.reveal(app.buttons["target-history"]))
         app.buttons["target-history"].tap()
         XCTAssertTrue(app.staticText(containing: "Your own Protein number, 170 g, was kept.").waitForExistence(timeout: 10))
@@ -85,6 +92,20 @@ final class DietProfileUITests: XCTestCase {
         XCTAssertTrue(row.waitForExistence(timeout: 10))
         row.tap()
         XCTAssertTrue(app.waitUntil(timeout: 10) { self.app.buttons["goal-set"].exists || self.app.buttons["goal-change"].exists })
+    }
+
+    /// An earlier run may have left a diet, with their own number or another
+    /// diet due tomorrow. Stopping today clears all three.
+    private func stopAnyDiet() {
+        XCTAssertTrue(app.reveal(app.buttons["diet-choose"]))
+        let current = app.anything("diet-current")
+        if current.label.contains("No diet") { return }
+        XCTAssertTrue(app.reveal(app.buttons["diet-stop"]))
+        app.buttons["diet-stop"].tap()
+        let today = app.buttons["Stop today"].firstMatch
+        XCTAssertTrue(today.waitForExistence(timeout: 5), "stopping a diet did not ask when")
+        today.tap()
+        XCTAssertTrue(app.waitUntil(timeout: 10) { current.exists && current.label.contains("No diet") }, "the diet did not stop")
     }
 
     private func openDiet(_ id: String) {
@@ -125,15 +146,24 @@ final class DietProfileUITests: XCTestCase {
     private func type(_ field: String, _ text: String) {
         let box = app.textFields[field]
         XCTAssertTrue(app.reveal(box))
-        box.tap()
-        if let old = box.value as? String, old != box.placeholderValue {
-            box.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count))
-        }
-        box.typeText(text)
+        // The far end of the field puts the cursor after the text, so every
+        // delete removes a character; spare deletes at the start do nothing.
+        let old = box.value as? String ?? ""
+        box.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+        box.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count + 4) + text)
+        XCTAssertTrue(app.waitUntil(timeout: 5) { box.value as? String == text },
+                      "\(field) holds \(box.value ?? "nothing"), not \(text)")
     }
 }
 
 private extension XCUIApplication {
+    /// `element(_:)` settles on a kind of element when it is called, and falls
+    /// back to a button for a row that is not built yet, so a row further down
+    /// is never found by scrolling. This asks again on every look.
+    func anything(_ identifier: String) -> XCUIElement {
+        descendants(matching: .any).matching(identifier: identifier).firstMatch
+    }
+
     func staticText(containing text: String) -> XCUIElement {
         descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch
     }
