@@ -294,6 +294,28 @@ struct DietProfileTests {
         #expect(try planner("2026-09-15T04:20:00+03:00").current()?.effectiveDate == "2026-09-14")
     }
 
+    @Test("Training in a fast's night counts for the day of the fast, like the food eaten in it")
+    func trainingAtNight() throws {
+        try setUp()
+        try planner().commit(.carbPeriodized, start: .today)
+        try NutritionWindowStore(db: db).createWindow(
+            date: "2026-09-14", windowType: .nightNutritionWindow,
+            startTimestamp: at("2026-09-14T18:00:00+03:00"), endTimestamp: at("2026-09-15T05:30:00+03:00"),
+            fajrTimestamp: at("2026-09-15T05:30:00+03:00"), maghribTimestamp: at("2026-09-14T18:00:00+03:00"))
+        let reader = TargetReader(db: db, timeModel: timeModel, clock: FixedClock(at("2026-09-16T12:00:00+03:00")))
+        func train(_ start: String, _ end: String) throws {
+            try WorkoutSessionStore(db: db).log(WorkoutSessionDraft(
+                date: timeModel.logicalDay(at(start)).value, startTimestamp: at(start), endTimestamp: at(end), durationMinutes: 60))
+        }
+        try train("2026-09-15T04:10:00+03:00", "2026-09-15T05:10:00+03:00")
+        #expect(try reader.trainingTier(on: LogicalDay("2026-09-14")) == .of([(minutes: 60, effort: nil)]))
+        #expect(try reader.trainingTier(on: LogicalDay("2026-09-15")) == .light)
+        // After Fajr it is the next day's.
+        try train("2026-09-15T17:00:00+03:00", "2026-09-15T18:00:00+03:00")
+        #expect(try reader.trainingTier(on: LogicalDay("2026-09-15")) == .of([(minutes: 60, effort: nil)]))
+        #expect(try reader.trainingTier(on: LogicalDay("2026-09-14")) == .of([(minutes: 60, effort: nil)]))
+    }
+
     // MARK: - Intake
 
     private func addFood(_ id: String, _ values: [String: Double]) throws -> SourceIdentifier {
@@ -334,6 +356,16 @@ struct DietProfileTests {
         day = try reader.intake(on: LogicalDay("2026-09-10"))
         #expect(!day.calories.isComplete && !day.protein.isComplete && day.protein.amount == 5)
         #expect(day.netCarbs == IntakeAmount(amount: 50, least: 0, canBeMore: true))
+    }
+
+    @Test("Net carbs a source states are known without a fiber figure, and are the least the total can be")
+    func statedNetCarbs() throws {
+        // CIQUAL gives them as a weight, CoFID as monosaccharides: 3.75 / 4 of that.
+        try eat(addFood("e", ["carbohydrate_available": 80, "protein": 5, "fat_total": 1]), 50, noon)
+        try eat(addFood("f", ["carbohydrate_available_monosaccharide": 40, "protein": 5, "fat_total": 1]), 100, noon)
+        let day = try DayIntakeReader(db: db, timeModel: timeModel).intake(on: LogicalDay("2026-09-10"))
+        #expect(day.netCarbs == IntakeAmount(amount: 77.5, least: 77.5))
+        #expect(day.totalCarbs == IntakeAmount(amount: 77.5, least: 77.5, canBeMore: true))
     }
 
     @Test("A food with no carbs has no net carbs either, fiber figure or not")

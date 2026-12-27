@@ -70,7 +70,7 @@ public struct TargetReader: Sendable {
     /// happened leaves a rest day.
     func trainingTier(on day: LogicalDay) throws -> TrainingTier {
         let bouts = WorkoutBoutStore(db: db)
-        let logged = try WorkoutSessionStore(db: db).sessions(date: day.value)
+        let logged = try DayIntakeReader(db: db, timeModel: timeModel).sessions(on: day)
             .compactMap(bouts.timeAndEffort(of:)).map { (minutes: $0.minutes, effort: $0.effort) }
         if logged.isEmpty, day >= (try today()), let plan = try PlannedTrainingStore(db: db).plan(on: day) {
             return .of([(minutes: plan.minutes, effort: plan.effort)])
