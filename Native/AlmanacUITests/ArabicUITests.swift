@@ -99,6 +99,7 @@ final class ArabicUITests: XCTestCase {
             let delete = app.buttons["حذف"]
             XCTAssertTrue(delete.waitForExistence(timeout: 5), "today's \(exercise) offers no delete")
             delete.tap()
+            XCTAssertTrue(app.confirmDeletion(buttonLabel: "حذف"), "the delete was not confirmed")
             XCTAssertTrue(app.buttons[identifier].waitForNonExistence(timeout: 5),
                           "the deleted \(exercise) is still on today")
         }
