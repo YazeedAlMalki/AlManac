@@ -257,7 +257,7 @@ struct EditorialRhythmCalendarView: View {
                         Text(value.kind.title)
                             .font(AlmanacTypography.font(.body))
                             .foregroundStyle(AlmanacPalette.textPrimary)
-                        Text("\(TargetRow.amount(value.eaten.amount, of: value.kind)) eaten. \(TargetRow.text(value.target, of: value.kind)).")
+                        Text(verbatim: "\(TargetRow.eatenText(value.eaten, of: value.kind)). \(TargetRow.text(value.target, of: value.kind)).")
                             .font(AlmanacTypography.font(.caption).monospacedDigit())
                             .foregroundStyle(AlmanacPalette.textSecondary)
                     }

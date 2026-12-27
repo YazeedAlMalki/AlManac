@@ -1,13 +1,21 @@
 import Foundation
 
-/// An amount eaten, and whether every food's number was known. When it was not,
-/// `amount` is the least it can be.
+/// An amount eaten, and which way it could be wrong.
 public struct IntakeAmount: Sendable, Hashable {
     public internal(set) var amount = 0.0
-    public internal(set) var isComplete = true
+    /// The least it can be. Under `amount` when a food's fiber is not known, so
+    /// some of the carbs counted as net may not be.
+    public internal(set) var least = 0.0
+    /// A food had no number, so it can be more than `amount`.
+    public internal(set) var canBeMore = false
 
-    mutating func add(_ value: Double?) {
-        if let value { amount += value } else { isComplete = false }
+    public var canBeLess: Bool { least < amount }
+    public var isComplete: Bool { !canBeMore && !canBeLess }
+
+    mutating func add(_ value: Double?, atLeast least: Double? = nil) {
+        guard let value else { return canBeMore = true }
+        amount += value
+        self.least += least ?? value
     }
 }
 
@@ -21,8 +29,8 @@ public struct DayIntake: Sendable, Hashable {
     public internal(set) var fiber = IntakeAmount()
     /// Fiber included.
     public internal(set) var totalCarbs = IntakeAmount()
-    /// Total less fiber. A food whose fiber is unknown adds its total carbs, and
-    /// marks this incomplete: here the amount can be too high, never too low.
+    /// Total less fiber. A food whose fiber is unknown adds its total carbs, all
+    /// of which might be fiber, so nothing to `least`.
     public internal(set) var netCarbs = IntakeAmount()
 
     /// A day with nothing logged.
@@ -126,8 +134,7 @@ extension DayIntake {
         fat.add(amount("fat_total"))
         fiber.add(fibre)
         totalCarbs.add(carbs)
-        netCarbs.add(carbs.map { max(0, $0 - (fibre ?? 0)) })
-        if fibre == nil { netCarbs.isComplete = false }
+        netCarbs.add(carbs.map { max(0, $0 - (fibre ?? 0)) }, atLeast: fibre == nil ? 0 : nil)
     }
 
     /// A drink states calories and perhaps sugar. Sugar is carbohydrate; when it
@@ -140,7 +147,7 @@ extension DayIntake {
         totalCarbs.add(sugar)
         netCarbs.add(sugar)
         if drink.caloriesKcal - sugar * GeneralAtwater.carbohydrateKilocaloriesPerGram > 20 {
-            for part in [\DayIntake.protein, \.fat, \.totalCarbs, \.netCarbs] { self[keyPath: part].isComplete = false }
+            for part in [\DayIntake.protein, \.fat, \.totalCarbs, \.netCarbs] { self[keyPath: part].canBeMore = true }
         }
     }
 }
