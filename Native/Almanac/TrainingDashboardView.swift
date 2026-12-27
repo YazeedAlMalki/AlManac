@@ -136,10 +136,10 @@ struct TrainingDashboardView: View {
         .task { model.refresh() }
         .refreshable { model.refresh() }
         .almanacDestructiveConfirmation(
-            pendingDelete.count > 1
-                ? String(localized: "Delete \(pendingDelete.count) sessions?")
-                : String(localized: "Delete this session?"),
-            message: String(localized: "Every exercise logged in it is removed, and today's load is recalculated without it."),
+            pendingDelete.first.map {
+                String(localized: "Delete \(model.exerciseName(for: $0.exerciseCatalogId)) from today?")
+            } ?? "",
+            message: String(localized: "Only this exercise is removed, and today's load is recalculated without it."),
             isPresented: Binding(
                 get: { !pendingDelete.isEmpty },
                 set: { if !$0 { pendingDelete = [] } }
@@ -249,6 +249,7 @@ struct TrainingDashboardView: View {
         return minutes > 0 ? String(localized: "\(minutes)m \(secs)s") : String(localized: "\(secs)s")
     }
 
+    /// A swipe names one row, so there is one exercise to ask about.
     private func delete(at offsets: IndexSet) {
         pendingDelete = offsets.compactMap { model.todaysBouts.indices.contains($0) ? model.todaysBouts[$0] : nil }
     }
