@@ -31,6 +31,14 @@ struct SettingsView: View {
                     Label("Profile", systemImage: AlmanacIcon.profile)
                 }
                 .accessibilityIdentifier("settings-profile")
+                if let db = labModel.db {
+                    NavigationLink {
+                        GoalAndDietView(db: db)
+                    } label: {
+                        Label("Goal and diet", systemImage: AlmanacIcon.nutrition)
+                    }
+                    .accessibilityIdentifier("settings-goal-diet")
+                }
             }
             Section("Appearance") {
                 Picker("Appearance", selection: $appearanceRaw) {

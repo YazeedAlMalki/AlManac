@@ -158,6 +158,10 @@ struct NutritionQuickEntryView: View {
             } else {
                 Text("Nothing logged yet today.").foregroundStyle(.secondary)
             }
+            if let db = model.db {
+                NavigationLink("Goal and diet") { GoalAndDietView(db: db) }
+                    .accessibilityIdentifier("nutrition-goal-diet")
+            }
         }
     }
 

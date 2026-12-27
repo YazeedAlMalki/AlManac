@@ -214,12 +214,12 @@ vitals, Kitchen, workout templates). Each sits in the subsection for its area an
 is marked with that date. **None of these has been confirmed.** Where the owner
 *did* answer, the entry says "confirmed by the owner" and names the date.
 
-**Macro targets — left null.** `goal_target_snapshot`'s protein, carbohydrate and
-fat columns are nullable and stay empty. Nothing in the BRD, the spec or the
-handoff says how to derive a macro split, and this repository does not invent a
-number nobody chose. Only calories (Mifflin-St Jeor, which needs a sex and a
-height) and hydration (35 mL/kg) are generated. *Overrule by:* naming a rule —
-fixed calorie share, or g/kg bodyweight.
+**Macro targets — set by the diet (2026-12-27).** They used to stay null
+because nobody had named a rule. The owner approved the Diet Profile, which is
+that rule: `docs/features/diet-profile.md`. With no diet chosen they are still
+null, and only calories (Mifflin-St Jeor, which needs a sex and a height) and
+hydration (35 mL/kg) are generated. *Overrule by:* the diet catalog,
+`Sources/AlmanacCore/Diet/DietCatalog.swift`.
 
 **Greeting name — first name, falling back to `displayName`.** Already
 implemented as `UserProfile.preferredName`. "First Last" and `displayName` only
@@ -554,7 +554,9 @@ type names in Almanac's own words.
 
 Settled while taking Slice 7 toward done. **None of these has been confirmed.**
 The three owner gates for this slice (progress photos, the lab import-job
-failure row, verified LOINC codes) were left blank and are **not** decided here.
+failure row, verified LOINC codes) were left blank and are **not** decided here. (Progress
+photos have since been decided: removed for good on 2026-12-27, with the body
+figure as the alternative.)
 
 **Only a reading the person typed can be corrected or deleted.** An imported
 reading belongs to Health or the device (BRD §5.6). A correction does not change
@@ -1384,3 +1386,55 @@ calls has been confirmed.**
   PR #30 added the question to Body circumferences; the new "See all" screen
   deleted at once. Both now share `confirmsCircumferenceDelete`. *Overrule by:*
   `AllCircumferencesView`.
+
+### Building the Diet Profile (2026-12-27)
+
+The owner approved the spec with the changes marked in
+`docs/features/diet-profile.md`. **None of the build calls below has been
+confirmed.**
+
+- **A training day's level is minutes × effort** (`TrainingTier.of`): under 225
+  light, under 450 moderate, under 1,200 high, then very high; no effort counts
+  as 5; at most one level away from what the minutes alone give. *Overrule by:*
+  the limits in `TrainingTier`.
+- **Planned training is typed in for the day** (minutes and an effort), because
+  the app has no planned session with a length. It counts until something with a
+  duration is logged, and not at all once the day is over. *Overrule by:*
+  reading `PlannedTrainingStore` from the program instead.
+- **An exercise logged on its own counts by its own time and effort**, a
+  repeated one each time, because "Log an exercise" makes a session with
+  neither. A session with its own minutes is not added to. *Overrule by:*
+  `WorkoutBoutStore.timeAndEffort(of:)`.
+- **Carbs from a food with no fiber figure are shown in full, with "or less"**,
+  since some of them may be fiber. The least they can be is kept beside the
+  number, for whatever judges the day. *Overrule by:* `IntakeAmount`.
+- **The goal weight is the snapshot's existing `target_body_weight_kg`**, the
+  same number Body composition shows as the weight target. *Overrule by:* a
+  separate column, if the two should ever differ.
+- **Calories stay as worked out when the goal was saved.** Only the
+  per-kilogram targets follow weigh-ins, from the day after each one. *Overrule
+  by:* `TargetReader.targets`.
+- **A performance goal counts both sides**, like maintaining. The owner named
+  only the other three. *Overrule by:* `GoalKind.calorieDirection`.
+- **A raise goes on top of the person's own calorie number too**, because the
+  training needs the same carbs either way; their own smaller carb number stops
+  it. *Overrule by:* `DietCalculator.targets`.
+- **Changing a goal also changes a diet waiting for tomorrow**, and leaves it
+  waiting. Choosing a diet today replaces the one waiting. *Overrule by:*
+  `TargetPlanner.change`.
+- **The commit step asks about own carbs, protein and fat, not own calories.** A
+  diet never sets calories, so there is nothing of its own to put in their
+  place. Stopping a diet drops the three and records it. *Overrule by:*
+  `TargetPlanner.ownTargets(against:)`.
+- **A fast day's food is counted from Maghrib to Fajr**, so suhoor belongs to
+  the fast it closes and no meal counts twice. *Overrule by:* `DayIntakeReader`.
+- **Own calories must be 500 to 10,000**, own grams up to 2,000, a weight 25 to
+  350 kg: limits against typing mistakes, not advice. A minimum age is still
+  open with the lawyer. *Overrule by:* `GoalEditorView`, `OwnTargetsView`.
+- **Goal and diet sits in Settings, under Profile, and is linked from
+  Nutrition.** *Overrule by:* `SettingsView`, `NutritionQuickEntryView`.
+- **The registration gate named above is not built anywhere**, so the calorie
+  target is not locked behind it either. *Overrule by:* building the gate.
+- **The DASH answer about sodium was changed.** The draft said Almanac tracks
+  it; the food data has no sodium. *Overrule by:* adding sodium to the food
+  bundle.

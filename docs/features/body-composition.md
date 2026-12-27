@@ -9,8 +9,9 @@ migrations 037–038). All five stores/bridges in §5/§6 exist and are green:
 Spec — see `docs/architecture/spec-reconciliation.md`), narrowed to what Slice
 2 didn't already build and what the owner didn't defer, plus a `deletedAt`
 column beyond the spec's literal text (§3). A first SwiftUI Measurements page
-now exists under More; full CRUD, supplement/context screens, notification wiring
-and progress photos remain future work.
+now exists under More; full CRUD, supplement/context screens and notification
+wiring remain future work. Progress photos are **removed**, not future work
+(owner, 2026-12-27): the body figure is the alternative (`body-figure.md`).
 
 The native app now has a first Measurements surface under More: it lists recent
 body-composition and custom measurements and accepts manual values.
@@ -26,7 +27,7 @@ body-composition and custom measurements and accepts manual values.
 | Context tags: history and editing | **Confirmed built** (2026-09-27, `BodyCompositionWellnessUITests`). **Their use as correlation confounders (BRD §6.8) belongs to Slice 10, Insights**, and is not part of this slice |
 | Labs: remaining analytes | **Seeded**, each cited — `laboratory-catalog-coverage.md` 0.4 |
 | Lab unit conversion and re-test suggestion | **Built in core**, not on a screen — `laboratory.md` §8a–8b |
-| Progress photos (gate G3) | **Closed 2026-10-16: still later** (owner). Deferred, as on 2026-09-16; not built |
+| Progress photos (gate G3) | **Removed 2026-12-27** (owner): never to be added. The body figure is the alternative (`body-figure.md`). It was "still later" on 2026-10-16 and deferred on 2026-09-16; nothing was ever built |
 | Lab import-job failure row (gate G4) | **Closed 2026-10-16: yes, keep a record** (owner). Built in `d21d9a9`; not changed |
 | Verified LOINC codes (gate G5) | **Closed 2026-10-16: yes** (owner). 163 verified codes seeded; see `docs/features/laboratory-catalog-coverage.md` |
 | The two failing UI tests | **Pass** on a wiped simulator (2026-10-15). The discontinue test had found a real bug — the only plan, once discontinued, was hidden behind the empty state — fixed in `SupplementView` |
@@ -94,7 +95,7 @@ omitting it; `SupplementLogStore.setTaken`, `.delete` and an all-plans
 
 **Still not done (as of 2026-09-27; see the 2026-10-15 table above for what
 changed since):** editing or deleting a body-composition measurement row
-anywhere, progress photos (owner-deferred 2026-09-16), historical exploration
+anywhere, progress photos (then deferred; removed 2026-12-27), historical exploration
 and charting for any body metric, and supplement reminders.
 
 ### Tests
@@ -133,7 +134,7 @@ What's genuinely at 0% and in scope for this design:
 |---|---|---|
 | Weight / body-fat % / lean mass / skeletal muscle / visceral rating | `body_composition_measurement` (§5.18) | Not built — **see §3, a real collision** |
 | Owner-definable circumference measurements | `custom_measurement_definition`, `custom_measurement_log` (§5.18) | Not built |
-| Progress photos | `progress_photo` (§5.18) | **Deferred** — owner decision 2026-09-16, "not now, later update." No schema or store this pass. |
+| Progress photos | `progress_photo` (§5.18) | **Removed** — owner, 2026-12-27: never to be added; the body figure is the alternative. No schema or store exists. (Deferred on 2026-09-16.) |
 | Supplement plan + adherence | `supplement_plan`, `supplement_log` (§5.20) | Not built |
 | Context tags (illness, travel, stress, etc.) | `context_event` (§5.20) | Not built |
 
@@ -143,7 +144,7 @@ mood, soreness, injuries, lab results.
 ## 2. Schema — Migration 018 base, migrations 037–038 timezone context
 
 The base column shapes come from spec §5.18 and §5.20, minus `progress_photo`
-(deferred) and `lab_result` (superseded). Migrations 037–038 add nullable zone
+(deferred then, removed 2026-12-27) and `lab_result` (superseded). Migrations 037–038 add nullable zone
 identifiers so later reconciliation can resolve daylight-saving history safely.
 CamelCase matches the convention Migration014 onward established
 (`spec-reconciliation.md` §5).
@@ -223,10 +224,10 @@ CREATE TABLE context_event (
 );
 ```
 
-`progress_photo` stays documented in the spec for when it's picked back up —
-filesystem storage keyed by a UUID filename (no PII, no BLOB), `pose` and
-`notes` columns already anticipate a future comparison UI. Nothing to build
-now.
+`progress_photo` is not in this schema and never will be: the owner removed
+progress photos on 2026-12-27. What it was for, seeing the body change between
+two dates, is what the body figure does from measurements alone
+(`body-figure.md`).
 
 ## 3. A fifth schema collision, found while designing this slice
 

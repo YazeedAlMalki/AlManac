@@ -41,6 +41,8 @@ public struct GoalTargetSnapshotStore: @unchecked Sendable {
             "calorie_target", "protein_target_g", "carb_target_g", "fat_target_g", "hydration_target_ml",
             "manual_calorie_target", "manual_protein_target_g", "manual_carb_target_g",
             "manual_fat_target_g", "manual_hydration_target_ml",
+            "diet_id", "diet_definition_version", "target_rules", "ref_weight_basis", "ref_weight_kg",
+            "fiber_target_g", "carb_counting_mode", "start_choice", "override_decisions",
             "created_at"
         ]
         var values: [SQLValue] = [
@@ -61,6 +63,15 @@ public struct GoalTargetSnapshotStore: @unchecked Sendable {
             snapshot.manualCarbTargetG.map(SQLValue.real) ?? .null,
             snapshot.manualFatTargetG.map(SQLValue.real) ?? .null,
             snapshot.manualHydrationTargetMl.map { SQLValue.integer(Int64($0)) } ?? .null,
+            .text(snapshot.diet?.id.rawValue ?? "none"),
+            (snapshot.diet?.definitionVersion).map { SQLValue.integer(Int64($0)) } ?? .null,
+            try snapshot.diet.map { SQLValue.text(try Self.json($0.rules)) } ?? .null,
+            (snapshot.diet?.referenceWeight?.basis.rawValue).map(SQLValue.text) ?? .null,
+            (snapshot.diet?.referenceWeight?.kilograms).map(SQLValue.real) ?? .null,
+            snapshot.fiberTargetG.map(SQLValue.real) ?? .null,
+            .text(snapshot.carbCountingMode.rawValue),
+            (snapshot.startChoice?.rawValue).map(SQLValue.text) ?? .null,
+            snapshot.overrideDecisions.isEmpty ? .null : .text(try Self.json(snapshot.overrideDecisions)),
             .text(Self.iso(snapshot.createdAt))
         ]
         for metric in targetColumns {
@@ -76,28 +87,9 @@ public struct GoalTargetSnapshotStore: @unchecked Sendable {
         guard let id = try db.query("SELECT last_insert_rowid() AS id;").first?.int("id") else {
             throw GoalTargetSnapshotError.insertDidNotReportAnId
         }
-        return GoalTargetSnapshot(
-            id: id,
-            effectiveDate: snapshot.effectiveDate,
-            goal: snapshot.goal,
-            formulaVersion: snapshot.formulaVersion,
-            bodyWeightKg: snapshot.bodyWeightKg,
-            bodyFatPercent: snapshot.bodyFatPercent,
-            activityMultiplier: snapshot.activityMultiplier,
-            goalCalorieAdjustment: snapshot.goalCalorieAdjustment,
-            calorieTarget: snapshot.calorieTarget,
-            proteinTargetG: snapshot.proteinTargetG,
-            carbTargetG: snapshot.carbTargetG,
-            fatTargetG: snapshot.fatTargetG,
-            hydrationTargetMl: snapshot.hydrationTargetMl,
-            manualCalorieTarget: snapshot.manualCalorieTarget,
-            manualProteinTargetG: snapshot.manualProteinTargetG,
-            manualCarbTargetG: snapshot.manualCarbTargetG,
-            manualFatTargetG: snapshot.manualFatTargetG,
-            manualHydrationTargetMl: snapshot.manualHydrationTargetMl,
-            bodyCompositionTargets: snapshot.bodyCompositionTargets,
-            createdAt: snapshot.createdAt
-        )
+        var stored = snapshot
+        stored.id = id
+        return stored
     }
 
     /// Builds a snapshot from the stated inputs and records it.
@@ -131,6 +123,24 @@ public struct GoalTargetSnapshotStore: @unchecked Sendable {
         ORDER BY effective_date DESC, id DESC
         LIMIT ?;
         """, [.integer(Int64(limit))]).compactMap(Self.rowToSnapshot)
+    }
+
+    /// The first row that takes effect after `day`, if one is waiting: a diet
+    /// set to start tomorrow. The newest row wins where one date has several.
+    public func next(after day: String) throws -> GoalTargetSnapshot? {
+        try db.query("""
+        SELECT \(Self.allColumns) FROM goal_target_snapshot
+        WHERE effective_date > ?
+        ORDER BY effective_date, id DESC
+        LIMIT 1;
+        """, [.text(day)]).first.flatMap(Self.rowToSnapshot)
+    }
+
+    /// Every later date that already has a row.
+    func effectiveDates(after day: String) throws -> [String] {
+        try db.query("""
+        SELECT DISTINCT effective_date FROM goal_target_snapshot WHERE effective_date > ? ORDER BY effective_date;
+        """, [.text(day)]).compactMap { $0.string("effective_date") }
     }
 
     /// The targets in force on `day`.
@@ -188,6 +198,8 @@ public struct GoalTargetSnapshotStore: @unchecked Sendable {
     manual_fat_target_g, manual_hydration_target_ml,
     target_body_weight_kg, target_body_fat_pct, target_lean_mass_kg,
     target_skeletal_muscle_kg, target_visceral_rating,
+    diet_id, diet_definition_version, target_rules, ref_weight_basis, ref_weight_kg,
+    fiber_target_g, carb_counting_mode, start_choice, override_decisions,
     created_at
     """
 
@@ -235,8 +247,40 @@ public struct GoalTargetSnapshotStore: @unchecked Sendable {
             manualFatTargetG: row.double("manual_fat_target_g"),
             manualHydrationTargetMl: row.int("manual_hydration_target_ml").map(Int.init),
             bodyCompositionTargets: targets,
+            diet: dietTerms(row),
+            fiberTargetG: row.double("fiber_target_g"),
+            carbCountingMode: row.string("carb_counting_mode").flatMap(CarbCountingMode.init(rawValue:)) ?? .net,
+            startChoice: row.string("start_choice").flatMap(DietStart.init(rawValue:)),
+            overrideDecisions: decoded([OverrideDecision].self, row.string("override_decisions")) ?? [],
             createdAt: createdAt
         )
+    }
+
+    /// The diet a row was written under, by the rules stored in the row itself.
+    /// A row whose rules cannot be read has no diet to apply.
+    private static func dietTerms(_ row: Row) -> DietTerms? {
+        guard let id = row.string("diet_id").flatMap(DietID.init(rawValue:)),
+              let rules = decoded(DietRules.self, row.string("target_rules")) else { return nil }
+        var weight: ReferenceWeight?
+        if let basis = row.string("ref_weight_basis").flatMap(ReferenceWeight.Basis.init(rawValue:)),
+           let kilograms = row.double("ref_weight_kg") {
+            weight = ReferenceWeight(basis: basis, kilograms: kilograms)
+        }
+        return DietTerms(id: id, definitionVersion: row.int("diet_definition_version").map(Int.init) ?? 1,
+                         rules: rules, referenceWeight: weight)
+    }
+
+    private static func json(_ value: some Encodable) throws -> String {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        encoder.dateEncodingStrategy = .iso8601
+        return String(decoding: try encoder.encode(value), as: UTF8.self)
+    }
+
+    private static func decoded<T: Decodable>(_ type: T.Type, _ text: String?) -> T? {
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        return text.flatMap { try? decoder.decode(type, from: Data($0.utf8)) }
     }
 
     private static let isoFormatter: ISO8601DateFormatter = {
