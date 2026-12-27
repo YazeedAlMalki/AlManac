@@ -1496,3 +1496,16 @@ and weight and time. The design, with every number's source, is in
   so nothing is counted twice. *Overrule by:* `isLikelyImported`.
 - **Workouts already imported are read from Health again, once**, to pick up
   their calories. Nothing is deleted. *Overrule by:* not possible once shipped.
+
+### Scoring the last 70 points (2026-12-27)
+
+**Confirmed by the owner:** the points per phase for the ten new rules (46 in
+all), and 30 dishes as full coverage. **Not confirmed:**
+
+- **What has to happen for each point is worded from the completion board.**
+  *Overrule by:* "Counts when" in `docs/implementation-status.md`, 2026-12-27.
+- **Nothing counts before it is on `master` with its test passing**, as in every
+  re-score before this one, so the score stays 1,130. *Overrule by:* the same
+  section.
+- **The Diet Profile and the ring are 2 points each.** Nutrition had 4 left and
+  the board already split them this way. *Overrule by:* the same table.

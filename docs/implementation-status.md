@@ -4,7 +4,8 @@ Updated 2026-12-26: body figure (branch `worktree-body-figure`): a figure drawn 
 Updated 2026-12-25 (latest): training follow-ups (branch `claude/training-organisation`): "Log this exercise" works, an exercise's page follows a new log, plans never done stay out of history; not re-scored, and not yet run on a device.
 Updated 2026-12-24 (latest): training organisation (branch `claude/training-organisation`): one exercise browser by body area, muscle and exercise, with filters and sort, in the library and every exercise picker, and a grouped Training screen; not re-scored, and not yet run on a device.
 
-Updated 2026-12-27 (latest): workout calories (branch `claude/workout-calories`, on top of the badge): one estimate per workout from Apple Health, else heart rate, else weight, time and effort, with its source named (migration 075, `docs/features/training.md`). Effort below 5 shows none, because no usable source gives a figure. Ran: on the branch that puts the privacy notice on this one: 278 core tests on everything the stack touches, 0 failures; the app, widget and UI tests compile with every string in Arabic. **UNRUN:** the full suites (GitHub runs them), a real iPhone with real Health workouts; not re-scored.
+Updated 2026-12-27 (latest): the scoring rules for the last 70 points are written down (owner approved the points) and the tracker re-scored: still 1,130 / 1,200, because nothing built today is on `master` yet; 1,159 once the open pull requests merge.
+Updated 2026-12-27: workout calories (branch `claude/workout-calories`, on top of the badge): one estimate per workout from Apple Health, else heart rate, else weight, time and effort, with its source named (migration 075, `docs/features/training.md`). Effort below 5 shows none, because no usable source gives a figure. Ran: on the branch that puts the privacy notice on this one: 278 core tests on everything the stack touches, 0 failures; the app, widget and UI tests compile with every string in Arabic. **UNRUN:** the full suites (GitHub runs them), a real iPhone with real Health workouts; not re-scored.
 Updated 2026-12-27: the "Calorie target met" badge (branch `claude/calorie-target-badge`, on top of the ring): Insights reads the ring's own verdict, and lists yesterday's badges too, since a target to stay under is only met once the day is over. Ran: on the branch that stacks workout calories and the privacy notice on this one: every badge, ring, diet and insight test passes, and the app, widget and UI tests compile with every string in Arabic. **UNRUN:** the full suites (GitHub runs them), a real iPhone; not re-scored.
 Updated 2026-12-27: the Nutrition ring (branch `claude/nutrition-ring-limits`, on top of the Diet Profile): hit, off or mess from the day's targets, within two percentages the person sets, no ring until then (migration 074). Ran: 93 Swift Testing and 10 XCTest filtered core tests, 0 failures. **UNRUN:** `NutritionRingUITests`, the full suites (GitHub runs them), a real iPhone; not re-scored.
 Updated 2026-12-27: the Diet Profile (branch `claude/diet-profile`, on top of the dishes): a goal, twelve diets or none, the day's targets from them, planned training, net or total carbs, own numbers, history (migration 073, `docs/features/diet-profile.md`). Ran: 61 Swift Testing and 1 XCTest filtered core tests, 0 failures; the app, widget and UI tests compile; 1,476 strings, none without Arabic (new ones are an unreviewed machine draft). **UNRUN:** `DietProfileUITests`, the full suites (GitHub runs them), a real iPhone, a clinician's review of the diet texts; not re-scored.
@@ -60,6 +61,62 @@ Quick Log are also live.
 The canonical product requirements are now `docs/brd-v1_6.md`. The v1.5
 Monthly Achievement Calendar is superseded by the v1.6 Activity Rings Calendar
 and is not a current implementation target.
+
+## 2026-12-27 — Scoring rules for the last 70 points; re-score
+
+**Outcome.** The tracker stays at **1,130 of 1,200 (94.2 %)**. 29 points are
+built, each in an open pull request whose full suites GitHub has not finished.
+None is on `master` yet, so none counts.
+
+### The rules
+
+The owner approved 46 points of new rules on 2026-12-27 and confirmed 30 dishes
+as full coverage. The other 24 points follow from lines already in the table of
+2026-11-03. A point needs its test to pass on `master`, and an iPhone point needs
+the iPhone.
+
+| # | Phase | Points | Counts when | New rule |
+|---|---|---:|---|---|
+| 2 | Readiness | 2 | The recovery-day test passes without its own retry, and the "Day X of 21" labels have a test | yes |
+| 3 | Hydration & Caffeine | 3 | iPhone: water logged in Almanac reaches Apple Health, once | |
+| 3 | Hydration & Caffeine | 5 | iPhone: water reminders pause during a dry fast | yes |
+| 4 | Training | 2 | Workouts show a calorie estimate, one source each | yes |
+| 5 | Nutrition | 2 | The Diet Profile sets the day's targets | |
+| 5 | Nutrition | 2 | The Nutrition ring follows those targets | yes |
+| 6 | Fasting & Prayer | 4 | iPhone: suhoor and iftar alerts, the widget, the real location | yes |
+| 7 | Body & Wellness | 5 | Progress photos are recorded as removed, with the body figure as the alternative | yes |
+| 8 | Regional Food Data | 13 | 30 of 30 dishes ship | |
+| 9 | Digestion & Urination | 5 | The advice carries a clinician's signed review | yes |
+| 10 | Insights | 5 | The "Calorie target met" badge is earned from the ring's own verdict | yes |
+| 11 | Notifications | 2 | iPhone: a reminder arrives within a minute | |
+| 11 | Notifications | 5 | iPhone: reminders over a full day, and with permission refused | yes |
+| 12 | Migration & Completion | 4 | iPhone: a backup restores | |
+| 12 | Migration & Completion | 11 | A backup restores onto a new phone with no duplicate workouts or sleep | yes |
+| | **Total** | **70** | | 46 new |
+
+*Overrule by:* the "Counts when" wording. The owner approved the points by phase;
+the wording is taken from the completion board's tasks.
+
+### The table
+
+| # | Phase | Was | Now | Once the open pull requests merge |
+|---|---|---:|---:|---|
+| 1 | Foundation | 100 | 100 | 100 |
+| 2 | Readiness | 98 | 98 | 98. The label test is in #42; the retry is still there |
+| 3 | Hydration & Caffeine | 92 | 92 | 92 |
+| 4 | Training | 98 | 98 | 100 (#47) |
+| 5 | Nutrition | 96 | 96 | 100 (#40, #43) |
+| 6 | Fasting & Prayer | 96 | 96 | 96 |
+| 7 | Body & Wellness | 95 | 95 | 100 (#41) |
+| 8 | Regional Food Data | 87 | 87 | 100 (#39) |
+| 9 | Digestion & Urination | 95 | 95 | 95 |
+| 10 | Insights | 95 | 95 | 100 (#46) |
+| 11 | Notifications | 93 | 93 | 93 |
+| 12 | Migration & Completion | 85 | 85 | 85 |
+| | **Total** | **1,130** | **1,130** | **1,159** (96.6 %) |
+
+Then 2 for the recovery-day tap, 5 for the clinician and 34 on the owner's iPhone
+make 1,200.
 
 ## 2026-12-26 — Settings tells the truth about Health access
 
