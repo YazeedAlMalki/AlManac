@@ -15470,6 +15470,26 @@
           }
         }
       }
+    },
+    "%@ eaten, or less": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أُكل %@ أو أقل"
+          }
+        }
+      }
+    },
+    "About %@ eaten": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أُكل نحو %@"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
