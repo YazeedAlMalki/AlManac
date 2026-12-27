@@ -1531,6 +1531,33 @@ missing. The privacy manifest needed no change: nothing is collected.
 - **Still in brackets, for the owner:** publisher name, address and contact, and
   the minimum age. The web address is not chosen either.
 
+### Faults found in review, #45 and #47 (2026-12-27)
+
+Five review comments on the pull requests were real, and are fixed with tests
+that failed first. **None of the choices below has been confirmed.**
+
+- **Net carbs a source states are used when it gives no fiber figure**, about
+  1,340 foods, nearly all from CoFID. They are also shown as the least the total
+  can be, "or more". *Overrule by:* `DayIntake.add(_:grams:)`.
+- **A workout in a fast's night counts for the day of the fast**, like the food
+  eaten then. Only one with a start time can be placed; any other keeps its
+  date. Training history still shows the logged date. *Overrule by:*
+  `DayIntakeReader.sessions(on:)`.
+- **A workout logged by hand after Health had imported it counts once in the
+  training level**, with the imported minutes and the effort typed for either.
+  Only overlapping times say it is the same one, so a workout with no times
+  still counts, though its calories stay hidden (`isLikelyImported`): dropping a
+  real second workout would lower that day's carbs. *Overrule by:*
+  `TargetReader.load(of:)`.
+- **After side tracking is switched, a value typed on the figure is a new
+  reading** if the last one that day was taken the other way. *Overrule by:*
+  `logFromFigure`.
+
+Two comments were left as they are. A strength workout logged with no time does
+not replace the day's plan, because the plan is then the only number there is
+(see "Planned training" above). Meals dated only to a month or a year are placed
+at its start, but nothing in the app writes one.
+
 ### Scoring the last 70 points (2026-12-27)
 
 **Confirmed by the owner:** the points per phase for the ten new rules (46 in
