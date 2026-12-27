@@ -354,14 +354,14 @@ final class AttributionsUITests: XCTestCase {
     /// screen pushed by a plain link that no coordinator path holds.
     func testRetappingSettingsReturnsToItsRoot() {
         openSettings()
-        let attributions = app.buttons["Attributions"]
-        XCTAssertTrue(app.reveal(attributions), "Attributions is not reachable in Settings")
+        let attributions = app.buttons["Data Sources & Licenses"]
+        XCTAssertTrue(app.reveal(attributions), "Data Sources & Licenses is not reachable in Settings")
         attributions.tap()
-        XCTAssertTrue(app.navigationBars["Attributions"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.navigationBars["Data Sources & Licenses"].waitForExistence(timeout: 10))
         app.buttons["tab-settings"].tap()
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5),
                       "re-tapping Settings left \(app.navigationBars.allElementsBoundByIndex.map(\.identifier)) on screen")
-        XCTAssertFalse(app.navigationBars["Attributions"].exists)
+        XCTAssertFalse(app.navigationBars["Data Sources & Licenses"].exists)
     }
 
     /// Re-tapping Journal from inside a module returns to the index.
