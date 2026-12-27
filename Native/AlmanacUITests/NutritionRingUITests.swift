@@ -37,10 +37,12 @@ final class NutritionRingUITests: XCTestCase {
     }
 
     private func replace(_ field: XCUIElement, with text: String) {
-        field.tap()
-        if let old = field.value as? String, old != field.placeholderValue {
-            field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count))
-        }
-        field.typeText(text)
+        // The far end of the field puts the cursor after the text, so every
+        // delete removes a character; spare deletes at the start do nothing.
+        let old = field.value as? String ?? ""
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count + 4) + text)
+        XCTAssertTrue(app.waitUntil(timeout: 5) { field.value as? String == text },
+                      "the field holds \(field.value ?? "nothing"), not \(text)")
     }
 }
