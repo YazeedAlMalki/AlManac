@@ -132,7 +132,7 @@ Unless HealthKit model deliberately adopted later:
 - Shift schedules & circadian context
 - Training programs, workouts, exercises, set-level details, deload definitions
 - Activity ring settings (e.g. digestion-ring toggle), notification rules
-- Progress photos, custom body measurements
+- Custom body measurements
 - Supplement plans & adherence, correlation outputs, app settings
 
 **Lab results remain local-only in v1** — manually entered lab values not represented as clinical HealthKit records.
@@ -231,7 +231,7 @@ Escalation: amount/type of blood, black stool, persistent symptoms, bloody diarr
 - Weight, body-fat %, lean, skeletal muscle, visceral-fat rating (as desired).
 - Each records **source** (Apple Health, InBody, smart scale, manual) & **conditions** (fasted/non-fasted).
 - **Custom circumference measurements** (owner-priority): user-definable, charted.
-- **Progress photos:** periodic, same-pose comparison.
+- **Progress photos: removed, not deferred** (owner, 2026-12-27). Almanac will not store photos of the body. The **body figure** is the alternative: a 3D figure drawn from the person's own measurements that compares two dates (`docs/features/body-figure.md`).
 - **Lab results:** manual entry; long-interval trends; local-only v1; display-only.
 
 ## 6.7 Vitals & Activity
@@ -324,7 +324,7 @@ App never assumes: sleeps at night, wakes morning, readiness is fixed-morning, l
 
 *Supersedes the badge-based Monthly Achievement Calendar (BRD ≤ v1.5). Same concept (per-day achievement/completion tracking), reimplemented as rings.*
 
-**Open dependency (separate spec, TBD):** **Diet Profile** — user-selected/configured diet type (keto, balanced/standard, low-carb, high-protein, custom, etc.), each with its own macro/calorie target definition. The Nutrition ring reads its targets from this profile. The profile system is out of scope here and needs its own spec pass before the Nutrition ring's target logic can be fully implemented.
+**Dependency, met 2026-12-27 (`docs/features/diet-profile.md`):** **Diet Profile** — user-selected/configured diet type (keto, balanced/standard, low-carb, high-protein, custom, etc.), each with its own macro/calorie target definition. The Nutrition ring reads its targets from this profile. The profile system is out of scope here and needs its own spec pass before the Nutrition ring's target logic can be fully implemented.
 **Parked (not in scope):** Daily Statements banner (Home screen, book- and user-attributed quotes). Revisit separately once statement source content is ready.
 
 **Location:** Home screen, alongside readiness/dashboard content (§6.15).
@@ -348,7 +348,7 @@ App never assumes: sleeps at night, wakes morning, readiness is fixed-morning, l
     - **Mess:** outside the band significantly (primarily over-target); rendered in a deliberately negative/"disgusting" color.
   - **Overall state = worst state among the 5 values** (worst-case-wins, not an average). E.g. protein "hit" + fat "mess" → ring renders "mess," driven by fat.
   - **Tap-through:** tapping the ring (or the day, consistent with the calendar's tap interaction) reveals the per-value breakdown: which value(s) drove the displayed state and each value's individual status.
-  - **Still undefined (needs Diet Profile spec):** actual hit/off/mess thresholds per value (e.g. % deviation bands), and how they vary by diet type (e.g. keto carb tolerance vs. balanced).
+  - **Limits (owner, 2026-12-27):** the user sets two percentages in Settings, hit and off; anything beyond off is mess. Almanac suggests no numbers. Until they are set there is no Nutrition ring, it is left out of the all-rings-closed check, and one line leads to the setting. Past days keep the limits in force then. Targets and the side that counts come from `docs/features/diet-profile.md`.
 - **Digestion ring:** separate, **toggle-controlled in Settings** (on/off), visually distinct from the three core rings. **Fill condition explicitly undecided and not gated on anything.** There is no universal daily bowel-movement target, since normal ranges vary by individual; the ring needs its own definition later and does not block this section. The §6.3 clinician-review requirement for digestion advisory content stands independently and is unaffected.
 - **All-rings-closed state:** when every enabled ring is in its best state (hydration + training filled, nutrition "hit," digestion if enabled in its eventual best state), the day cell renders a distinct "golden/shiny" treatment. This is the direct replacement for the former `perfect_log` badge.
 - **Accessibility (§6.20):** ring state never relies on color alone. Each state (hit/off/mess, filled/unfilled) needs a non-color indicator (fill proportion/shape/pattern, VoiceOver label naming the state).
@@ -377,7 +377,7 @@ All user logs support: edit, delete, undo, duplicate prevention, **move to corre
 ## 6.18 Backup, Restore & Migration
 
 - Explicit export-restore required; iCloud/CloudKit never guaranteed.
-- **Export = ZIP:** all app-owned data, programs, nutrition/hydration/caffeine/fasting, body measurements, local labs, readiness history/snapshots, settings, photos, schema version, manifest, checksums, timestamp, app version.
+- **Export = ZIP:** all app-owned data, programs, nutrition/hydration/caffeine/fasting, body measurements, local labs, readiness history/snapshots, settings, schema version, manifest, checksums, timestamp, app version.
 - **Restore:** validate before applying; detect unsupported/corrupt; display summary; **transactional** with rollback; no partial, no duplicates, preserve IDs, rebuild derived, **HealthKit reconcile separately**, request permissions again, never treat cached as app-owned, never blindly rewrite imported.
 - Encryption: every shared export is passphrase-encrypted (owner, 2026-11-01); local backups stay in the app sandbox. **Integrity, restoration, migration testing may NOT defer.**
 
@@ -392,7 +392,7 @@ Required:
 - No CloudKit health-records; no backend; no external health processing.
 - Reliable backup/restore, archive validation, data-model migration.
 
-**Deferred to Pre-App Store Hardening (Section 8):** Face ID/device lock, app-switcher blur, notification privacy. Export encryption is done (2026-11-01): every shared backup is passphrase-encrypted; local backups stay in the app sandbox. Progress photos/labs/digestion sensitivity doesn't make Face ID current requirement.
+**Deferred to Pre-App Store Hardening (Section 8):** Face ID/device lock, app-switcher blur, notification privacy. Export encryption is done (2026-11-01): every shared backup is passphrase-encrypted; local backups stay in the app sandbox. Labs/digestion sensitivity doesn't make Face ID current requirement.
 
 ## 6.20 Accessibility & Internationalization Readiness
 
@@ -435,7 +435,7 @@ Before public release: Face ID/device lock, app-switcher blur, notification priv
 4. **Training:** programs, multi-sport sessions, session RPE + load, deloads, HealthKit import & merging.
 5. **Nutrition:** quick entry, saved meals, food search, macro/fiber/sodium/sugar tracking.
 6. **Fasting:** Day Type, IF, religious fasting, prayer-time engine, night windows.
-7. **Body & wellness:** weight, composition, measurements, photos, local labs, supplements, injuries, tags.
+7. **Body & wellness:** weight, composition, measurements, body figure, local labs, supplements, injuries, tags.
 8. **Regional food-data:** licensing verification, import pipeline, regional foods/recipes.
 9. **Digestion & urination:** logging, hydration feedback, advisory framework.
 10. **Insights:** trends, correlations, data-sufficiency. (Achievement calendar superseded by Activity Rings Calendar, §6.16, which builds with/after Slice 2.)
@@ -474,7 +474,7 @@ Mitigations reduce risk; none presented as eliminated.
 - **DrinkEntry** → **HydrationLog** + **CaffeineLog** (mg, time, sleep context) + NutritionLog.
 - **DigestionLog** (Bristol, color, flags, context, advisory level) / **UrinationLog** (color grade 1–8).
 - **Program → WorkoutDay → Exercise → SetEntry** (reps/time/distance; sport; deload) / **Session** (RPE, load, provenance) / **WorkoutMergeRecord** (sources, confidence, action, undo trail).
-- **BodyCompositionMeasurement** (metric, source, conditions) / **CustomMeasurement** / **ProgressPhoto** / **LabResult** (local-only).
+- **BodyCompositionMeasurement** (metric, source, conditions) / **CustomMeasurement** / **LabResult** (local-only).
 - **VitalsRecord** (RHR, HRV, steps, energy — provenance) / HR sample linkage.
 - **MoodLog / SorenessLog / InjuryNote / SupplementPlan / SupplementLog / ContextEvent** (confounder tags).
 - **FastingSession** (start, end, type: IF planned/confirmed/religious; dry flag; protocol; correction history) / **ReligiousFastSchedule** (Ramadan/Mon-Thu/White Days; Hijri; manual corrections) / **PrayerSettings** (method, offsets, manual city).
@@ -495,7 +495,7 @@ Day pre-typed Religious Fast by Ramadan schedule (user-correctable) → dry fast
 Normal day; no calories logged → threshold reached, app asks: *"No calories 14 hours. Are you fasting?"* (no certainty) → user confirms; Day Type flips to IF; meal reminders mute → water & black coffee logged; timer continues → calorie entry at 4 PM ends fast with duration → user later backdates forgotten 11 AM snack; fasting session shortens/invalidates per actual timestamp; dependent activity rings & insights recalculate.
 
 ### A4 — Phone Migration
-Export ZIP (structured data + photos + manifest + checksums) → new install → archive validates (manifest + checksums; corrupt/unsupported detected & refused) → restore summary shown → transactional restore; simulated failure rolls back no partial state → app-owned IDs preserved; no duplicates → HealthKit permissions requested again → HealthKit reconciles separately; cached not treated as app-owned, nothing blindly rewritten → no duplicate workouts/measurements post-resync → notifications reconstructed where technical.
+Export ZIP (structured data + manifest + checksums) → new install → archive validates (manifest + checksums; corrupt/unsupported detected & refused) → restore summary shown → transactional restore; simulated failure rolls back no partial state → app-owned IDs preserved; no duplicates → HealthKit permissions requested again → HealthKit reconciles separately; cached not treated as app-owned, nothing blindly rewritten → no duplicate workouts/measurements post-resync → notifications reconstructed where technical.
 
 ### A5 — HealthKit Permission & Missing-Data Day
 Sleep read granted; HRV unavailable; steps permission never requested → app contextually requests steps when user opens activity features → HRV shows unavailable — never zero, never false "permission denied" claim; neutral wording guides to Health settings → readiness computes reduced confidence, lists missing inputs → no correlation silently substitutes zeros.

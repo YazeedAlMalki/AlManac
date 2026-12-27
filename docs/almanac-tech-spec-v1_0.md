@@ -773,15 +773,9 @@ CREATE TABLE custom_measurement_log (
     createdAt       TEXT NOT NULL
 );
 
-CREATE TABLE progress_photo (
-    id          INTEGER PRIMARY KEY,
-    timestamp   TEXT NOT NULL,
-    logicalDay  TEXT NOT NULL,
-    filename    TEXT NOT NULL UNIQUE,  -- UUID-based, no PII in filename
-    pose        TEXT,                  -- front | side | back | custom
-    notes       TEXT,
-    createdAt   TEXT NOT NULL
-);
+-- progress_photo was here. Progress photos are removed, not deferred (owner,
+-- 2026-12-27): no table, no files. The body figure is the alternative
+-- (docs/features/body-figure.md).
 
 CREATE TABLE lab_result (
     id                  INTEGER PRIMARY KEY,
@@ -1793,7 +1787,6 @@ Notification bodies do NOT expose:
 - Bristol stool scale details
 - Digestion advisory levels
 - Specific lab values
-- Progress photo details
 
 Notification bodies for wellness topics use neutral language.
 
@@ -1864,8 +1857,6 @@ almanac-backup-YYYY-MM-DD-HHmmss.zip
 ├── manifest.json
 ├── database/
 │   └── almanac.db         (SQLite WAL-checkpointed copy — app-owned tables only)
-├── photos/
-│   └── [UUID].[jpg|heic]  (one file per progress photo)
 └── integrity/
     └── checksums.json     (SHA-256 hash of each file)
 ```
@@ -1884,10 +1875,8 @@ almanac-backup-YYYY-MM-DD-HHmmss.zip
     "nutritionLogs": 450,
     "sessions": 120,
     "sleepEpisodes": 95,
-    "readinessRecords": 90,
-    "progressPhotos": 12
+    "readinessRecords": 90
   },
-  "photoFilenames": ["uuid1.jpg", "uuid2.heic"],
   "checksum": "sha256-of-this-manifest-file"
 }
 ```
@@ -1897,8 +1886,7 @@ almanac-backup-YYYY-MM-DD-HHmmss.zip
 ```json
 {
   "manifest.json": "sha256-hex",
-  "database/almanac.db": "sha256-hex",
-  "photos/uuid1.jpg": "sha256-hex"
+  "database/almanac.db": "sha256-hex"
 }
 ```
 
@@ -1917,7 +1905,7 @@ RESTORE PROCEDURE:
    e. If schemaVersion > current app schemaVersion: abort with error "Archive requires a newer version of Almanac."
 
 2. SHOW RESTORE SUMMARY to user:
-   - Export date, app version, record counts, photo count.
+   - Export date, app version, record counts.
    - Warning: "This will replace all current Almanac data. HealthKit data will be re-synced separately."
 
 3. USER CONFIRMS.
@@ -1931,9 +1919,7 @@ RESTORE PROCEDURE:
    f. Commit transaction.
    g. If any step throws: rollback; restore from almanac.db.pre-restore-backup.
 
-5. PHOTOS:
-   a. Move photo files from ZIP/photos/ to Application Support/photos/.
-   b. Verify each filename matches a progress_photo record.
+5. PHOTOS: removed with progress photos (owner, 2026-12-27).
 
 6. DERIVED DATA REBUILD:
    a. Recalculate day_achievement rows.
@@ -2055,9 +2041,7 @@ LogScreen (category list)
         ├── CustomMeasurementsScreen
         │     ├── AddCustomMeasurementDefinitionScreen
         │     └── LogCustomMeasurementScreen
-        ├── ProgressPhotosScreen (grid + comparison view)
-        │     ├── AddProgressPhotoScreen (camera / library)
-        │     └── PhotoComparisonScreen (side-by-side)
+        ├── BodyFigureView (3D figure from measurements; compares two dates)
         └── LabResultsScreen
               └── AddEditLabResultScreen
 ```
@@ -2220,7 +2204,7 @@ This section maps BRD Section 12 build order to concrete technical deliverables 
 | 4 | Training | Program; WorkoutDay; Exercise; Session; SetEntry; ActiveWorkoutScreen (simple); WorkoutMergeConfidenceModel; HealthKit workout import |
 | 5 | Nutrition | NutritionLog; FoodItem; SavedMeal; FoodSearchScreen; QuickEntryScreen; NutritionWindow skeleton |
 | 6 | Fasting | FastingSession; ReligiousFastSchedule; PrayerTimeEngine; PrayerTimesCache; NutritionWindow full; DayRecord dayType; FastingScreen; ReligiousFastingScreen |
-| 7 | Body & wellness | BodyCompositionMeasurement; CustomMeasurement; ProgressPhoto; LabResult; SupplementPlan/Log; InjuryNote; ContextEvent |
+| 7 | Body & wellness | BodyCompositionMeasurement; CustomMeasurement; body figure; LabResult; SupplementPlan/Log; InjuryNote; ContextEvent |
 | 8 | Regional food | FoodDatabase research resolution; import pipeline; sourceDatabase = 'sfda' or fallback |
 | 9 | Digestion & urination | DigestionLog; UrinationLog; DigestiveAdvisoryEngine; hydration feedback card |
 | 10 | Insights | Trends; Correlations (with guardrails); AchievementDefinition; DayAchievement; AchievementCalendar |

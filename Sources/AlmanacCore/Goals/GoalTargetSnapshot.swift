@@ -38,40 +38,49 @@ import Foundation
 /// goal are four things a person has to supply, and until they do, every target
 /// is `nil` and every card says "No target set".
 public struct GoalTargetSnapshot: Sendable, Hashable, Identifiable {
-    public let id: Int64
+    public internal(set) var id: Int64
     /// The first day these targets apply, `YYYY-MM-DD`.
-    public let effectiveDate: String
-    public let goal: GoalKind
+    public internal(set) var effectiveDate: String
+    public internal(set) var goal: GoalKind
     /// Which version of the target formula produced the generated numbers.
     /// Kept on the row because a target outlives the code that made it, and a
     /// re-derivation six months later has to know whether it may.
-    public let formulaVersion: String
+    public internal(set) var formulaVersion: String
 
     // The inputs, kept so a target can be re-derived and questioned.
-    public let bodyWeightKg: Double?
-    public let bodyFatPercent: Double?
-    public let activityMultiplier: Double?
-    public let goalCalorieAdjustment: Int?
+    public internal(set) var bodyWeightKg: Double?
+    public internal(set) var bodyFatPercent: Double?
+    public internal(set) var activityMultiplier: Double?
+    public internal(set) var goalCalorieAdjustment: Int?
 
     // Generated.
-    public let calorieTarget: Int?
-    public let proteinTargetG: Double?
-    public let carbTargetG: Double?
-    public let fatTargetG: Double?
-    public let hydrationTargetMl: Int?
+    public internal(set) var calorieTarget: Int?
+    public internal(set) var proteinTargetG: Double?
+    public internal(set) var carbTargetG: Double?
+    public internal(set) var fatTargetG: Double?
+    public internal(set) var hydrationTargetMl: Int?
 
     // Manual overrides. §5.2: "stored alongside (never erase) calculated" — so a
     // null here means "no override", never "the generated value is gone".
-    public let manualCalorieTarget: Int?
-    public let manualProteinTargetG: Double?
-    public let manualCarbTargetG: Double?
-    public let manualFatTargetG: Double?
-    public let manualHydrationTargetMl: Int?
+    public internal(set) var manualCalorieTarget: Int?
+    public internal(set) var manualProteinTargetG: Double?
+    public internal(set) var manualCarbTargetG: Double?
+    public internal(set) var manualFatTargetG: Double?
+    public internal(set) var manualHydrationTargetMl: Int?
 
     // Chosen body-composition targets, one per `BodyMetric`.
-    public let bodyCompositionTargets: [BodyMetric: Double]
+    public internal(set) var bodyCompositionTargets: [BodyMetric: Double]
 
-    public let createdAt: Date
+    // The diet layer (Migration073). All of it reads as "no diet" on an older row.
+    /// Nil in the No-diet state.
+    public internal(set) var diet: DietTerms?
+    public internal(set) var fiberTargetG: Double?
+    public internal(set) var carbCountingMode: CarbCountingMode
+    /// Only on the row a diet was committed or removed with.
+    public internal(set) var startChoice: DietStart?
+    public internal(set) var overrideDecisions: [OverrideDecision]
+
+    public internal(set) var createdAt: Date
 
     public init(id: Int64 = 0,
                 effectiveDate: String,
@@ -92,6 +101,11 @@ public struct GoalTargetSnapshot: Sendable, Hashable, Identifiable {
                 manualFatTargetG: Double? = nil,
                 manualHydrationTargetMl: Int? = nil,
                 bodyCompositionTargets: [BodyMetric: Double] = [:],
+                diet: DietTerms? = nil,
+                fiberTargetG: Double? = nil,
+                carbCountingMode: CarbCountingMode = .net,
+                startChoice: DietStart? = nil,
+                overrideDecisions: [OverrideDecision] = [],
                 createdAt: Date) {
         self.id = id
         self.effectiveDate = effectiveDate
@@ -112,6 +126,11 @@ public struct GoalTargetSnapshot: Sendable, Hashable, Identifiable {
         self.manualFatTargetG = manualFatTargetG
         self.manualHydrationTargetMl = manualHydrationTargetMl
         self.bodyCompositionTargets = bodyCompositionTargets
+        self.diet = diet
+        self.fiberTargetG = fiberTargetG
+        self.carbCountingMode = carbCountingMode
+        self.startChoice = startChoice
+        self.overrideDecisions = overrideDecisions
         self.createdAt = createdAt
     }
 
@@ -267,9 +286,8 @@ public struct GoalTargetBuilder {
             activityMultiplier: activity?.energyExpenditureMultiplier,
             goalCalorieAdjustment: goal.defaultCalorieAdjustment,
             calorieTarget: calorieTarget(),
-            // Protein, carb and fat are deliberately nil. No split is specified
-            // anywhere in the spec, BRD or handoff, and inventing grams-per-kilo
-            // ratios would put five numbers on a card that nobody chose.
+            // Protein, carb and fat are nil here because a goal says nothing about
+            // them. The diet does (`TargetPlanner`), once someone picks one.
             proteinTargetG: nil,
             carbTargetG: nil,
             fatTargetG: nil,
