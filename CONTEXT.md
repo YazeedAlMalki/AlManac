@@ -1388,6 +1388,13 @@ confirmed.**
   the app has no planned session with a length. It counts until something with a
   duration is logged, and not at all once the day is over. *Overrule by:*
   reading `PlannedTrainingStore` from the program instead.
+- **An exercise logged on its own counts by its own time and effort**, a
+  repeated one each time, because "Log an exercise" makes a session with
+  neither. A session with its own minutes is not added to. *Overrule by:*
+  `WorkoutBoutStore.timeAndEffort(of:)`.
+- **Carbs from a food with no fiber figure are shown in full, with "or less"**,
+  since some of them may be fiber. The least they can be is kept beside the
+  number, for whatever judges the day. *Overrule by:* `IntakeAmount`.
 - **The goal weight is the snapshot's existing `target_body_weight_kg`**, the
   same number Body composition shows as the weight target. *Overrule by:* a
   separate column, if the two should ever differ.
@@ -1434,6 +1441,10 @@ The owner decided that each person sets the limits, with no ring until they do.
   is left out; the other values still decide the ring. Many foods have no fiber
   figure, so counting fiber as zero would fail most days. *Overrule by:*
   `NutritionRingReader.verdict` and `worst(of:)`.
+- **A missing fiber figure is never held against net carbs.** Too much is judged
+  on the least they can be, and a limit is kept if even the most they can be
+  keeps it. Between the two the value says "Not enough data". *Overrule by:*
+  `NutritionRingReader.verdict`.
 - **Limits are one pair for all five values**, between 0 and 100 percent, off
   larger than hit. *Overrule by:* columns per value in `nutrition_ring_limits`.
 - **New limits count from today**, for all of today. Days before the first

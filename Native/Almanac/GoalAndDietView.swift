@@ -210,18 +210,23 @@ struct TargetRow: View {
             ? (countsNetCarbs ? CarbCountingMode.net : .total).title : kind.title
     }
 
-    private var eatenText: String? {
-        guard let eaten else { return nil }
-        let amount = Self.amount(eaten.amount, of: kind)
-        // A food whose number is not known can only add to what is shown.
-        return eaten.isComplete ? String(localized: "\(amount) eaten") : String(localized: "\(amount) eaten, or more")
+    /// A food with no number can only add. One with no fiber figure can only
+    /// take away, from net carbs.
+    static func eatenText(_ eaten: IntakeAmount, of kind: TargetKind) -> String {
+        let amount = amount(eaten.amount, of: kind)
+        switch (eaten.canBeLess, eaten.canBeMore) {
+        case (false, false): return String(localized: "\(amount) eaten")
+        case (false, true): return String(localized: "\(amount) eaten, or more")
+        case (true, false): return String(localized: "\(amount) eaten, or less")
+        case (true, true): return String(localized: "About \(amount) eaten")
+        }
     }
 
     var body: some View {
         LabeledContent {
             VStack(alignment: .trailing) {
                 Text(target.map { Self.text($0, of: kind) } ?? String(localized: "No target"))
-                if let eatenText { Text(eatenText).font(.caption) }
+                if let eaten { Text(Self.eatenText(eaten, of: kind)).font(.caption) }
             }
         } label: {
             Text(title)
