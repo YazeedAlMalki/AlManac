@@ -81,10 +81,14 @@ struct Migration047Tests {
         // date is non-null for the same reason: a snapshot with no start cannot be
         // placed in a timeline, and an unplaced row would silently never be in
         // force.
-        let required = try db.query("PRAGMA table_info(goal_target_snapshot);")
+        let neverNull = try db.query("PRAGMA table_info(goal_target_snapshot);")
             .filter { ($0.int("notnull") ?? 0) != 0 }
-            .compactMap { $0.string("name") }
-        #expect(Set(required) == ["effective_date", "goal", "formula_version", "created_at"])
+        let required = neverNull.filter { $0.string("dflt_value") == nil }.compactMap { $0.string("name") }
+        #expect(Set(required) == ["effective_date", "goal", "created_at"])
+        // Never null either, but these fill themselves in. 073's two do so that
+        // a row written without them still reads as "no diet, net carbs".
+        let defaulted = neverNull.filter { $0.string("dflt_value") != nil }.compactMap { $0.string("name") }
+        #expect(Set(defaulted) == ["formula_version", "diet_id", "carb_counting_mode"])
     }
 
     @Test("Migration 047 is additive — it changes nothing that already existed")
