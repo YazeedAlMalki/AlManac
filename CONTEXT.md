@@ -1465,6 +1465,9 @@ and weight and time. The design, with every number's source, is in
   the owner listed them. *Overrule by:* `WorkoutCalorieEstimator.calories(for:)`.
 - **All three give active calories**, above rest, because Apple's figure does.
   *Overrule by:* the two places that take rest off in `WorkoutCalories.swift`.
+- **An exercise logged on its own uses its own time and effort**, and shows
+  nothing if any exercise in that session has no time. *Overrule by:*
+  `WorkoutBoutStore.timeAndEffort(of:)`.
 - **Effort below 5 shows no calories.** WHO and the CDC give no figure for light
   activity. *Overrule by:* `WorkoutCalorieEstimator.mets(effort:)`, with a source.
 - **The heart rate formula is not used below 110 bpm**, under 19 or over 53, or
