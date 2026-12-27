@@ -1096,6 +1096,13 @@ How the build applies that; **none of these has been confirmed:**
   values and licence; the search lists the record (USDA first, then CoFID,
   CIQUAL) and finds it by any member's name (Migration 067). A logged
   food keeps pointing at the row that was logged.
+- **An FNDDS food is its only ingredient only when the numbers agree**
+  (2026-12-27, found in review). USDA makes "Shrimp, dried" (250 kcal) from canned
+  shrimp (100 kcal), and the search showed only the canned one. 19 of 1,402 such
+  links were wrong this way and are gone. Fifteen more join a cooked food to the
+  raw one with values that agree ("Spinach, cooked, as ingredient", 33 kcal, and
+  "Spinach, raw", 23): kept, by the rule "same, or unsure: merge". *Overrule by:*
+  `code_links` in `merge.py`.
 - **"Unsure" is narrow.** Names may differ only by neutral words ("fresh",
   "average", "standard"…) with agreeing nutrient profiles. A name-overlap
   threshold was measured first on the shipped bundle and merged sirloin with

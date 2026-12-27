@@ -2,18 +2,18 @@
 
 Written by `python3 -m almanac_nutrition merge`; do not edit by hand. Bundle: `almanac.sqlite` sha256 `12feb7d941e7`.
 
-Rule (owner, 2026-10-19): one record per real food across every source. Foods are matched on USDA's own codes (**code**: a Foundation and an SR Legacy food with one NDB number, an FNDDS food whose only ingredient is an SR Legacy food), on equal normalised English names (**same**, unless their energy per 100 g differs by more than half: owner, 2026-10-22), or on names that differ only by words naming nothing about the food (*all*, *average*, *commercial*, *fresh*, *generic*, *mean*, *plain*, *regular*, *standard*, *type*, *typical*, *variety*) and whose nutrient profiles agree (**unsure**; energy within 25 kcal or 12 %, protein, fat and carbohydrate within 1.5–2 g or 15 %, per 100 g). Every member keeps its own rows and licence; the search shows the record (USDA first, then CoFID, CIQUAL). Almanac's own dishes are never merged.
+Rule (owner, 2026-10-19): one record per real food across every source. Foods are matched on USDA's own codes (**code**: a Foundation and an SR Legacy food with one NDB number, an FNDDS food whose only ingredient is an SR Legacy food with agreeing values), on equal normalised English names (**same**, unless their energy per 100 g differs by more than half: owner, 2026-10-22), or on names that differ only by words naming nothing about the food (*all*, *average*, *commercial*, *fresh*, *generic*, *mean*, *plain*, *regular*, *standard*, *type*, *typical*, *variety*) and whose nutrient profiles agree (**unsure**; energy within 25 kcal or 12 %, protein, fat and carbohydrate within 1.5–2 g or 15 %, per 100 g). Every member keeps its own rows and licence; the search shows the record (USDA first, then CoFID, CIQUAL). Almanac's own dishes are never merged.
 
 | | Count |
 |---|---:|
 | foods read (almanac: excluded) | 19991 |
-| records with more than one source row | 1351 |
-| foods merged into another food's record | 1979 |
-| matches: code | 1613 |
-| matches: same name | 328 |
+| records with more than one source row | 1345 |
+| foods merged into another food's record | 1962 |
+| matches: code | 1594 |
+| matches: same name | 330 |
 | matches: unsure | 38 |
-| records with a conflict | 144 |
-| same-name foods kept apart (energy differs by more than half) | 14 |
+| records with a conflict | 136 |
+| same-name foods kept apart (energy differs by more than half) | 13 |
 
 ## Conflicts
 
@@ -21,14 +21,13 @@ Members whose values differ by more than the tolerance. Both values are kept, ea
 
 | Record | Nutrient | Values per 100 g |
 |---|---|---|
-| `usda:171978` Mollusks, oyster, eastern, wild, raw | protein | 8.64 (`ciqual:10011`); 10.8 (`cofid:16-260`); 5.71 (`usda:171978`); 5.71 (`usda:2706351`); 7.23 (`usda:2706353`) |
-| `usda:174214` Mollusks, clam, mixed species, raw | energy_kcal | 80.5 (`ciqual:10017`); 86 (`usda:174214`); 86 (`usda:2706338`); 109 (`usda:2706342`); 108 (`usda:2706343`) |
-| `usda:174214` Mollusks, clam, mixed species, raw | protein | 11.5 (`ciqual:10017`); 14.67 (`usda:174214`); 14.67 (`usda:2706338`); 18.57 (`usda:2706342`); 18.34 (`usda:2706343`) |
-| `usda:174214` Mollusks, clam, mixed species, raw | fat_total | 2.65 (`ciqual:10017`); 0.96 (`usda:174214`); 0.96 (`usda:2706338`); 1.22 (`usda:2706342`); 1.2 (`usda:2706343`) |
+| `usda:171978` Mollusks, oyster, eastern, wild, raw | protein | 8.64 (`ciqual:10011`); 10.8 (`cofid:16-260`); 5.71 (`usda:171978`); 5.71 (`usda:2706351`) |
+| `usda:174214` Mollusks, clam, mixed species, raw | protein | 11.5 (`ciqual:10017`); 14.67 (`usda:174214`); 14.67 (`usda:2706338`) |
+| `usda:174214` Mollusks, clam, mixed species, raw | fat_total | 2.65 (`ciqual:10017`); 0.96 (`usda:174214`); 0.96 (`usda:2706338`) |
 | `usda:174815` Alcoholic beverage, distilled, all (gin, rum, vodka, whiskey) 80 proof | energy_kcal | 265 (`ciqual:1002`); 234 (`ciqual:1004`); 250 (`ciqual:1008`); 231 (`usda:174815`); 231 (`usda:2710699`); 231 (`usda:2710700`); 231 (`usda:2710701`); 231 (`usda:2710702`); 231 (`usda:2710703`); 231 (`usda:2710704`); 231 (`usda:2710705`) |
 | `usda:2710623` Liqueur | energy_kcal | 225 (`ciqual:1003`); 279 (`usda:2710623`) |
 | `usda:2710623` Liqueur | carbohydrate | 25.4 (`ciqual:1003`); 33.2 (`usda:2710623`) |
-| `usda:174206` Crustaceans, crayfish, mixed species, wild, raw | protein | 16.3 (`ciqual:10031`); 15.97 (`usda:174206`); 20.22 (`usda:2706348`) |
+| `usda:2706348` Crayfish, cooked | protein | 16.3 (`ciqual:10031`); 20.22 (`usda:2706348`) |
 | `cofid:13-811` Chervil, dried | energy_kcal | 302 (`ciqual:10999`); 237 (`cofid:13-811`) |
 | `usda:1104647` Garlic, raw | energy_kcal | 109 (`ciqual:11000`); 98 (`cofid:13-244`); 143 (`usda:1104647`); 149 (`usda:169230`); 143 (`usda:2709786`) |
 | `usda:1104647` Garlic, raw | protein | 5.31 (`ciqual:11000`); 7.9 (`cofid:13-244`); 6.62 (`usda:1104647`); 6.36 (`usda:169230`); 6.62 (`usda:2709786`) |
@@ -64,7 +63,7 @@ Members whose values differ by more than the tolerance. Both values are kept, ea
 | `usda:169412` Seeds, sesame seed kernels, dried (decorticated) | fat_total | 49.7 (`ciqual:15010`); 58 (`cofid:14-844`); 61.21 (`usda:169412`); 61.21 (`usda:2707586`) |
 | `usda:169412` Seeds, sesame seed kernels, dried (decorticated) | carbohydrate | 24.6 (`ciqual:15010`); 11.73 (`usda:169412`); 11.73 (`usda:2707586`) |
 | `usda:2346392` Nuts, pine nuts, raw | carbohydrate | 12.93 (`ciqual:15025`); 13.08 (`usda:170591`); 18.592 (`usda:2346392`); 13.08 (`usda:2707526`) |
-| `usda:2262075` Flaxseed, ground | carbohydrate | 30.89 (`ciqual:15034`); 28.88 (`usda:169414`); 34.355 (`usda:2262075`); 34.36 (`usda:2707588`) |
+| `usda:2262075` Flaxseed, ground | carbohydrate | 30.89 (`ciqual:15034`); 28.88 (`usda:169414`); 34.355 (`usda:2262075`) |
 | `cofid:12-555` Yogurt, Greek style, plain | energy_kcal | 103 (`ciqual:19860`); 133 (`cofid:12-555`) |
 | `cofid:12-555` Yogurt, Greek style, plain | protein | 3.02 (`ciqual:19860`); 5.7 (`cofid:12-555`) |
 | `cofid:12-555` Yogurt, Greek style, plain | fat_total | 8.16 (`ciqual:19860`); 10.2 (`cofid:12-555`) |
@@ -173,13 +172,13 @@ Members whose values differ by more than the tolerance. Both values are kept, ea
 | `cofid:18-470` Beef, mince, stewed | carbohydrate | 0 (`cofid:18-470`); 2.681 (`cofid:19-607`) |
 | `usda:2706179` Chorizo | energy_kcal | 395 (`cofid:19-516`); 341 (`usda:2706179`) |
 | `usda:2706179` Chorizo | protein | 24 (`cofid:19-516`); 19.3 (`usda:2706179`) |
-| `usda:1104705` Flour, soy, defatted | fat_total | 3.33 (`usda:1104705`); 1.22 (`usda:174275`); 3.33 (`usda:2707451`) |
+| `usda:1104705` Flour, soy, defatted | fat_total | 3.33 (`usda:1104705`); 1.22 (`usda:174275`) |
 | `usda:167533` Bagels, wheat | fat_total | 1.53 (`usda:167533`); 1.24 (`usda:171852`); 1.2 (`usda:172666`); 0 (`usda:174092`); 1.53 (`usda:2707708`); 1.53 (`usda:2707732`); 1.53 (`usda:2707733`); 1.53 (`usda:2707737`); 1.53 (`usda:2707762`); 1.53 (`usda:2707772`); 1.53 (`usda:2707785`) |
 | `usda:167585` Ice creams, chocolate, light | energy_kcal | 187 (`usda:167585`); 222 (`usda:173465`); 187 (`usda:2705635`) |
 | `usda:167585` Ice creams, chocolate, light | fat_total | 7.19 (`usda:167585`); 13 (`usda:173465`); 7.19 (`usda:2705635`) |
 | `usda:2514745` Pork, ground, raw | fat_total | 21.19 (`usda:167902`); 17.49 (`usda:2514745`) |
 | `usda:167974` Candies, caramels | fat_total | 8.1 (`usda:167974`); 5.7 (`usda:2710354`) |
-| `usda:2003594` Cranberry juice, not fortified, from concentrate, shelf stable | carbohydrate | 12.2 (`usda:168117`); 7.264 (`usda:2003594`); 7.26 (`usda:2709324`) |
+| `usda:2003594` Cranberry juice, not fortified, from concentrate, shelf stable | carbohydrate | 12.2 (`usda:168117`); 7.264 (`usda:2003594`) |
 | `usda:168126` Rolls, pumpernickel | protein | 10.8 (`usda:168126`); 8.7 (`usda:174918`); 8.7 (`usda:2707760`); 9.56 (`usda:2707761`); 8.7 (`usda:2707763`); 8.7 (`usda:2707764`); 9.56 (`usda:2707765`); 8.7 (`usda:2707767`) |
 | `usda:323294` Nuts, almonds, dry roasted, with salt added | carbohydrate | 21.01 (`usda:168596`); 16.2 (`usda:323294`) |
 | `usda:790146` Flour, bread, white, enriched, unbleached | protein | 11.98 (`usda:168896`); 14.3 (`usda:790146`) |
@@ -189,17 +188,13 @@ Members whose values differ by more than the tolerance. Both values are kept, ea
 | `usda:325524` Seeds, sunflower seed kernels, dry roasted, with salt added | carbohydrate | 24.07 (`usda:169418`); 17.1 (`usda:325524`) |
 | `usda:2346396` Oats, whole grain, rolled, old fashioned | protein | 16.89 (`usda:169705`); 13.4964 (`usda:2346396`) |
 | `usda:2512376` Flour, barley | protein | 10.5 (`usda:169739`); 8.72168 (`usda:2512376`) |
-| `usda:169773` Potsticker or wonton, pork and vegetable, frozen, unprepared | carbohydrate | 13.28 (`usda:169773`); 11.07 (`usda:2708708`) |
-| `usda:170067` Waterchestnuts, chinese, canned, solids and liquids | energy_kcal | 50 (`usda:170067`); 78 (`usda:2710003`) |
-| `usda:170067` Waterchestnuts, chinese, canned, solids and liquids | carbohydrate | 12.3 (`usda:170067`); 19.22 (`usda:2710003`) |
 | `usda:170092` Potato pancakes | energy_kcal | 268 (`usda:170092`); 196 (`usda:2709552`) |
 | `usda:170092` Potato pancakes | protein | 6.08 (`usda:170092`); 4.47 (`usda:2709552`) |
 | `usda:170092` Potato pancakes | fat_total | 14.76 (`usda:170092`); 10.8 (`usda:2709552`) |
 | `usda:170092` Potato pancakes | carbohydrate | 27.81 (`usda:170092`); 20.64 (`usda:2709552`) |
-| `usda:170103` Peas, green, canned, no salt added, solids and liquids | carbohydrate | 9.75 (`usda:170103`); 12.19 (`usda:2709972`) |
 | `usda:2515374` Nuts, cashew nuts, raw | carbohydrate | 30.19 (`usda:170162`); 36.289 (`usda:2515374`) |
 | `usda:2515378` Nuts, macadamia nuts, raw | carbohydrate | 13.82 (`usda:170178`); 24.094 (`usda:2515378`) |
-| `usda:2346394` Nuts, walnuts, English, halves, raw | carbohydrate | 13.71 (`usda:170187`); 10.91 (`usda:2346394`); 10.91 (`usda:2707531`) |
+| `usda:2346394` Nuts, walnuts, English, halves, raw | carbohydrate | 13.71 (`usda:170187`); 10.91 (`usda:2346394`) |
 | `usda:2512378` Buckwheat, whole grain | protein | 13.25 (`usda:170286`); 11.0653 (`usda:2512378`) |
 | `usda:170382` Broccoli raab, cooked | fat_total | 0.52 (`usda:170382`); 3.15 (`usda:2709573`) |
 | `usda:170494` Spinach souffle | energy_kcal | 172 (`usda:170494`); 128 (`usda:2709629`) |
@@ -214,15 +209,7 @@ Members whose values differ by more than the tolerance. Both values are kept, ea
 | `usda:170848` Cheese, parmesan, hard | carbohydrate | 3.22 (`usda:170848`); 8.36 (`usda:2705730`) |
 | `usda:171288` Cheese, Mexican blend | carbohydrate | 0.13 (`usda:171288`); 2.4 (`usda:2705741`) |
 | `usda:171853` Pancakes, whole wheat, dry mix, incomplete | protein | 10.53 (`usda:171853`); 12.8 (`usda:172776`) |
-| `usda:171972` Crustaceans, shrimp, mixed species, canned | energy_kcal | 100 (`usda:171972`); 250 (`usda:2706366`); 100 (`usda:2706367`) |
-| `usda:171972` Crustaceans, shrimp, mixed species, canned | protein | 20.42 (`usda:171972`); 51.05 (`usda:2706366`); 20.42 (`usda:2706367`) |
-| `usda:171972` Crustaceans, shrimp, mixed species, canned | fat_total | 1.36 (`usda:171972`); 3.4 (`usda:2706366`); 1.36 (`usda:2706367`) |
-| `usda:172035` Fast foods, french toast sticks | energy_kcal | 340 (`usda:172035`); 400 (`usda:2708339`) |
-| `usda:172094` Tortellini, pasta with cheese filling, fresh-refrigerated, as purchased | energy_kcal | 307 (`usda:172094`); 236 (`usda:2708792`) |
-| `usda:172094` Tortellini, pasta with cheese filling, fresh-refrigerated, as purchased | protein | 13.5 (`usda:172094`); 10.38 (`usda:2708792`) |
-| `usda:172094` Tortellini, pasta with cheese filling, fresh-refrigerated, as purchased | fat_total | 7.23 (`usda:172094`); 5.56 (`usda:2708792`) |
-| `usda:172094` Tortellini, pasta with cheese filling, fresh-refrigerated, as purchased | carbohydrate | 47 (`usda:172094`); 36.15 (`usda:2708792`) |
-| `usda:748236` Eggs, Grade A, Large, egg yolk | carbohydrate | 3.59 (`usda:172184`); 1.02 (`usda:2707172`); 1.02 (`usda:748236`) |
+| `usda:748236` Eggs, Grade A, Large, egg yolk | carbohydrate | 3.59 (`usda:172184`); 1.02 (`usda:748236`) |
 | `usda:172227` Ice cream cookie sandwich | energy_kcal | 240 (`usda:172227`); 317 (`usda:2705644`) |
 | `usda:172227` Ice cream cookie sandwich | fat_total | 7.4 (`usda:172227`); 14.11 (`usda:2705644`) |
 | `usda:2515376` Peanuts, raw | carbohydrate | 16.13 (`usda:172430`); 26.498 (`usda:2515376`); 16.13 (`usda:2707514`) |
@@ -239,13 +226,9 @@ Members whose values differ by more than the tolerance. Both values are kept, ea
 | `usda:174086` Pancakes, plain, reduced fat | protein | 5.71 (`usda:174086`); 7.57 (`usda:2708305`) |
 | `usda:174086` Pancakes, plain, reduced fat | fat_total | 1.9 (`usda:174086`); 9.74 (`usda:2708305`) |
 | `usda:174086` Pancakes, plain, reduced fat | carbohydrate | 57.32 (`usda:174086`); 36.1 (`usda:2708305`) |
-| `usda:174208` Crustaceans, lobster, northern, raw | protein | 16.52 (`usda:174208`); 20.91 (`usda:2706349`) |
-| `usda:174216` Mollusks, mussel, blue, raw | protein | 11.9 (`usda:174216`); 15.06 (`usda:2706350`) |
 | `usda:2727570` Lamb, ground, raw | energy_kcal | 282 (`usda:174370`); 241.727 (`usda:2727570`) |
 | `usda:2727570` Lamb, ground, raw | fat_total | 23.41 (`usda:174370`); 18.64 (`usda:2727570`) |
-| `usda:746783` Sausage, turkey, breakfast links, mild, raw | protein | 15.91 (`usda:174600`); 19.65 (`usda:2706200`); 16.7 (`usda:746783`) |
-| `usda:746783` Sausage, turkey, breakfast links, mild, raw | fat_total | 10.39 (`usda:174600`); 12.24 (`usda:2706200`); 10.4 (`usda:746783`) |
-| `usda:746783` Sausage, turkey, breakfast links, mild, raw | carbohydrate | 3.18 (`usda:174600`); 1.09 (`usda:2706200`); 0.93 (`usda:746783`) |
+| `usda:746783` Sausage, turkey, breakfast links, mild, raw | carbohydrate | 3.18 (`usda:174600`); 0.93 (`usda:746783`) |
 | `usda:175020` Pie, peach | energy_kcal | 224 (`usda:175020`); 296 (`usda:2708002`) |
 | `usda:175020` Pie, peach | fat_total | 10 (`usda:175020`); 15.28 (`usda:2708002`) |
 | `usda:175032` Strudel, apple | fat_total | 11.2 (`usda:175032`); 14.08 (`usda:2708039`) |
@@ -278,7 +261,6 @@ Foods sharing a name whose energy differs by more than half of the larger value.
 | `cofid:13-342` Shallots, raw | 20 | `ciqual:20097` 61.7 kcal |
 | `usda:168580` Mushrooms, oyster, raw | 33 | `cofid:13-293` 8 kcal |
 | `usda:2709982` Sauerkraut | 40 | `cofid:13-336` 9 kcal |
-| `usda:2706366` Shrimp, dried | 250 | `cofid:16-249` 245 kcal |
 | `usda:2710174` Horseradish sauce | 503 | `cofid:17-314` 153 kcal |
 | `usda:2709658` Broccoli, Chinese, cooked | 50 | `usda:169392` 22 kcal |
 | `usda:174134` Beverages, coffee, instant, chicory | 3 | `usda:171897` 355 kcal |
@@ -288,13 +270,13 @@ Foods sharing a name whose energy differs by more than half of the larger value.
 | Record | Members | Matches |
 |---|---|---|
 | `cofid:16-263` | `ciqual:10001` Squid, raw<br>`cofid:16-263` Squid, raw | same 1.0: `ciqual:10001` ~ `cofid:16-263` |
-| `usda:171978` | `ciqual:10011` Oyster, raw<br>`cofid:16-260` Oysters, raw<br>`usda:171978` Mollusks, oyster, eastern, wild, raw<br>`usda:2706351` Oysters, raw<br>`usda:2706353` Oysters, steamed | same 1.0: `ciqual:10011` ~ `cofid:16-260`<br>same 1.0: `ciqual:10011` ~ `usda:2706351`<br>code 1.0: `usda:2706351` ~ `usda:171978`<br>code 1.0: `usda:2706353` ~ `usda:171978` |
+| `usda:171978` | `ciqual:10011` Oyster, raw<br>`cofid:16-260` Oysters, raw<br>`usda:171978` Mollusks, oyster, eastern, wild, raw<br>`usda:2706351` Oysters, raw | same 1.0: `ciqual:10011` ~ `cofid:16-260`<br>same 1.0: `ciqual:10011` ~ `usda:2706351`<br>code 1.0: `usda:2706351` ~ `usda:171978` |
 | `cofid:16-254` | `ciqual:10016` Cuttlefish, raw<br>`cofid:16-254` Cuttlefish, raw | same 1.0: `ciqual:10016` ~ `cofid:16-254` |
-| `usda:174214` | `ciqual:10017` Clam, raw<br>`usda:174214` Mollusks, clam, mixed species, raw<br>`usda:2706338` Clams, raw<br>`usda:2706342` Clams, steamed or boiled<br>`usda:2706343` Clams, canned | same 1.0: `ciqual:10017` ~ `usda:2706338`<br>code 1.0: `usda:2706338` ~ `usda:174214`<br>code 1.0: `usda:2706342` ~ `usda:174214`<br>code 1.0: `usda:2706343` ~ `usda:174214` |
+| `usda:174214` | `ciqual:10017` Clam, raw<br>`usda:174214` Mollusks, clam, mixed species, raw<br>`usda:2706338` Clams, raw | same 1.0: `ciqual:10017` ~ `usda:2706338`<br>code 1.0: `usda:2706338` ~ `usda:174214` |
 | `usda:174815` | `ciqual:1002` Gin<br>`ciqual:1004` Rum<br>`ciqual:1008` Vodka<br>`usda:174815` Alcoholic beverage, distilled, all (gin, rum, vodka, whiskey) 80 proof<br>`usda:2710699` Brandy<br>`usda:2710700` Whiskey<br>`usda:2710701` Scotch<br>`usda:2710702` Gin<br>`usda:2710703` Rum<br>`usda:2710704` Vodka<br>`usda:2710705` Tequila | same 1.0: `ciqual:1002` ~ `usda:2710702`<br>same 1.0: `ciqual:1004` ~ `usda:2710703`<br>same 1.0: `ciqual:1008` ~ `usda:2710704`<br>code 1.0: `usda:2710699` ~ `usda:174815`<br>code 1.0: `usda:2710700` ~ `usda:174815`<br>code 1.0: `usda:2710701` ~ `usda:174815`<br>code 1.0: `usda:2710702` ~ `usda:174815`<br>code 1.0: `usda:2710703` ~ `usda:174815`<br>code 1.0: `usda:2710704` ~ `usda:174815`<br>code 1.0: `usda:2710705` ~ `usda:174815` |
 | `usda:2710623` | `ciqual:1003` Liqueur<br>`usda:2710623` Liqueur | same 1.0: `ciqual:1003` ~ `usda:2710623` |
 | `cofid:16-235` | `ciqual:10030` Crayfish, raw<br>`cofid:16-235` Crayfish, raw | same 1.0: `ciqual:10030` ~ `cofid:16-235` |
-| `usda:174206` | `ciqual:10031` Crayfish, cooked<br>`usda:174206` Crustaceans, crayfish, mixed species, wild, raw<br>`usda:2706348` Crayfish, cooked | same 1.0: `ciqual:10031` ~ `usda:2706348`<br>code 1.0: `usda:2706348` ~ `usda:174206` |
+| `usda:2706348` | `ciqual:10031` Crayfish, cooked<br>`usda:2706348` Crayfish, cooked | same 1.0: `ciqual:10031` ~ `usda:2706348` |
 | `cofid:13-811` | `ciqual:10999` Chervil, dried<br>`cofid:13-811` Chervil, dried | same 1.0: `ciqual:10999` ~ `cofid:13-811` |
 | `usda:1104647` | `ciqual:11000` Garlic, raw<br>`cofid:13-244` Garlic, raw<br>`usda:1104647` Garlic, raw<br>`usda:169230` Garlic, raw<br>`usda:2709786` Garlic, raw | same 1.0: `ciqual:11000` ~ `cofid:13-244`<br>same 1.0: `ciqual:11000` ~ `usda:1104647`<br>code 1.0: `usda:1104647` ~ `usda:169230`<br>code 1.0: `usda:2709786` ~ `usda:169230` |
 | `usda:170416` | `ciqual:11014` Parsley, fresh<br>`cofid:13-844` Parsley, fresh<br>`usda:170416` Parsley, fresh<br>`usda:2709796` Parsley, raw | same 1.0: `ciqual:11014` ~ `cofid:13-844`<br>same 1.0: `ciqual:11014` ~ `usda:170416`<br>code 1.0: `usda:2709796` ~ `usda:170416` |
@@ -338,7 +320,7 @@ Foods sharing a name whose energy differs by more than half of the larger value.
 | `usda:2709195` | `ciqual:13996` Fruit, dried (average)<br>`usda:2709195` Dried, fruit, NFS | same 1.0: `ciqual:13996` ~ `usda:2709195` |
 | `usda:169412` | `ciqual:15010` Sesame seed<br>`cofid:14-844` Sesame seeds<br>`usda:169412` Seeds, sesame seed kernels, dried (decorticated)<br>`usda:2707586` Sesame seeds | same 1.0: `ciqual:15010` ~ `cofid:14-844`<br>same 1.0: `ciqual:15010` ~ `usda:2707586`<br>code 1.0: `usda:2707586` ~ `usda:169412` |
 | `usda:2346392` | `ciqual:15025` Pine nut<br>`usda:170591` Nuts, pine nuts, dried<br>`usda:2346392` Nuts, pine nuts, raw<br>`usda:2707526` Pine nuts | same 1.0: `ciqual:15025` ~ `usda:2707526`<br>code 1.0: `usda:2346392` ~ `usda:170591`<br>code 1.0: `usda:2707526` ~ `usda:170591` |
-| `usda:2262075` | `ciqual:15034` Flaxseed, seed<br>`usda:169414` Seeds, flaxseed<br>`usda:2262075` Flaxseed, ground<br>`usda:2707588` Flax seeds | same 1.0: `ciqual:15034` ~ `usda:169414`<br>code 1.0: `usda:2262075` ~ `usda:169414`<br>code 1.0: `usda:2707588` ~ `usda:169414` |
+| `usda:2262075` | `ciqual:15034` Flaxseed, seed<br>`usda:169414` Seeds, flaxseed<br>`usda:2262075` Flaxseed, ground | same 1.0: `ciqual:15034` ~ `usda:169414`<br>code 1.0: `usda:2262075` ~ `usda:169414` |
 | `cofid:17-002` | `ciqual:16030` Cocoa butter<br>`cofid:17-002` Cocoa butter | same 1.0: `ciqual:16030` ~ `cofid:17-002` |
 | `usda:2710180` | `ciqual:17001` Vegetable oil (average)<br>`usda:2710180` Vegetable oil, NFS | same 1.0: `ciqual:17001` ~ `usda:2710180` |
 | `usda:171031` | `ciqual:17030` Almond oil<br>`usda:171031` Oil, almond<br>`usda:2710181` Almond oil | same 1.0: `ciqual:17030` ~ `usda:2710181`<br>code 1.0: `usda:2710181` ~ `usda:171031` |
@@ -491,7 +473,7 @@ Foods sharing a name whose energy differs by more than half of the larger value.
 | `usda:2705702` | `cofid:12-476` Tiramisu<br>`usda:2705702` Tiramisu | same 1.0: `cofid:12-476` ~ `usda:2705702` |
 | `usda:2705740` | `cofid:12-495` Cheese, Paneer<br>`usda:2705740` Cheese, paneer | same 1.0: `cofid:12-495` ~ `usda:2705740` |
 | `usda:171276` | `cofid:12-522` Milk, evaporated, whole<br>`usda:171276` Milk, canned, evaporated, with added vitamin D and without added vitamin A<br>`usda:2705398` Milk, evaporated, NS as to fat content<br>`usda:2705399` Milk, evaporated, whole | same 1.0: `cofid:12-522` ~ `usda:2705399`<br>code 1.0: `usda:2705398` ~ `usda:171276`<br>code 1.0: `usda:2705399` ~ `usda:171276` |
-| `usda:2259796` | `cofid:12-525` Cheese, Feta<br>`usda:173420` Cheese, feta<br>`usda:2259796` Cheese, feta, whole milk, crumbled<br>`usda:2705714` Cheese, Feta | same 1.0: `cofid:12-525` ~ `usda:173420`<br>code 1.0: `usda:2259796` ~ `usda:173420`<br>code 1.0: `usda:2705714` ~ `usda:173420` |
+| `usda:2259796` | `cofid:12-525` Cheese, Feta<br>`usda:173420` Cheese, feta<br>`usda:2259796` Cheese, feta, whole milk, crumbled<br>`usda:2705714` Cheese, Feta | same 1.0: `cofid:12-525` ~ `usda:173420`<br>same 1.0: `cofid:12-525` ~ `usda:2705714`<br>code 1.0: `usda:2259796` ~ `usda:173420` |
 | `usda:172191` | `cofid:12-815` Eggs, quail, whole, raw<br>`usda:172191` Egg, quail, whole, fresh, raw | unsure 0.8: `cofid:12-815` ~ `usda:172191` |
 | `usda:172192` | `cofid:12-816` Eggs, turkey, whole, raw<br>`usda:172192` Egg, turkey, whole, fresh, raw | unsure 0.8: `cofid:12-816` ~ `usda:172192` |
 | `usda:172189` | `cofid:12-920` Eggs, duck, whole, raw<br>`usda:172189` Egg, duck, whole, fresh, raw | unsure 0.8: `cofid:12-920` ~ `usda:172189` |
@@ -523,6 +505,7 @@ Foods sharing a name whose energy differs by more than half of the larger value.
 | `usda:2707574` | `cofid:14-849` Trail mix<br>`usda:2707574` Trail mix, NFS | same 1.0: `cofid:14-849` ~ `usda:2707574` |
 | `cofid:15-776` | `cofid:15-776` Curry, pea and potato, homemade<br>`cofid:15-781` Curry, potato and pea, homemade | same 1.0: `cofid:15-776` ~ `cofid:15-781` |
 | `cofid:16-127` | `cofid:16-127` Red snapper, flesh only, fried in blended oil, weighed with bones and skin<br>`cofid:16-128` Red snapper, flesh only, fried in blended oil, weighed with bones and skin | same 1.0: `cofid:16-127` ~ `cofid:16-128` |
+| `usda:2706366` | `cofid:16-249` Shrimps, dried<br>`usda:2706366` Shrimp, dried | same 1.0: `cofid:16-249` ~ `usda:2706366` |
 | `usda:171401` | `cofid:17-010` Lard<br>`usda:171401` Lard<br>`usda:2710166` Lard | same 1.0: `cofid:17-010` ~ `usda:171401`<br>code 1.0: `usda:2710166` ~ `usda:171401` |
 | `usda:330458` | `cofid:17-031` Oil, coconut<br>`usda:171412` Oil, coconut<br>`usda:2710182` Coconut oil<br>`usda:330458` Oil, coconut | same 1.0: `cofid:17-031` ~ `usda:171412`<br>code 1.0: `usda:330458` ~ `usda:171412`<br>code 1.0: `usda:2710182` ~ `usda:171412` |
 | `usda:748323` | `cofid:17-033` Oil, corn<br>`usda:171029` Oil, corn, industrial and retail, all purpose salad or cooking<br>`usda:2710183` Corn oil<br>`usda:748323` Oil, corn | same 1.0: `cofid:17-033` ~ `usda:748323`<br>code 1.0: `usda:748323` ~ `usda:171029`<br>code 1.0: `usda:2710183` ~ `usda:171029` |
@@ -545,7 +528,7 @@ Foods sharing a name whose energy differs by more than half of the larger value.
 | `cofid:18-470` | `cofid:18-470` Beef, mince, stewed<br>`cofid:19-607` Beef, mince, stewed | same 1.0: `cofid:18-470` ~ `cofid:19-607` |
 | `usda:2705878` | `cofid:19-496` Ham<br>`usda:2705878` Ham | same 1.0: `cofid:19-496` ~ `usda:2705878` |
 | `usda:2706179` | `cofid:19-516` Chorizo<br>`usda:2706179` Chorizo | same 1.0: `cofid:19-516` ~ `usda:2706179` |
-| `usda:1104705` | `usda:1104705` Flour, soy, defatted<br>`usda:174275` Soy flour, defatted<br>`usda:2707451` Textured vegetable protein, dry | code 1.0: `usda:1104705` ~ `usda:174275`<br>code 1.0: `usda:2707451` ~ `usda:174275` |
+| `usda:1104705` | `usda:1104705` Flour, soy, defatted<br>`usda:174275` Soy flour, defatted | code 1.0: `usda:1104705` ~ `usda:174275` |
 | `usda:1104766` | `usda:1104766` Flour, soy, full-fat<br>`usda:174273` Soy flour, full-fat, raw | code 1.0: `usda:1104766` ~ `usda:174273` |
 | `usda:1104812` | `usda:1104812` Flour, rice, brown<br>`usda:168898` Rice flour, brown | code 1.0: `usda:1104812` ~ `usda:168898` |
 | `usda:1105314` | `usda:1105314` Bananas, ripe and slightly ripe, raw<br>`usda:173944` Bananas, raw<br>`usda:2709224` Banana, raw | code 1.0: `usda:1105314` ~ `usda:173944`<br>same 1.0: `usda:1105314` ~ `usda:2709224` |
@@ -668,7 +651,7 @@ Foods sharing a name whose energy differs by more than half of the larger value.
 | `usda:168106` | `usda:168106` Papad<br>`usda:2707429` Papad, grilled or broiled | code 1.0: `usda:2707429` ~ `usda:168106` |
 | `usda:168107` | `usda:168107` Rice cake, cracker (include hain mini rice cakes)<br>`usda:2708162` Rice cake | code 1.0: `usda:2708162` ~ `usda:168107` |
 | `usda:168114` | `usda:168114` Cheese, cottage, lowfat, 1% milkfat, no sodium added<br>`usda:2705758` Cheese, cottage, lowfat, low sodium | code 1.0: `usda:2705758` ~ `usda:168114` |
-| `usda:2003594` | `usda:168117` Cranberry juice, unsweetened<br>`usda:2003594` Cranberry juice, not fortified, from concentrate, shelf stable<br>`usda:2709324` Cranberry juice, 100%, not a blend | code 1.0: `usda:2003594` ~ `usda:168117`<br>code 1.0: `usda:2709324` ~ `usda:168117` |
+| `usda:2003594` | `usda:168117` Cranberry juice, unsweetened<br>`usda:2003594` Cranberry juice, not fortified, from concentrate, shelf stable | code 1.0: `usda:2003594` ~ `usda:168117` |
 | `usda:168120` | `usda:168120` Turkey, light or dark meat, smoked, cooked, with skin, bone removed<br>`usda:2706119` Turkey, light or dark meat, smoked, skin eaten | code 1.0: `usda:2706119` ~ `usda:168120` |
 | `usda:168121` | `usda:168121` Cheese, pasteurized process, cheddar or American, low sodium<br>`usda:2705767` Cheese, American, reduced sodium | code 1.0: `usda:2705767` ~ `usda:168121` |
 | `usda:168123` | `usda:168123` Beverages, cranberry-apple juice drink, low calorie, with vitamin C added<br>`usda:2710585` Fruit juice drink, with high vitamin C, light<br>`usda:2710588` Cranberry juice drink, with high vitamin C, light | code 1.0: `usda:2710585` ~ `usda:168123`<br>code 1.0: `usda:2710588` ~ `usda:168123` |
@@ -861,7 +844,6 @@ Foods sharing a name whose energy differs by more than half of the larger value.
 | `usda:169765` | `usda:169765` Ginger root, pickled, canned, with artificial sweetener<br>`usda:2710082` Ginger root, pickled | code 1.0: `usda:2710082` ~ `usda:169765` |
 | `usda:169766` | `usda:169766` Peppers, hot pickled, canned<br>`usda:2710095` Peppers, hot, pickled | code 1.0: `usda:2710095` ~ `usda:169766` |
 | `usda:169768` | `usda:169768` Potatoes, mashed, ready-to-eat<br>`usda:2709495` Potato, mashed, ready-to-heat<br>`usda:2709507` Potato, mashed, ready-to-heat, NFS | code 1.0: `usda:2709495` ~ `usda:169768`<br>code 1.0: `usda:2709507` ~ `usda:169768` |
-| `usda:169773` | `usda:169773` Potsticker or wonton, pork and vegetable, frozen, unprepared<br>`usda:2708708` Wonton, dumpling or pot sticker, steamed | code 1.0: `usda:2708708` ~ `usda:169773` |
 | `usda:169779` | `usda:169779` Dumpling, potato- or cheese-filled, frozen<br>`usda:2708720` Pierogi | code 1.0: `usda:2708720` ~ `usda:169779` |
 | `usda:169836` | `usda:169836` Restaurant, family style, french fries<br>`usda:2709462` Potato, french fries, restaurant | code 1.0: `usda:2709462` ~ `usda:169836` |
 | `usda:169839` | `usda:169839` Restaurant, family style, macaroni & cheese, from kids' menu<br>`usda:2708812` Macaroni or noodles with cheese, from restaurant | code 1.0: `usda:2708812` ~ `usda:169839` |
@@ -904,11 +886,9 @@ Foods sharing a name whose energy differs by more than half of the larger value.
 | `usda:170054` | `usda:170054` Tomato products, canned, sauce<br>`usda:2709748` Spaghetti sauce, fat free | code 1.0: `usda:2709748` ~ `usda:170054` |
 | `usda:170062` | `usda:170062` Turnip greens and turnips, frozen, cooked, boiled, drained, without salt<br>`usda:170469` Turnip greens, frozen, cooked, boiled, drained, without salt | same 1.0: `usda:170062` ~ `usda:170469` |
 | `usda:170063` | `usda:170063` Vegetable juice cocktail, canned<br>`usda:2709730` Tomato juice cocktail<br>`usda:2709731` Tomato and vegetable juice, 100% | code 1.0: `usda:2709730` ~ `usda:170063`<br>code 1.0: `usda:2709731` ~ `usda:170063` |
-| `usda:170067` | `usda:170067` Waterchestnuts, chinese, canned, solids and liquids<br>`usda:2710003` Water Chesnut | code 1.0: `usda:2710003` ~ `usda:170067` |
 | `usda:170073` | `usda:170073` Yambean (jicama), raw<br>`usda:2709787` Jicama, raw | code 1.0: `usda:2709787` ~ `usda:170073` |
 | `usda:170092` | `usda:170092` Potato pancakes<br>`usda:2709552` Potato pancake | same 1.0: `usda:170092` ~ `usda:2709552` |
 | `usda:170094` | `usda:170094` Potatoes, microwaved, cooked in skin, flesh and skin, without salt<br>`usda:170441` Potatoes, microwaved, cooked in skin, flesh, without salt | unsure 1.0: `usda:170094` ~ `usda:170441` |
-| `usda:170103` | `usda:170103` Peas, green, canned, no salt added, solids and liquids<br>`usda:2709972` Green peas, canned, reduced sodium, cooked, no added fat | code 1.0: `usda:2709972` ~ `usda:170103` |
 | `usda:2258590` | `usda:170108` Peppers, sweet, red, raw<br>`usda:2258590` Peppers, bell, red, raw<br>`usda:2709801` Peppers, sweet, red, raw<br>`usda:2710799` Red pepper, cooked, as ingredient | code 1.0: `usda:2258590` ~ `usda:170108`<br>code 1.0: `usda:2709801` ~ `usda:170108`<br>code 1.0: `usda:2710799` ~ `usda:170108` |
 | `usda:170140` | `usda:170140` Turnip greens, frozen, cooked, boiled, drained, with salt<br>`usda:170141` Turnip greens and turnips, frozen, cooked, boiled, drained, with salt | same 1.0: `usda:170140` ~ `usda:170141` |
 | `usda:170158` | `usda:170158` Nuts, almonds, dry roasted, without salt added<br>`usda:2707485` Almonds, NFS | code 1.0: `usda:2707485` ~ `usda:170158` |
@@ -921,7 +901,7 @@ Foods sharing a name whose energy differs by more than half of the larger value.
 | `usda:2346395` | `usda:170182` Nuts, pecans<br>`usda:2346395` Nuts, pecans, halves, raw<br>`usda:2707521` Pecans, NFS<br>`usda:2707522` Pecans, unroasted | code 1.0: `usda:2346395` ~ `usda:170182`<br>code 1.0: `usda:2707521` ~ `usda:170182`<br>code 1.0: `usda:2707522` ~ `usda:170182` |
 | `usda:2515379` | `usda:170184` Nuts, pistachio nuts, raw<br>`usda:2515379` Nuts, pistachio nuts, raw | code 1.0: `usda:2515379` ~ `usda:170184` |
 | `usda:170185` | `usda:170185` Nuts, pistachio nuts, dry roasted, without salt added<br>`usda:2707527` Pistachio nuts, NFS | code 1.0: `usda:2707527` ~ `usda:170185` |
-| `usda:2346394` | `usda:170187` Nuts, walnuts, english<br>`usda:2346394` Nuts, walnuts, English, halves, raw<br>`usda:2707531` Walnuts, excluding honey roasted | code 1.0: `usda:2346394` ~ `usda:170187`<br>code 1.0: `usda:2707531` ~ `usda:170187` |
+| `usda:2346394` | `usda:170187` Nuts, walnuts, english<br>`usda:2346394` Nuts, walnuts, English, halves, raw | code 1.0: `usda:2346394` ~ `usda:170187` |
 | `usda:170190` | `usda:170190` Nuts, chestnuts, european, roasted<br>`usda:2707499` Chestnuts | code 1.0: `usda:2707499` ~ `usda:170190` |
 | `usda:170198` | `usda:170198` Beef, cured, breakfast strips, cooked<br>`usda:2705856` Beef, bacon, cooked | code 1.0: `usda:2705856` ~ `usda:170198` |
 | `usda:170200` | `usda:170200` Beef, cured, corned beef, brisket, cooked<br>`usda:2705850` Beef, corned | code 1.0: `usda:2705850` ~ `usda:170200` |
@@ -1174,14 +1154,12 @@ Foods sharing a name whose energy differs by more than half of the larger value.
 | `usda:171947` | `usda:171947` Beverages, fruit juice drink, greater than 3% juice, high vitamin C<br>`usda:2710580` Fruit juice drink, with high vitamin C | code 1.0: `usda:2710580` ~ `usda:171947` |
 | `usda:333374` | `usda:171964` Fish, haddock, raw<br>`usda:333374` Fish, haddock, raw | code 1.0: `usda:333374` ~ `usda:171964` |
 | `usda:171966` | `usda:171966` Crustaceans, crab, blue, canned<br>`usda:2706345` Crab, canned | code 1.0: `usda:2706345` ~ `usda:171966` |
-| `usda:171972` | `usda:171972` Crustaceans, shrimp, mixed species, canned<br>`usda:2706366` Shrimp, dried<br>`usda:2706367` Shrimp, canned | code 1.0: `usda:2706366` ~ `usda:171972`<br>code 1.0: `usda:2706367` ~ `usda:171972` |
+| `usda:171972` | `usda:171972` Crustaceans, shrimp, mixed species, canned<br>`usda:2706367` Shrimp, canned | code 1.0: `usda:2706367` ~ `usda:171972` |
 | `usda:171981` | `usda:171981` Mollusks, oyster, eastern, canned<br>`usda:2706355` Oysters, canned | code 1.0: `usda:2706355` ~ `usda:171981` |
 | `usda:2758991` | `usda:172012` Bologna, beef<br>`usda:2758991` Bologna, beef | code 1.0: `usda:2758991` ~ `usda:172012` |
-| `usda:172035` | `usda:172035` Fast foods, french toast sticks<br>`usda:2708339` French toast sticks, fast food / restaurant | code 1.0: `usda:2708339` ~ `usda:172035` |
 | `usda:172081` | `usda:172081` Fast foods, cheeseburger; single, large patty; with condiments, vegetables and mayonnaise<br>`usda:2706899` Whopper with cheese (Burger King) | code 1.0: `usda:2706899` ~ `usda:172081` |
 | `usda:172082` | `usda:172082` Fast foods, cheeseburger; single, large patty; with condiments<br>`usda:2706900` Quarter Pounder with cheese (McDonalds) | code 1.0: `usda:2706900` ~ `usda:172082` |
 | `usda:172084` | `usda:172084` Fast foods, cheeseburger; double, regular patty; double decker bun with condiments and special sauce<br>`usda:2706916` Big Mac (McDonalds) | code 1.0: `usda:2706916` ~ `usda:172084` |
-| `usda:172094` | `usda:172094` Tortellini, pasta with cheese filling, fresh-refrigerated, as purchased<br>`usda:2708792` Tortellini, cheese-filled, no sauce | code 1.0: `usda:2708792` ~ `usda:172094` |
 | `usda:172111` | `usda:172111` Chicken, nuggets, dark and white meat, precooked, frozen, not reheated<br>`usda:2706096` Chicken nuggets, from frozen | code 1.0: `usda:2706096` ~ `usda:172111` |
 | `usda:172113` | `usda:172113` Ravioli, cheese with tomato sauce, frozen, not prepared, includes regular and light entrees<br>`usda:2708768` Ravioli, cheese-filled, with tomato sauce | code 1.0: `usda:2708768` ~ `usda:172113` |
 | `usda:172175` | `usda:172175` Cheese, blue<br>`usda:2705705` Cheese, Blue or Roquefort | code 1.0: `usda:2705705` ~ `usda:172175` |
@@ -1190,7 +1168,7 @@ Foods sharing a name whose energy differs by more than half of the larger value.
 | `usda:2346384` | `usda:172179` Cheese, cottage, creamed, large or small curd<br>`usda:2346384` Cottage cheese, full fat, large or small curd<br>`usda:2705748` Cheese, cottage, creamed, large or small curd | code 1.0: `usda:2346384` ~ `usda:172179`<br>code 1.0: `usda:2705748` ~ `usda:172179` |
 | `usda:172181` | `usda:172181` Cheese, cottage, nonfat, uncreamed, dry, large or small curd<br>`usda:2705753` Cheese, cottage, dry curd | code 1.0: `usda:2705753` ~ `usda:172181` |
 | `usda:328841` | `usda:172182` Cheese, cottage, lowfat, 2% milkfat<br>`usda:2705747` Cheese, cottage, NFS<br>`usda:2705756` Cheese, cottage, low fat<br>`usda:2705759` Cheese, cottage, lowfat, lactose reduced<br>`usda:328841` Cheese, cottage, lowfat, 2% milkfat | code 1.0: `usda:328841` ~ `usda:172182`<br>code 1.0: `usda:2705747` ~ `usda:172182`<br>code 1.0: `usda:2705756` ~ `usda:172182`<br>code 1.0: `usda:2705759` ~ `usda:172182` |
-| `usda:748236` | `usda:172184` Egg, yolk, raw, fresh<br>`usda:2707172` Egg, yolk only, raw<br>`usda:748236` Eggs, Grade A, Large, egg yolk | code 1.0: `usda:748236` ~ `usda:172184`<br>code 1.0: `usda:2707172` ~ `usda:172184` |
+| `usda:748236` | `usda:172184` Egg, yolk, raw, fresh<br>`usda:748236` Eggs, Grade A, Large, egg yolk | code 1.0: `usda:748236` ~ `usda:172184` |
 | `usda:329490` | `usda:172188` Egg, whole, dried<br>`usda:329490` Egg, whole, dried | code 1.0: `usda:329490` ~ `usda:172188` |
 | `usda:172195` | `usda:172195` Milk, dry, nonfat, regular, with added vitamin A and vitamin D<br>`usda:2705585` Milk, dry, not reconstituted | code 1.0: `usda:2705585` ~ `usda:172195` |
 | `usda:172201` | `usda:172201` Cheese, mexican, queso anejo<br>`usda:2705743` Queso Anejo, aged Mexican cheese | code 1.0: `usda:2705743` ~ `usda:172201` |
@@ -1495,8 +1473,6 @@ Foods sharing a name whose energy differs by more than half of the larger value.
 | `usda:174199` | `usda:174199` Fish, haddock, smoked<br>`usda:2706230` Fish, smoked | code 1.0: `usda:2706230` ~ `usda:174199` |
 | `usda:174203` | `usda:174203` Crustaceans, crab, alaska king, imitation, made from surimi<br>`usda:2706568` Imitation crab meat | code 1.0: `usda:2706568` ~ `usda:174203` |
 | `usda:174205` | `usda:174205` Crustaceans, crab, blue, cooked, moist heat<br>`usda:2706344` Crab | code 1.0: `usda:2706344` ~ `usda:174205` |
-| `usda:174208` | `usda:174208` Crustaceans, lobster, northern, raw<br>`usda:2706349` Lobster | code 1.0: `usda:2706349` ~ `usda:174208` |
-| `usda:174216` | `usda:174216` Mollusks, mussel, blue, raw<br>`usda:2706350` Mussels | code 1.0: `usda:2706350` ~ `usda:174216` |
 | `usda:174260` | `usda:174260` Peanuts, all types, cooked, boiled, with salt<br>`usda:2707513` Peanuts, boiled | code 1.0: `usda:2707513` ~ `usda:174260` |
 | `usda:174262` | `usda:174262` Peanuts, all types, dry-roasted, with salt<br>`usda:2707512` Peanuts, NFS<br>`usda:2707517` Peanuts, dry roasted, salted | code 1.0: `usda:2707512` ~ `usda:174262`<br>code 1.0: `usda:2707517` ~ `usda:174262` |
 | `usda:2262072` | `usda:174266` Peanut butter, smooth style, with salt (Includes foods for USDA's Food Distribution Program)<br>`usda:174294` Peanut Butter, smooth (Includes foods for USDA's Food Distribution Program)<br>`usda:2262072` Peanut butter, creamy<br>`usda:2707537` Peanut butter<br>`usda:2758989` Peanut butter, Creamy | code 1.0: `usda:2262072` ~ `usda:174266`<br>code 1.0: `usda:2707537` ~ `usda:174266`<br>code 1.0: `usda:2758989` ~ `usda:174294`<br>same 1.0: `usda:2707537` ~ `usda:2758989` |
@@ -1517,7 +1493,7 @@ Foods sharing a name whose energy differs by more than half of the larger value.
 | `usda:174581` | `usda:174581` Poultry salad sandwich spread<br>`usda:2706221` Chicken salad spread | code 1.0: `usda:2706221` ~ `usda:174581` |
 | `usda:174583` | `usda:174583` Sandwich spread, pork, beef<br>`usda:2706220` Meat spread or potted meat, NFS | code 1.0: `usda:2706220` ~ `usda:174583` |
 | `usda:746780` | `usda:174586` Sausage, Italian, pork, mild, cooked, pan-fried<br>`usda:2706189` Italian sausage<br>`usda:746780` Sausage, Italian, pork, mild, cooked, pan-fried | code 1.0: `usda:746780` ~ `usda:174586`<br>code 1.0: `usda:2706189` ~ `usda:174586` |
-| `usda:746783` | `usda:174600` Sausage, turkey, breakfast links, mild, raw<br>`usda:2706200` Turkey or chicken sausage<br>`usda:746783` Sausage, turkey, breakfast links, mild, raw | code 1.0: `usda:746783` ~ `usda:174600`<br>code 1.0: `usda:2706200` ~ `usda:174600` |
+| `usda:746783` | `usda:174600` Sausage, turkey, breakfast links, mild, raw<br>`usda:746783` Sausage, turkey, breakfast links, mild, raw | code 1.0: `usda:746783` ~ `usda:174600` |
 | `usda:746779` | `usda:174616` Sausage, breakfast sausage, beef, pre-cooked, unprepared<br>`usda:2706171` Beef sausage<br>`usda:746779` Sausage, breakfast sausage, beef, pre-cooked, unprepared | code 1.0: `usda:746779` ~ `usda:174616`<br>code 1.0: `usda:2706171` ~ `usda:174616` |
 | `usda:174650` | `usda:174650` Milk and cereal bar<br>`usda:2708086` Milk 'n Cereal bar | code 1.0: `usda:2708086` ~ `usda:174650` |
 | `usda:2758977` | `usda:174673` Grapefruit, raw, pink and red, all areas<br>`usda:2709165` Grapefruit, raw<br>`usda:2758977` Grapefruit, raw | code 1.0: `usda:2709165` ~ `usda:174673`<br>same 1.0: `usda:2709165` ~ `usda:2758977` |
