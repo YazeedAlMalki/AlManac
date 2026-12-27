@@ -965,6 +965,7 @@ final class OwnerRequestedFeaturesUITests: XCTestCase {
                 let delete = app.buttons["Delete"]
                 XCTAssertTrue(delete.waitForExistence(timeout: 5), "today's \(name) offers no delete")
                 delete.tap()
+                XCTAssertTrue(app.confirmDeletion(), "the delete was not confirmed")
                 XCTAssertTrue(app.buttons[id].waitForNonExistence(timeout: 5), "today's \(name) was not deleted")
             }
         }

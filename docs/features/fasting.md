@@ -179,8 +179,8 @@ but falls directly out of the "no external APIs" constraint plus the
 auto-detect decision above, so it's recorded here rather than left implicit.
 
 **Progress-photo comparison UX** — not this slice's concern; recorded in
-`docs/features/body-composition.md` §1 (deferred by the owner, unrelated to
-fasting).
+`docs/features/body-composition.md` §1 (removed by the owner 2026-12-27,
+unrelated to fasting).
 
 ## 4. Schema — for the migration whenever this slice is picked up
 

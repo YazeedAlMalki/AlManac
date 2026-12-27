@@ -7,7 +7,7 @@ final class BodyCircumferenceUITests: XCTestCase {
         app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
         openSettings(app)
-        let toggle = app.switches["Track left/right arms and thighs"]
+        let toggle = app.switches["Track left/right arms, forearms and thighs"]
         // Start from a known state: a previous partial run may have left it on.
         if toggle.value as? String == "1" { tapSwitch(toggle) }
         XCTAssertEqual(toggle.value as? String, "0")
@@ -47,7 +47,7 @@ final class BodyCircumferenceUITests: XCTestCase {
         // which is why the "must be 0 after toggling off" assertion below could
         // pass or fail depending on what state the previous run left, rather
         // than on what the tap did.
-        let toggleAfterRelaunch = app.switches["Track left/right arms and thighs"]
+        let toggleAfterRelaunch = app.switches["Track left/right arms, forearms and thighs"]
         XCTAssertTrue(toggleAfterRelaunch.waitForExistence(timeout: 5))
         XCTAssertEqual(toggleAfterRelaunch.value as? String, "1", "Side preference must persist across launch")
         tapSwitch(toggleAfterRelaunch) // Exercise the reversible toggle-off stub.
@@ -70,6 +70,7 @@ final class BodyCircumferenceUITests: XCTestCase {
         let delete = app.buttons["Delete"]
         XCTAssertTrue(delete.waitForExistence(timeout: 5), "a manual row must offer deletion")
         delete.tap()
+        XCTAssertTrue(app.confirmDeletion(), "the delete was not confirmed")
         // Waited for: the row animates out, and a read straight after the tap
         // still found it (2026-11-03, 1 of 6).
         XCTAssertTrue(app.waitUntil(timeout: 5) { !app.staticTexts[noteText].exists },
@@ -97,7 +98,7 @@ final class BodyCircumferenceUITests: XCTestCase {
         // A launch takes longer than the helper's own wait for the bar.
         XCTAssertTrue(app.buttons["tab-settings"].waitForExistence(timeout: 15))
         app.openSettingsTab()
-        let toggle = app.switches["Track left/right arms and thighs"]
+        let toggle = app.switches["Track left/right arms, forearms and thighs"]
         XCTAssertTrue(app.reveal(toggle), "the sides toggle is not reachable")
     }
 

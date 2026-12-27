@@ -170,30 +170,16 @@ struct EditorialRhythmCalendarView: View {
                 detail: nutrition.detail,
                 complete: nutrition.complete
             )
-            if day.nutrition == .dietProfileRequired {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Per-value status")
-                        .font(AlmanacTypography.font(.bodyMedium))
-                        .foregroundStyle(AlmanacPalette.textPrimary)
-                    ForEach([String(localized: "Calories"), String(localized: "Carbohydrates"),
-                             String(localized: "Protein"), String(localized: "Fat"),
-                             String(localized: "Fiber")], id: \.self) { name in
-                        HStack(spacing: 8) {
-                            Text(name)
-                                .font(AlmanacTypography.font(.body))
-                                .foregroundStyle(AlmanacPalette.textPrimary)
-                            Spacer(minLength: 8)
-                            Text("Not set")
-                                .font(AlmanacTypography.font(.caption))
-                                .foregroundStyle(AlmanacPalette.textSecondary)
-                        }
-                    }
+            if !day.nutritionValues.isEmpty { nutritionBreakdown(day.nutritionValues) }
+            if let db = model.database {
+                // One line to whatever is missing: the limits, or then the goal.
+                if !day.hasNutritionLimits {
+                    NavigationLink("Set the Nutrition ring's limits") { NutritionRingLimitsView(db: db) }
+                        .accessibilityIdentifier("ring-limits-link")
+                } else if day.nutrition == .dietProfileRequired {
+                    NavigationLink("Set a goal for the Nutrition ring") { GoalAndDietView(db: db) }
+                        .accessibilityIdentifier("ring-goal-link")
                 }
-                .padding(14)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(AlmanacPalette.surfaceMuted)
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .accessibilityElement(children: .combine)
             }
             // Not in v1 (owner, G2, 2026-10-16): no row while the ring is off.
             if day.digestion != .disabled {
@@ -257,6 +243,40 @@ struct EditorialRhythmCalendarView: View {
         }
     }
 
+    /// Every value that was judged, and how: the furthest one decided the ring.
+    private func nutritionBreakdown(_ values: [NutritionRingValue]) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Per-value status")
+                .font(AlmanacTypography.font(.bodyMedium))
+                .foregroundStyle(AlmanacPalette.textPrimary)
+            ForEach(values) { value in
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Image(systemName: value.verdict.icon)
+                        .foregroundStyle(AlmanacPalette.textSecondary)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(value.kind.title)
+                            .font(AlmanacTypography.font(.body))
+                            .foregroundStyle(AlmanacPalette.textPrimary)
+                        Text(verbatim: "\(TargetRow.eatenText(value.eaten, of: value.kind)). \(TargetRow.text(value.target, of: value.kind)).")
+                            .font(AlmanacTypography.font(.caption).monospacedDigit())
+                            .foregroundStyle(AlmanacPalette.textSecondary)
+                    }
+                    Spacer(minLength: 8)
+                    Text(value.verdict.title)
+                        .font(AlmanacTypography.font(.caption))
+                        .foregroundStyle(AlmanacPalette.textSecondary)
+                        .multilineTextAlignment(.trailing)
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("ring-value-\(value.kind.rawValue)")
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(AlmanacPalette.surfaceMuted)
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+
     private func ringRow(title: String, state: String, detail: String?, complete: Bool) -> some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: complete ? "checkmark.circle.fill" : "circle.dashed")
@@ -286,9 +306,14 @@ struct EditorialRhythmCalendarView: View {
         case .off: return (String(localized: "Outside target"), nil, false)
         case .mess: return (String(localized: "Well outside target"), nil, false)
         case .notLogged: return (String(localized: "No nutrition logged"), String(localized: "No nutrition ring"), false)
+        case .stillOpen: return (String(localized: "Day still open"), nil, false)
+        case .notEnoughData:
+            return (String(localized: "Not enough data"),
+                    String(localized: "A food that day is missing the numbers this needs"), false)
         case .dietProfileRequired:
-            return (String(localized: "No targets yet"),
-                    String(localized: "Add a Diet Profile to set nutrition targets"), false)
+            return (String(localized: "No targets yet"), String(localized: "No nutrition ring"), false)
+        case .limitsRequired:
+            return (String(localized: "Logged"), String(localized: "No nutrition ring"), false)
         }
     }
 
@@ -397,9 +422,9 @@ private struct EditorialActivityRingDayCell: View {
             ring(diameter: 13, complete: true, color: AlmanacPalette.warning, dash: [2.5, 2])
         case .mess:
             ring(diameter: 13, complete: true, color: AlmanacPalette.critical, dash: [1.5, 2])
-        case .dietProfileRequired:
-            ring(diameter: 13, complete: false, color: AlmanacPalette.warning, dash: [2, 2])
-        case .notLogged:
+        case .stillOpen:
+            ring(diameter: 13, complete: false, color: AlmanacPalette.textPrimary, dash: [2, 2])
+        case .notLogged, .notEnoughData, .dietProfileRequired, .limitsRequired:
             EmptyView()
         }
     }

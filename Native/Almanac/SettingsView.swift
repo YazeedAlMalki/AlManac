@@ -31,6 +31,20 @@ struct SettingsView: View {
                     Label("Profile", systemImage: AlmanacIcon.profile)
                 }
                 .accessibilityIdentifier("settings-profile")
+                if let db = labModel.db {
+                    NavigationLink {
+                        GoalAndDietView(db: db)
+                    } label: {
+                        Label("Goal and diet", systemImage: AlmanacIcon.nutrition)
+                    }
+                    .accessibilityIdentifier("settings-goal-diet")
+                    NavigationLink {
+                        NutritionRingLimitsView(db: db)
+                    } label: {
+                        Label("Nutrition ring", systemImage: "circle.circle")
+                    }
+                    .accessibilityIdentifier("settings-nutrition-ring")
+                }
             }
             Section("Appearance") {
                 Picker("Appearance", selection: $appearanceRaw) {
@@ -94,7 +108,7 @@ struct SettingsView: View {
                 .accessibilityIdentifier("notification-settings-link")
             }
             Section("About") {
-                NavigationLink("Attributions") {
+                NavigationLink("Data Sources & Licenses") {
                     AttributionsView(db: labModel.db)
                 }
                 NavigationLink("Privacy") {
@@ -103,7 +117,7 @@ struct SettingsView: View {
                 .accessibilityIdentifier("settings-privacy")
             }
             Section("Health") {
-                Toggle("Track left/right arms and thighs", isOn: Binding(
+                Toggle("Track left/right arms, forearms and thighs", isOn: Binding(
                     get: { bodyMeasurementTrackSides },
                     set: { enabled in
                         do {

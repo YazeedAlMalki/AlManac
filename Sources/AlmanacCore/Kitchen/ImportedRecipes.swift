@@ -16,8 +16,13 @@ public struct ImportedRecipeSource: Sendable, Hashable {
         localized("From the Wikibooks Cookbook, CC BY-SA 4.0. Amounts converted to grams.")
     }
 
-    /// The page, as a link.
-    public var pageURL: URL? { URL(string: url) }
+    /// The page, as a link. Only a Wikibooks page: the address comes from the
+    /// database, which a restored backup can supply, and a tap opens it.
+    /// (Audit finding S-18.)
+    public var pageURL: URL? {
+        guard let page = URL(string: url), page.scheme == "https", page.host == "en.wikibooks.org" else { return nil }
+        return page
+    }
 }
 
 /// Kitchen's recipes from the Wikibooks Cookbook (owner, T04, 2026-10-16).

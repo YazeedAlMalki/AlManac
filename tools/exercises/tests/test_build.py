@@ -1,10 +1,19 @@
 import unittest
 
-from almanac_exercises.build import Row, build_library, cluster, tokens
+from almanac_exercises.build import Row, build_library, cluster, tokens, wger_rows
 
 
 def row(source, id, name, muscle="Biceps", equipment="Dumbbell", graphic="g.png"):
     return Row(source, id, name, muscle, equipment, graphic=graphic, licence_group="cc0")
+
+
+class CreditTests(unittest.TestCase):
+    def test_an_author_given_as_an_email_address_is_credited_by_name(self):
+        base = [{"pk": 1, "fields": {"muscles": [], "equipment": [], "category": 10, "muscles_secondary": [],
+                                     "license": 2, "license_author": "someone@example.com"}}]
+        names = [{"model": "exercises.translation",
+                  "fields": {"exercise": 1, "language": 2, "name": "Curl", "license_author": "@handle"}}]
+        self.assertEqual(wger_rows(base, names)[0].licence_author, "someone, @handle")
 
 
 class MatchTests(unittest.TestCase):

@@ -1,10 +1,10 @@
 import Foundation
 
-/// One place a tape measure goes: one of the seven built-in points, or one the
+/// One place a tape measure goes: one of the built-in points, or one the
 /// owner named.
 ///
 /// The built-ins stay as they are because they carry things a free-text point
-/// does not: arm and thigh can be measured per side, waist syncs with Apple
+/// does not: arm, forearm and thigh can be measured per side, waist syncs with Apple
 /// Health, and each has a typo guard (`plausibleRange`). Owner points are
 /// `custom_measurement_definition` rows in centimetres.
 public enum CircumferencePoint: Hashable, Sendable, Identifiable {
@@ -20,7 +20,7 @@ public enum CircumferencePoint: Hashable, Sendable, Identifiable {
 
     public var name: String {
         switch self {
-        case .builtIn(let type): return type.rawValue.capitalized
+        case .builtIn(let type): return type.title
         case .owner(_, let name): return name
         }
     }
@@ -52,7 +52,7 @@ public enum CircumferencePointError: Error, Sendable, Equatable {
 /// The owner's list of circumference points, and each point's history.
 ///
 /// BRD §6.6: custom circumference measurements are owner-priority,
-/// "user-definable, charted". The list is the seven built-ins the owner has not
+/// "user-definable, charted". The list is the built-ins the owner has not
 /// hidden, then the owner's own points by name. Hiding a point takes it off the
 /// list and out of the logging picker; its readings stay in the record and in
 /// its series.
@@ -99,7 +99,7 @@ public struct CircumferencePointCatalog: Sendable {
     public func addPoint(name raw: String) throws -> CircumferencePoint {
         let name = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty else { throw CircumferencePointError.emptyName }
-        let taken = BodyMeasurementType.allCases.map(\.rawValue)
+        let taken = BodyMeasurementType.allCases.flatMap { [$0.rawValue, $0.title] }
             + (try CustomMeasurementStore(db: db).definitions().map(\.name))
         guard !taken.contains(where: { $0.caseInsensitiveCompare(name) == .orderedSame }) else {
             throw CircumferencePointError.duplicateName

@@ -41,6 +41,33 @@ public struct Attribution: Sendable, Hashable {
     }
 }
 
+/// One headed group on the Data Sources & Licenses page.
+public struct AttributionSection: Sendable, Hashable {
+    public let title: String
+    public let entries: [Attribution]
+}
+
+extension AttributionCatalog {
+    /// The page's groups, in display order. The ids are listed by hand so the order is a decision;
+    /// an entry no group names still shows, under "Other", so a credit can never drop off the page.
+    private static let sectionPlan: [(title: String, ids: [String])] = [
+        ("Nutrition data", ["usda", "ciqual", "cofid"]),
+        ("Packaged products", ["off"]),
+        ("Recipes", ["wikibooks-cookbook"]),
+        ("Exercises", ["workout-guide", "everkinetic", "free-exercise-db", "wger"]),
+    ]
+
+    public static var sections: [AttributionSection] {
+        let named = Set(sectionPlan.flatMap(\.ids))
+        var result = sectionPlan.map { plan in
+            AttributionSection(title: plan.title, entries: plan.ids.compactMap(entry(for:)))
+        }
+        let other = entries.filter { !named.contains($0.sourceId) }
+        if !other.isEmpty { result.append(AttributionSection(title: "Other", entries: other)) }
+        return result.filter { !$0.entries.isEmpty }
+    }
+}
+
 public struct MissingAttribution: Error, CustomStringConvertible, Sendable {
     public let sourceId: String
     public init(sourceId: String) { self.sourceId = sourceId }
@@ -102,8 +129,9 @@ public enum AttributionCatalog {
     /// Sources the build ships. Append-only; adding an id here without a
     /// matching `entries` row fails `AttributionAudit`.
     public static let bundledSourceIds: [String] = [
-        "workout-guide", "everkinetic", "free-exercise-db", "wger", "usda", "ciqual", "cofid", "afcd",
-        "bristol-stool-form-scale", "loinc", "wikibooks-cookbook", "off"
+        "workout-guide", "everkinetic", "free-exercise-db", "wger", "usda", "ciqual", "cofid",
+        "bristol-stool-form-scale", "loinc", "wikibooks-cookbook", "off",
+        "makehuman", "ansur-ii"
     ]
 
     public static let entries: [Attribution] = [
@@ -215,19 +243,6 @@ public enum AttributionCatalog {
             sourceNotice: "Contains public sector information licensed under the Open Government Licence v3.0. "
                 + "Source: McCance and Widdowson's The Composition of Foods Integrated Dataset 2021, Public Health England."
         ),
-        Attribution(
-            sourceId: "afcd",
-            title: "Australian Food Composition Database, Release 3",
-            author: "Food Standards Australia New Zealand",
-            sourceURL: "https://www.foodstandards.gov.au/science-data/food-nutrient-databases/afcd",
-            licenses: [ccBy40],
-            isModified: true,
-            modificationNote: "Converted into Almanac's normalized nutrition schema; only mapped foods, "
-                + "nutrients and portions are retained. Published energy values were converted from kJ "
-                + "to kcal.",
-            sourceNotice: "Food Standards Australia New Zealand. Australian Food Composition Database, "
-                + "Release 3. Licensed under CC BY 4.0. FSANZ does not endorse Almanac or its use of the work."
-        ),
         // The digestion screens use the seven-type scale of Lewis & Heaton. Since
         // 2026-10-22 (audit P0-1) the type names and summaries are Almanac's own
         // words and no text or image from the paper is reproduced, so the entry
@@ -281,6 +296,31 @@ public enum AttributionCatalog {
                 + "and dashes, are left out. Methods are not included; each recipe links to its "
                 + "page. Recipes that could not be converted in full, or that use pork or alcohol, "
                 + "are not included. The adapted recipes are released under CC BY-SA 4.0."
+        ),
+        // The body figure's two starting shapes (`BodyFigure/Resources`). Only
+        // MakeHuman's CC0 assets are used, none of its AGPL program code.
+        Attribution(
+            sourceId: "makehuman",
+            title: "MakeHuman body shapes",
+            author: "The MakeHuman team",
+            sourceURL: "https://github.com/makehumancommunity/makehuman",
+            licenses: [cc0],
+            isModified: true,
+            modificationNote: "Male and female bodies cut at the neck, posed and smoothed, then reshaped "
+                + "in the app to match measurements."
+        ),
+        // Only numbers fitted to the survey ship (`FigureEstimator`). The
+        // publisher names no licence, so the entry quotes its release terms.
+        Attribution(
+            sourceId: "ansur-ii",
+            title: "ANSUR II body measurement survey (2012)",
+            author: "U.S. Army Natick Soldier Research, Development and Engineering Center",
+            sourceURL: "https://www.openlab.psu.edu/ansur2/",
+            licenses: [LicenseReference(name: "Cleared for unlimited public release; no survey data in the app",
+                                        url: "https://www.openlab.psu.edu/ansur2/")],
+            isModified: true,
+            modificationNote: "The body figure's estimates for parts not measured come from formulas fitted "
+                + "to this survey. It measured U.S. soldiers, so the estimates fit other people less well."
         )
     ]
 

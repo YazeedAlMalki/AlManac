@@ -36,7 +36,7 @@ final class NutritionBundleImportTests: XCTestCase {
         let db = try migrated()
 
         let report = try XCTUnwrap(NutritionReferenceBundle.installIfNeeded(into: db))
-        XCTAssertEqual(report.namespaces, [.afcd, .almanac, .ciqual, .cofid, .usda])
+        XCTAssertEqual(report.namespaces, [.almanac, .ciqual, .cofid, .usda])
         XCTAssertGreaterThan(report.foodCount, 1_000)
         let catalog = NutritionCatalog(db: db)
         XCTAssertFalse(try catalog.search("apple").isEmpty)
@@ -85,10 +85,42 @@ final class NutritionBundleImportTests: XCTestCase {
         XCTAssertEqual(try NutritionDishEditor(db: db).dishes(), [])
     }
 
+    /// Full coverage is 30 dishes (CONTEXT.md, "The first regional dishes"). Each
+    /// is found by its English, Arabic and transliterated name, and carries every
+    /// nutrient the calorie sum needs.
+    func testThirtyRegionalDishesShipAndTheSecondFifteenAreSearchable() throws {
+        let db = try migrated()
+        _ = try XCTUnwrap(NutritionReferenceBundle.installIfNeeded(into: db))
+        XCTAssertEqual(try db.query(
+            "SELECT COUNT(*) AS n FROM nutrition_food WHERE food_ref LIKE 'almanac:regional-%';"
+        ).first?.int("n"), 30)
+
+        let catalog = NutritionCatalog(db: db)
+        let names: [(String, [String])] = [
+            ("chicken-mandi", ["mandi", "مندي"]), ("lamb-machboos", ["machboos", "مجبوس"]),
+            ("maqluba", ["maqluba", "مقلوبة"]), ("thareed", ["thareed", "ثريد"]),
+            ("margoog", ["margoog", "مرقوق"]), ("kibbeh", ["kibbeh", "كبة"]),
+            ("musakhan", ["musakhan", "مسخن"]), ("mutabbaq", ["mutabbaq", "مطبق"]),
+            ("molokhia-chicken", ["molokhia", "ملوخية"]), ("okra-stew", ["bamia", "بامية"]),
+            ("kofta", ["kofta", "كفتة"]), ("koshari", ["koshari", "كشري"]),
+            ("basbousa", ["basbousa", "بسبوسة"]), ("chickpea-fatteh", ["fatteh", "فتة"]),
+            ("sayadieh", ["sayadieh", "صيادية"]),
+        ]
+        for (id, queries) in names {
+            let dish = ref("almanac:regional-\(id)")
+            for query in queries {
+                XCTAssertTrue(try catalog.search(query).map(\.ref).contains(dish), "\(id): \(query)")
+            }
+            let energy = try XCTUnwrap(try catalog.energy(for: dish, basis: .per100g), id)
+            XCTAssertGreaterThan(energy.kilocalories, 0, id)
+            XCTAssertEqual(energy.inputsTakenAsZero, [], id)
+        }
+    }
+
     func testEveryBundledFoodIsReadableThroughTheCatalog() throws {
         let db = try migrated()
         let report = try NutritionReferenceImporter(db: db).importBundle(at: bundle())
-        XCTAssertEqual(report.namespaces, [.afcd, .almanac, .ciqual, .cofid, .usda])
+        XCTAssertEqual(report.namespaces, [.almanac, .ciqual, .cofid, .usda])
         XCTAssertEqual(report.foodCount, 8)
 
         let catalog = NutritionCatalog(db: db)
@@ -126,7 +158,7 @@ final class NutritionBundleImportTests: XCTestCase {
         XCTAssertEqual(try catalog.energy(for: ref("cofid:900-002"), basis: .per100ml)?.kilocalories ?? 0,
                        75.65, accuracy: 1e-9)
         XCTAssertNil(try catalog.energy(for: ref("cofid:900-002"), basis: .per100g))
-        XCTAssertEqual(try catalog.bases(for: ref("afcd:F900001")), [.per100g, .per100ml])
+        XCTAssertEqual(try catalog.bases(for: ref("ciqual:900002")), [.per100g, .per100ml])
     }
 
     func testNativeRowsShipAsGroupN() throws {
@@ -226,7 +258,7 @@ final class NutritionBundleImportTests: XCTestCase {
             DELETE FROM nutrition_source WHERE namespace = 'cofid';
             """)
         let report = try NutritionReferenceImporter(db: db).importBundle(at: withoutCoFID)
-        XCTAssertEqual(report.namespaces, [.afcd, .almanac, .ciqual, .usda])
+        XCTAssertEqual(report.namespaces, [.almanac, .ciqual, .usda])
         XCTAssertNil(try NutritionCatalog(db: db).food(ref("cofid:900-001")))
         XCTAssertEqual(try db.query("SELECT COUNT(*) AS n FROM nutrition_reference_import;").first?.int("n"), 2)
     }

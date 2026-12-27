@@ -12,6 +12,10 @@
 # turn a green branch red on its own. `yamal` runs 6.3.3; a difference between
 # the two is a real finding either way, and the version is stated so it is
 # obvious which one reported what.
+#
+# Actions, the image and the Python packages are pinned to exact content, not
+# to a name someone else can move, and the token can only read. The comment
+# beside each action is the version its commit is.
 name: CI
 
 on:
@@ -19,6 +23,9 @@ on:
     branches: ["**"]
   pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -28,15 +35,15 @@ jobs:
   build-and-test:
     name: swift build && swift test
     runs-on: ubuntu-latest
-    container: swift:6.0.3-jammy
+    container: swift:6.0.3-jammy@sha256:4da2faaaedf5e1d0146d4c5330b43442b22cd54e842c2737049c2e461616c2c8
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       # The vendored SQLite amalgamation is ~8 MB of C and dominates a cold
       # build; .build is safe to cache because Package.swift pins no remote
       # dependencies at all.
       - name: Cache build
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: .build
           key: ${{ runner.os }}-swift-6.0.3-${{ hashFiles('Package.swift', 'Sources/CSQLite/sqlite3.c') }}
@@ -64,7 +71,7 @@ jobs:
     name: xcodebuild (app + widget)
     runs-on: macos-26
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       # The Wikibooks recipe reader and builder (tools/recipes). Synthetic
       # pages only, so it needs no lake; macOS has the python3 it needs.
@@ -85,7 +92,7 @@ jobs:
         working-directory: tools/nutrition
         run: |
           python3 -m venv "$RUNNER_TEMP/nutrition"
-          "$RUNNER_TEMP/nutrition/bin/pip" install --quiet openpyxl lxml
+          "$RUNNER_TEMP/nutrition/bin/pip" install --quiet --require-hashes -r requirements-ci.txt
           "$RUNNER_TEMP/nutrition/bin/python" -m unittest discover -s tests -t .
 
       # GitHub ships one major Xcode per macOS image and rotates the patch
@@ -183,7 +190,7 @@ jobs:
     runs-on: macos-26
     needs: build-app
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       - name: Select an Xcode 26
         run: |
@@ -423,7 +430,7 @@ jobs:
 
       - name: Attach the Arabic screenshots
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: arabic-screenshots
           path: ${{ runner.temp }}/arabic-screenshots
@@ -432,7 +439,7 @@ jobs:
 
       - name: Attach the result bundle
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: AlmanacUITests.xcresult
           path: ${{ runner.temp }}/AlmanacUITests.xcresult

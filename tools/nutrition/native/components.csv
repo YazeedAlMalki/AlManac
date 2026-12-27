@@ -120,3 +120,172 @@ luqaimat,ciqual:11075,2,cardamom
 luqaimat,ciqual:11082,1,salt
 luqaimat,ciqual:17440,80,frying oil absorbed
 luqaimat,ciqual:31008,120,honey
+chicken-mandi,ciqual:36005,600,chicken roasted
+chicken-mandi,ciqual:9125,1500,basmati cooked
+chicken-mandi,ciqual:16401,40,ghee
+chicken-mandi,ciqual:20034,150,onion
+chicken-mandi,ciqual:13046,20,raisins
+chicken-mandi,ciqual:15041,30,almonds
+chicken-mandi,ciqual:11075,2,cardamom
+chicken-mandi,ciqual:11025,2,cinnamon
+chicken-mandi,ciqual:11089,2,turmeric
+chicken-mandi,ciqual:11042,3,cumin
+chicken-mandi,ciqual:11015,2,black pepper
+chicken-mandi,ciqual:11082,9,salt
+lamb-machboos,ciqual:21519,600,lamb leg braised
+lamb-machboos,ciqual:9125,1500,basmati cooked
+lamb-machboos,ciqual:20034,250,onion
+lamb-machboos,ciqual:20276,200,tomato
+lamb-machboos,ciqual:20068,30,tomato paste
+lamb-machboos,ciqual:16401,40,ghee
+lamb-machboos,ciqual:11000,10,garlic
+lamb-machboos,ciqual:20151,10,chilli
+lamb-machboos,ciqual:11094,20,coriander leaves
+lamb-machboos,ciqual:11089,3,turmeric
+lamb-machboos,ciqual:11042,3,cumin
+lamb-machboos,ciqual:11026,3,coriander seed
+lamb-machboos,ciqual:11015,2,black pepper
+lamb-machboos,ciqual:11025,2,cinnamon
+lamb-machboos,ciqual:11075,2,cardamom
+lamb-machboos,ciqual:11082,10,salt
+maqluba,ciqual:36031,600,chicken cooked
+maqluba,ciqual:9125,1400,basmati cooked
+maqluba,ciqual:20300,350,aubergine cooked
+maqluba,ciqual:20017,250,cauliflower cooked
+maqluba,ciqual:17440,70,frying oil absorbed
+maqluba,ciqual:20035,100,onion cooked
+maqluba,ciqual:15041,30,almonds
+maqluba,ciqual:11089,3,turmeric
+maqluba,ciqual:11025,2,cinnamon
+maqluba,ciqual:11075,2,cardamom
+maqluba,ciqual:11082,10,salt
+thareed,ciqual:21519,500,lamb leg braised
+thareed,ciqual:7180,400,flatbread
+thareed,ciqual:4003,300,potato cooked
+thareed,ciqual:20353,200,carrot cooked
+thareed,ciqual:20021,250,courgette cooked
+thareed,ciqual:20034,200,onion
+thareed,ciqual:20276,300,tomato
+thareed,ciqual:20068,40,tomato paste
+thareed,ciqual:17440,30,oil
+thareed,ciqual:11000,10,garlic
+thareed,ciqual:11042,4,cumin
+thareed,ciqual:11026,4,coriander seed
+thareed,ciqual:11089,3,turmeric
+thareed,ciqual:11025,2,cinnamon
+thareed,ciqual:11015,2,black pepper
+thareed,ciqual:11082,12,salt
+margoog,ciqual:9410,300,brown wheat flour
+margoog,ciqual:21519,400,lamb leg braised
+margoog,ciqual:20034,150,onion
+margoog,ciqual:20276,250,tomato
+margoog,ciqual:20068,40,tomato paste
+margoog,ciqual:20021,200,courgette cooked
+margoog,ciqual:20096,200,pumpkin cooked
+margoog,ciqual:20002,200,aubergine cooked
+margoog,ciqual:17440,30,oil
+margoog,ciqual:11000,10,garlic
+margoog,ciqual:11042,4,cumin
+margoog,ciqual:11026,4,coriander seed
+margoog,ciqual:11089,3,turmeric
+margoog,ciqual:11015,2,black pepper
+margoog,ciqual:11082,12,salt
+kibbeh,ciqual:9690,300,bulgur dry
+kibbeh,ciqual:6252,300,lean beef mince for the shell
+kibbeh,ciqual:6254,250,beef mince for the filling
+kibbeh,ciqual:20034,200,onion
+kibbeh,ciqual:15025,40,pine nuts
+kibbeh,ciqual:11025,3,cinnamon
+kibbeh,ciqual:11042,3,cumin
+kibbeh,ciqual:11015,2,black pepper
+kibbeh,ciqual:11082,10,salt
+kibbeh,ciqual:17440,80,frying oil absorbed
+musakhan,ciqual:36005,700,chicken roasted
+musakhan,ciqual:20035,600,onion cooked
+musakhan,ciqual:7180,500,flatbread
+musakhan,ciqual:17270,120,olive oil
+musakhan,ciqual:15025,35,pine nuts
+musakhan,ciqual:11025,2,cinnamon
+musakhan,ciqual:11075,2,cardamom
+musakhan,ciqual:11015,2,black pepper
+musakhan,ciqual:11082,10,salt
+mutabbaq,ciqual:9436,300,wheat flour
+mutabbaq,ciqual:17440,70,oil
+mutabbaq,ciqual:6253,250,beef mince cooked
+mutabbaq,ciqual:22000,200,eggs
+mutabbaq,ciqual:20039,200,leek
+mutabbaq,ciqual:20276,100,tomato
+mutabbaq,ciqual:20034,65,onion
+mutabbaq,ciqual:11042,3,cumin
+mutabbaq,ciqual:11026,2,coriander seed
+mutabbaq,ciqual:11015,2,black pepper
+mutabbaq,ciqual:11082,8,salt
+molokhia-chicken,ciqual:51500,60,molokhia dried
+molokhia-chicken,ciqual:36031,500,chicken cooked
+molokhia-chicken,ciqual:20034,80,onion
+molokhia-chicken,ciqual:11000,25,garlic
+molokhia-chicken,ciqual:16401,30,ghee
+molokhia-chicken,ciqual:11026,5,coriander seed
+molokhia-chicken,ciqual:2028,20,lemon juice
+molokhia-chicken,ciqual:11015,2,black pepper
+molokhia-chicken,ciqual:11082,8,salt
+okra-stew,ciqual:58103,500,okra cooked
+okra-stew,ciqual:21519,400,lamb leg braised
+okra-stew,ciqual:20276,400,tomato
+okra-stew,ciqual:20068,40,tomato paste
+okra-stew,ciqual:20034,150,onion
+okra-stew,ciqual:17440,40,oil
+okra-stew,ciqual:11000,20,garlic
+okra-stew,ciqual:2028,20,lemon juice
+okra-stew,ciqual:11026,3,coriander seed
+okra-stew,ciqual:11015,2,black pepper
+okra-stew,ciqual:11082,8,salt
+kofta,ciqual:6254,600,beef mince
+kofta,ciqual:20034,120,onion
+kofta,ciqual:11014,40,parsley
+kofta,ciqual:11042,3,cumin
+kofta,ciqual:11026,2,coriander seed
+kofta,ciqual:11015,2,black pepper
+kofta,ciqual:11025,1,cinnamon
+kofta,ciqual:11082,8,salt
+koshari,ciqual:9104,400,white rice cooked
+koshari,ciqual:9811,400,pasta cooked
+koshari,ciqual:20587,300,brown or green lentils cooked
+koshari,ciqual:20507,150,chickpeas cooked
+koshari,ciqual:20276,400,tomato
+koshari,ciqual:20068,40,tomato paste
+koshari,ciqual:20034,300,onion
+koshari,ciqual:17440,70,oil
+koshari,ciqual:11000,15,garlic
+koshari,ciqual:11018,30,vinegar
+koshari,ciqual:11042,5,cumin
+koshari,ciqual:11082,10,salt
+basbousa,ciqual:9610,400,semolina
+basbousa,ciqual:31016,400,"sugar, batter and syrup"
+basbousa,ciqual:19593,250,yogurt
+basbousa,ciqual:16401,120,ghee
+basbousa,ciqual:15007,50,dried coconut
+basbousa,ciqual:15041,20,almonds
+basbousa,ciqual:2028,10,lemon juice
+chickpea-fatteh,ciqual:20507,500,chickpeas cooked
+chickpea-fatteh,ciqual:7180,250,flatbread
+chickpea-fatteh,ciqual:19593,500,yogurt
+chickpea-fatteh,ciqual:15203,60,tahini
+chickpea-fatteh,ciqual:2028,30,lemon juice
+chickpea-fatteh,ciqual:11000,8,garlic
+chickpea-fatteh,ciqual:16401,30,ghee
+chickpea-fatteh,ciqual:15025,30,pine nuts
+chickpea-fatteh,ciqual:11014,10,parsley
+chickpea-fatteh,ciqual:11042,3,cumin
+chickpea-fatteh,ciqual:11082,9,salt
+sayadieh,ciqual:26249,600,white fish cooked
+sayadieh,ciqual:9125,1400,basmati cooked
+sayadieh,ciqual:20034,500,onion
+sayadieh,ciqual:17440,80,oil
+sayadieh,ciqual:15025,30,pine nuts
+sayadieh,ciqual:2028,30,lemon juice
+sayadieh,ciqual:11000,10,garlic
+sayadieh,ciqual:11042,5,cumin
+sayadieh,ciqual:11026,3,coriander seed
+sayadieh,ciqual:11015,2,black pepper
+sayadieh,ciqual:11082,10,salt

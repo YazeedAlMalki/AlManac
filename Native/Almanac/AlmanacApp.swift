@@ -205,8 +205,22 @@ struct AlmanacApp: App {
     /// by a plain `NavigationLink { … }` — Settings → All reminders, a trend's
     /// detail — is not in any path, so clearing the path alone would leave it
     /// on screen. A new identity is the one thing that pops those too.
+    @ViewBuilder
     private var selectedDestination: some View {
-        tabRoot.id(tabs.rootIdentity(for: tabs.selected))
+        // Prototype-only branch: a launch argument names one of the three Today
+        // directions under review. An ordinary launch returns nil here and the
+        // line below is exactly what shipped. See `Prototypes/`.
+        if let direction = PrototypeTodayHost.requestedDirection() {
+            PrototypeTodayHost(
+                direction: direction,
+                readiness: readinessModel,
+                hydration: hydrationModel,
+                nutrition: nutritionModel,
+                training: trainingModel
+            )
+        } else {
+            tabRoot.id(tabs.rootIdentity(for: tabs.selected))
+        }
     }
 
     @ViewBuilder
@@ -293,7 +307,7 @@ struct AlmanacApp: App {
             }
         case .bodyCircumference:
             if let db = model.db {
-                BodyCircumferenceView(db: db, healthModel: healthModel)
+                BodyCircumferenceView(db: db, healthModel: healthModel, notificationModel: notificationModel)
             }
         case .bodyComposition:
             MeasurementsView(db: model.db, trackingModel: trackingModel)
@@ -502,6 +516,10 @@ final class LaboratoryModel: ObservableObject {
             // database is shared across runs, so a UI test names the schedule
             // it starts from. See `ShiftSeedPlan`.
             if let plan = ShiftSeedPlan.fromLaunchArguments(ProcessInfo.processInfo.arguments) {
+                try plan.apply(into: db, now: Date(), timeModel: TimeModel(timeZone: .current))
+            }
+            // Same two gates, for the body figure. See `FigureSeedPlan`.
+            if let plan = FigureSeedPlan.fromLaunchArguments(ProcessInfo.processInfo.arguments) {
                 try plan.apply(into: db, now: Date(), timeModel: TimeModel(timeZone: .current))
             }
             // Same two gates: a UI test asks to see "Which fasts do you keep?"

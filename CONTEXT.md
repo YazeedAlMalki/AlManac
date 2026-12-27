@@ -214,12 +214,12 @@ vitals, Kitchen, workout templates). Each sits in the subsection for its area an
 is marked with that date. **None of these has been confirmed.** Where the owner
 *did* answer, the entry says "confirmed by the owner" and names the date.
 
-**Macro targets — left null.** `goal_target_snapshot`'s protein, carbohydrate and
-fat columns are nullable and stay empty. Nothing in the BRD, the spec or the
-handoff says how to derive a macro split, and this repository does not invent a
-number nobody chose. Only calories (Mifflin-St Jeor, which needs a sex and a
-height) and hydration (35 mL/kg) are generated. *Overrule by:* naming a rule —
-fixed calorie share, or g/kg bodyweight.
+**Macro targets — set by the diet (2026-12-27).** They used to stay null
+because nobody had named a rule. The owner approved the Diet Profile, which is
+that rule: `docs/features/diet-profile.md`. With no diet chosen they are still
+null, and only calories (Mifflin-St Jeor, which needs a sex and a height) and
+hydration (35 mL/kg) are generated. *Overrule by:* the diet catalog,
+`Sources/AlmanacCore/Diet/DietCatalog.swift`.
 
 **Greeting name — first name, falling back to `displayName`.** Already
 implemented as `UserProfile.preferredName`. "First Last" and `displayName` only
@@ -554,7 +554,9 @@ type names in Almanac's own words.
 
 Settled while taking Slice 7 toward done. **None of these has been confirmed.**
 The three owner gates for this slice (progress photos, the lab import-job
-failure row, verified LOINC codes) were left blank and are **not** decided here.
+failure row, verified LOINC codes) were left blank and are **not** decided here. (Progress
+photos have since been decided: removed for good on 2026-12-27, with the body
+figure as the alternative.)
 
 **Only a reading the person typed can be corrected or deleted.** An imported
 reading belongs to Health or the device (BRD §5.6). A correction does not change
@@ -739,7 +741,7 @@ benchmark), and keeps D6 and D7 as built. D3 (how many dishes count as full
 coverage) is still open. The *Overrule by:* lines stay, to show where each one lives.
 
 **A regional dish is a recipe of reference foods, never typed-in values.** Each
-dish lists USDA, CIQUAL, CoFID or AFCD foods by weight, and its values are that
+dish lists USDA, CIQUAL or CoFID foods by weight (never AFCD: it is share-alike, `docs/adr/0002`), and its values are that
 recipe reduced per 100 g (`calculated_recipe`). A figure copied from a cookbook
 or a label has nowhere to go. *Overrule by:* adding a values file to
 `tools/nutrition/native/` and reading it in `sources/almanac.py`.
@@ -953,6 +955,30 @@ row. `tool_revision` in `bundle_meta` reads `45d4e81…+dirty` for that reason.
 `almanac:` food, or the 15 would have appeared in "my dishes" as editable.
 *Overrule by:* `NutritionDishEditor.dishes()`.
 
+### The second 15 regional dishes (2026-12-27)
+
+The owner confirmed 30 dishes as full coverage. **Which 15 has not been
+confirmed**, nor have the recipes.
+
+- **The 15:** chicken mandi, lamb machboos, maqluba, thareed, margoog, fried
+  kibbeh, musakhan, mutabbaq, molokhia with chicken, okra stew with lamb,
+  grilled kofta, koshari, basbousa, chickpea fatteh, sayadieh. Typical home
+  versions written for Almanac; every ingredient is a CIQUAL food.
+- **Kunafa and stuffed vine leaves were dropped**: CIQUAL has no shredded pastry
+  and no plain vine leaf, so both needed a poor stand-in. Chickpea fatteh and
+  sayadieh took their places.
+- **Left out, not replaced:** dried lime (machboos) and sumac (musakhan). Pita
+  stands for regag in thareed and for taboon in musakhan. Each is in `notes`.
+- **Molokhia has no benchmark.** CIQUAL's molokhia dish is an oil-rich beef
+  version (189 kcal per 100 g against 85 here), not the same dish.
+*Overrule by:* `tools/nutrition/native/*.csv`, then `rebuild_from_bundle.py`.
+
+**Checked:** each dish is within 15 % of its ingredients' energy; kofta is 250
+kcal per 100 g against CIQUAL's 234. With `--no-dishes` the rebuild matched the
+shipped bundle row for row; with them, the only change is the 15 dishes. It was
+built from a clean commit, so `tool_revision` no longer ends in `+dirty` (audit
+item S-13).
+
 ### Scoring the 2026-10-17 merge
 
 Three calls made in scoring `da1da96` (`docs/implementation-status.md`, "the
@@ -1068,8 +1094,15 @@ How the build applies that; **none of these has been confirmed:**
   description names.
 - **A merge is a search-time map, not a rewrite.** Every member keeps its rows,
   values and licence; the search lists the record (USDA first, then CoFID,
-  CIQUAL, AFCD) and finds it by any member's name (Migration 067). A logged
+  CIQUAL) and finds it by any member's name (Migration 067). A logged
   food keeps pointing at the row that was logged.
+- **An FNDDS food is its only ingredient only when the numbers agree**
+  (2026-12-27, found in review). USDA makes "Shrimp, dried" (250 kcal) from canned
+  shrimp (100 kcal), and the search showed only the canned one. 19 of 1,402 such
+  links were wrong this way and are gone. Fifteen more join a cooked food to the
+  raw one with values that agree ("Spinach, cooked, as ingredient", 33 kcal, and
+  "Spinach, raw", 23): kept, by the rule "same, or unsure: merge". *Overrule by:*
+  `code_links` in `merge.py`.
 - **"Unsure" is narrow.** Names may differ only by neutral words ("fresh",
   "average", "standard"…) with agreeing nutrient profiles. A name-overlap
   threshold was measured first on the shipped bundle and merged sirloin with
@@ -1278,6 +1311,39 @@ Choices made in building it. **None of these has been confirmed.**
   changing back shows it again. *Overrule by:* `BoutActuals.shown(for:)`.
 - **The new Arabic strings are drafts**, not reviewed by a native speaker.
 
+### Body figure (2026-12-26)
+
+**Body figure**:
+The grey, headless body on the Body circumferences screen, drawn from the
+person's own readings on a chosen date. An estimate, never a picture of them.
+_Avoid_: avatar, model, scan, mannequin
+
+**Body type**:
+One of six starting shapes (lean, average, muscular, skinny fat, higher body
+fat, much higher body fat) the person picks. It shapes only the parts they have
+not measured, and changes only when they choose.
+_Avoid_: somatotype, build
+
+**Estimated part**:
+A part never measured by the chosen date, guessed from sex, height, weight and
+body type. Drawn lighter grey and called "Estimated". Not a **Last measured**
+part, which is an earlier reading still in use.
+_Avoid_: predicted, calculated, default
+
+**What if**:
+A preview of a body the person does not have yet. **Not in version 1.**
+_Avoid_: goal body, simulation
+
+Choices made while building it (details in `docs/features/body-figure.md`):
+
+- **The three-month reminder is planned at once**, not held to the planner's 48
+  hours, or it would never reach someone who stopped opening the app.
+  *Overrule by:* `NotificationPlanner.circumferenceReminder`.
+- **The older body is a line drawn over the picture**, so it still shows where
+  it was smaller than today's.
+- **Tapping one side of the figure with side tracking off logs one reading for
+  both sides**, and the sheet says so.
+
 ### Weighing
 
 **Meter fraction**:
@@ -1286,3 +1352,119 @@ target, as a fraction of travelled-plus-remaining. `nil` when there is no target
 no reading, fewer than two readings, no span, or the target is met — five
 distinct reasons, none of which is "0%".
 _Avoid_: progress, completion
+
+### Finishing the merge of PR #30 (2026-12-27)
+
+The owner approved merging #30 once every check passes. **None of these build
+calls has been confirmed.**
+
+- **The Today prototypes' 13 untranslated strings got draft Arabic**, and the
+  three unlabelled switches now carry "Recovery day" for VoiceOver. This is what
+  failed "xcodebuild (app + widget)" on 2026-11-21: the app compiled; the
+  "Untranslated strings" step did not pass. The Arabic is a machine draft, not
+  reviewed by a native speaker. *Overrule by:* editing the keys in
+  `Localizable.xcstrings`, or deleting `Native/Almanac/Prototypes/`.
+- **Pull requests that were waiting on each other are tested stacked**: each
+  branch merges the one before it, so its checks run on the exact tree `master`
+  will hold after the merge. Nothing merges until its own checks are green.
+  *Overrule by:* asking for one pull request at a time.
+- **Deleting an exercise from today names that exercise.** The question said the
+  whole session and every exercise in it would go, but only the one row does.
+  The Arabic is an unreviewed draft. *Overrule by:* the confirmation in
+  `TrainingDashboardView`.
+
+### Finishing the body figure (2026-12-27)
+
+The owner approved merging it once every check passes. **None of these build
+calls has been confirmed.**
+
+- **Setup answers are saved together or not at all** (`BodyFigureStore.completeSetup`).
+  Before, a failure on a later answer kept the earlier ones, so setup reopened
+  asking for less than it had failed to save. *Overrule by:* taking the
+  transaction out of `completeSetup`.
+- **Every screen that lists circumference readings asks before deleting one.**
+  PR #30 added the question to Body circumferences; the new "See all" screen
+  deleted at once. Both now share `confirmsCircumferenceDelete`. *Overrule by:*
+  `AllCircumferencesView`.
+
+### Building the Diet Profile (2026-12-27)
+
+The owner approved the spec with the changes marked in
+`docs/features/diet-profile.md`. **None of the build calls below has been
+confirmed.**
+
+- **A training day's level is minutes × effort** (`TrainingTier.of`): under 225
+  light, under 450 moderate, under 1,200 high, then very high; no effort counts
+  as 5; at most one level away from what the minutes alone give. *Overrule by:*
+  the limits in `TrainingTier`.
+- **Planned training is typed in for the day** (minutes and an effort), because
+  the app has no planned session with a length. It counts until something with a
+  duration is logged, and not at all once the day is over. *Overrule by:*
+  reading `PlannedTrainingStore` from the program instead.
+- **An exercise logged on its own counts by its own time and effort**, a
+  repeated one each time, because "Log an exercise" makes a session with
+  neither. A session with its own minutes is not added to. *Overrule by:*
+  `WorkoutBoutStore.timeAndEffort(of:)`.
+- **Carbs from a food with no fiber figure are shown in full, with "or less"**,
+  since some of them may be fiber. The least they can be is kept beside the
+  number, for whatever judges the day. *Overrule by:* `IntakeAmount`.
+- **The goal weight is the snapshot's existing `target_body_weight_kg`**, the
+  same number Body composition shows as the weight target. *Overrule by:* a
+  separate column, if the two should ever differ.
+- **Calories stay as worked out when the goal was saved.** Only the
+  per-kilogram targets follow weigh-ins, from the day after each one. *Overrule
+  by:* `TargetReader.targets`.
+- **A performance goal counts both sides**, like maintaining. The owner named
+  only the other three. *Overrule by:* `GoalKind.calorieDirection`.
+- **A raise goes on top of the person's own calorie number too**, because the
+  training needs the same carbs either way; their own smaller carb number stops
+  it. *Overrule by:* `DietCalculator.targets`.
+- **Changing a goal also changes a diet waiting for tomorrow**, and leaves it
+  waiting. Choosing a diet today replaces the one waiting. *Overrule by:*
+  `TargetPlanner.change`.
+- **The commit step asks about own carbs, protein and fat, not own calories.** A
+  diet never sets calories, so there is nothing of its own to put in their
+  place. Stopping a diet drops the three and records it. *Overrule by:*
+  `TargetPlanner.ownTargets(against:)`.
+- **A fast day's food is counted from Maghrib to Fajr**, so suhoor belongs to
+  the fast it closes and no meal counts twice. *Overrule by:* `DayIntakeReader`.
+- **Own calories must be 500 to 10,000**, own grams up to 2,000, a weight 25 to
+  350 kg: limits against typing mistakes, not advice. A minimum age is still
+  open with the lawyer. *Overrule by:* `GoalEditorView`, `OwnTargetsView`.
+- **Goal and diet sits in Settings, under Profile, and is linked from
+  Nutrition.** *Overrule by:* `SettingsView`, `NutritionQuickEntryView`.
+- **The registration gate named above is not built anywhere**, so the calorie
+  target is not locked behind it either. *Overrule by:* building the gate.
+- **The DASH answer about sodium was changed.** The draft said Almanac tracks
+  it; the food data has no sodium. *Overrule by:* adding sodium to the food
+  bundle.
+
+### The Nutrition ring's limits (2026-12-27)
+
+The owner decided that each person sets the limits, with no ring until they do.
+**None of the build calls below has been confirmed.**
+
+- **Too much is judged at any hour; everything else waits for the end of the
+  day.** Before 04:00, or the end of a fast day's night, the ring shows "Day
+  still open" unless something is already over its limit or a minimum is already
+  reached. So a day with calories to stay under can only turn golden once it is
+  over. *Overrule by:* `NutritionRingReader.verdict`.
+- **A food without a number for a value stops that value being judged**, unless
+  what is known is already over the limit. The value says "Not enough data" and
+  is left out; the other values still decide the ring. Many foods have no fiber
+  figure, so counting fiber as zero would fail most days. *Overrule by:*
+  `NutritionRingReader.verdict` and `worst(of:)`.
+- **A missing fiber figure is never held against net carbs.** Too much is judged
+  on the least they can be, and a limit is kept if even the most they can be
+  keeps it. Between the two the value says "Not enough data". *Overrule by:*
+  `NutritionRingReader.verdict`.
+- **Limits are one pair for all five values**, between 0 and 100 percent, off
+  larger than hit. *Overrule by:* columns per value in `nutrition_ring_limits`.
+- **New limits count from today**, for all of today. Days before the first
+  setting have no ring. *Overrule by:* `NutritionRingLimitsView.save`.
+- **Nutrition is left out of a golden day only while there are no limits.** With
+  limits but no goal, or nothing logged, the day is not golden, as before.
+  *Overrule by:* `ActivityRingDay.isGolden`.
+- **A fast day's ring counts food from Maghrib to Fajr**, like the targets, so
+  suhoor shows on the day of the fast. Hydration still uses the 04:00 day.
+  *Overrule by:* `DayIntakeReader`.

@@ -220,6 +220,7 @@ struct NotificationSettingsView: View {
         case .prayer: return String(localized: "Prayer times")
         case .shiftPattern: return String(localized: "Shift pattern ends")
         case .nightRun: return String(localized: "Long run of nights")
+        case .circumference: return String(localized: "Measure again")
         }
     }
 
@@ -239,6 +240,7 @@ struct NotificationSettingsView: View {
         case .prayer: return String(localized: "At each prayer you choose in Prayer. Maghrib on a fast day is the iftar reminder.")
         case .shiftPattern: return String(localized: "The evening before a saved pattern's week or month ends. With it off, the pattern you set as next starts by itself.")
         case .nightRun: return String(localized: "The evening before, and on the night, a run of night shifts passes its run length.")
+        case .circumference: return String(localized: "Three months after your last body measurement, once.")
         }
     }
 }
