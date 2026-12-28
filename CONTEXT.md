@@ -1608,3 +1608,24 @@ one retry for any screen test still applies.
   record. `docs/features/digestion-advisory-review.md` stays the reference, and
   nothing in the app changes until a signed record exists. *Overrule by:* that
   file's "Approval record".
+
+### The re-score and the build on the owner's iPhone (2026-12-28)
+
+**Confirmed by the owner:** copy the phone's data to the iMac as the backup, test
+the upgrade on a copy, install if it passes; and delete the test copies after.
+
+- **1,159 counts from the run on `master` itself** (52211193091, green on its
+  first try). The Body & Wellness points rest on a written record, as the rule
+  says. *Overrule by:* the 2026-12-28 table in `docs/implementation-status.md`.
+- **A build that cannot reach the shared folder is never installed.** Profiles
+  made by `xcodebuild -allowProvisioningUpdates` listed no App Group, and
+  `REGISTER_APP_GROUPS=YES` did not change that; ticking the group under Signing
+  & Capabilities in Xcode did, for the app and the widget. Without it the app
+  falls back to an empty database and the records look lost. *Overrule by:*
+  `Native/Almanac/AppGroupDatabase.swift`.
+- **Xcode writes the team ID into `project.pbxproj` when that is done**, so it is
+  done in a worktree nothing is committed from. *Overrule by:* setting the team
+  in an untracked `.xcconfig`.
+- **The first-opening freeze does not take points away.** No rule in the table
+  names it, and the data arrived whole. *Overrule by:* "The rules" in
+  `docs/implementation-status.md`, 2026-12-27.

@@ -1,5 +1,6 @@
 # Almanac implementation status
-Updated 2026-12-28 (latest): the recovery-day screen test has no retry of its own any more, by the owner's choice (branch `claude/recovery-day-no-retry`). `docs/device-checklist.md` now has steps for all seven iPhone checks: four had none, and the older three named a button that has changed and left out the email and the passphrase a backup needs. The clinician's review document is written and with the owner. Ran on an iOS 26.3 simulator: the test, five times in a row, 0 failures, each switch move made with one tap. **UNRUN:** the full screen tests on this change (GitHub runs them), every iPhone check, the clinician's review; not re-scored.
+Updated 2026-12-28 (latest): **re-scored, 1,130 → 1,159 of 1,200 (96.6 %)**, on the full run of `master` at `e0ec68a` (52211193091, green), and the latest build is on the owner's iPhone with the old data in it (branch `claude/rescore-2026-12-28`, on top of the recovery-day change); see the two sections of 2026-12-28 below. The first opening was force-closed once by iOS while it caught up on sleep; the fix is a task of its own. **UNRUN:** the seven iPhone checks, the clinician's, a lawyer's and a native Arabic reader's reviews.
+Updated 2026-12-28: the recovery-day screen test has no retry of its own any more, by the owner's choice (branch `claude/recovery-day-no-retry`). `docs/device-checklist.md` now has steps for all seven iPhone checks: four had none, and the older three named a button that has changed and left out the email and the passphrase a backup needs. The clinician's review document is written and with the owner. Ran on an iOS 26.3 simulator: the test, five times in a row, 0 failures, each switch move made with one tap. **UNRUN:** the full screen tests on this change (GitHub runs them), every iPhone check, the clinician's review; not re-scored.
 Updated 2026-12-27 (latest): five faults found in review are fixed (#45 and #47), each with a test that failed first: net carbs stated without a fiber figure were unknown (about 1,340 foods); a workout before Fajr on a fast's night counted for the next day; a value typed on the figure after side tracking was switched stayed behind an older reading; a workout imported and then logged by hand counted twice in the training level; a skipped exercise stopped the heart rate estimate. On this iMac, on #39 to #49 together: 1,525 Swift Testing tests and 458 XCTests, 0 failures, 0 skipped (the food test ran on the shipped database). The 40 screen tests nearest the fixes passed here too (iOS 26.3: body figure, circumference, diet, nutrition ring, insights, training history, privacy, attributions). **UNRUN** when written: the full screen tests on #45 to #49, which GitHub runs. Not re-scored.
 Updated 2026-12-27: the ring limits' screen test failed on GitHub on both tries (run 52101977426, PR #42 at `dd190e7`, 149 tests run, the other 148 passed): "the field holds 4010, not 40". The test tapped a field it was still editing, the cursor ended in front of the old "10", and the deletes removed nothing. It is the test's typing; nothing wrong is saved. With the cursor put in front on purpose on this iMac, the old steps gave "4010" and the new ones "40", twice each. The helper now selects the old text first and does not tap a field that is being edited (PR #43, test file only; its checks are unchanged). **Not shown:** why the old steps passed here (iOS 26.3) and failed there (iOS 26.5). **UNRUN** when written: the new version on GitHub.
 Updated 2026-12-27: PRs #30, #37, #26 and #38 are on `master` (a2f45d7, the same tree as the tested #38 head; 144 of 144 screen tests in each of its two full runs). #39 to #49 are in one line, each containing the one before. On this iMac, on all eleven together: 1,520 Swift Testing tests and 458 XCTests, 0 failures, 1 skipped; the app and widget compile; no string is without Arabic. On #39 to #44 together: the four screen tests of the Diet Profile, the ring limits and the baseline labels pass. The skipped test (`NutritionRealBundleTests`, which needs `ALMANAC_NUTRITION_BUNDLE`) was then run on the database the app ships and failed on two counts, 20,006 foods and 114,708 values. A row-by-row comparison with `master` showed exactly the 15 new dishes with six values each and nothing removed, so the counts are now 20,021 and 114,798 and it passes. **UNRUN**: the full screen-test suite on #45 to #49 together; the same test on a database freshly rebuilt from the full source datasets. Not re-scored.
@@ -75,6 +76,64 @@ Quick Log are also live.
 The canonical product requirements are now `docs/brd-v1_6.md`. The v1.5
 Monthly Achievement Calendar is superseded by the v1.6 Activity Rings Calendar
 and is not a current implementation target.
+
+## 2026-12-28 — #39 to #49 on `master`; re-score
+
+**Outcome.** The tracker moves from 1,130 to **1,159 of 1,200 (96.6 %)**. All 29
+points come from work now on `master` whose tests passed there, in run
+52211193091 at `e0ec68a`: 1,523 Swift Testing tests and 457 XCTests with 0
+failures and 1 skipped (`NutritionRealBundleTests`, which needs a database the
+runner does not have), and 149 of 149 screen tests with 0 failures and no
+retries, plus the Arabic pass.
+
+| # | Phase | Was | Now | The tests that passed on `master` |
+|---|---|---:|---:|---|
+| 1 | Foundation | 100 | 100 | |
+| 2 | Readiness | 98 | 98 | The retry is removed in #50, which is not on `master` yet |
+| 3 | Hydration & Caffeine | 92 | 92 | |
+| 4 | Training | 98 | 100 | `WorkoutCaloriesTests` |
+| 5 | Nutrition | 96 | 100 | `DietProfileTests`, `DietProfileUITests`; `NutritionRingTests`, `NutritionRingUITests` |
+| 6 | Fasting & Prayer | 96 | 96 | |
+| 7 | Body & Wellness | 95 | 100 | A record, not code: the BRD and the tech spec say photos are removed. The alternative they name is tested by `BodyFigureUITests` |
+| 8 | Regional Food Data | 87 | 100 | `NutritionBundleImportTests.testThirtyRegionalDishesShipAndTheSecondFifteenAreSearchable` |
+| 9 | Digestion & Urination | 95 | 95 | |
+| 10 | Insights | 95 | 100 | `CalorieBadgeTests` |
+| 11 | Notifications | 93 | 93 | |
+| 12 | Migration & Completion | 85 | 85 | |
+| | **Total** | **1,130** | **1,159** | 1,159 ÷ 1,200 = 96.6 % |
+
+The 41 points left: 34 on the owner's iPhone, 5 for the clinician's review, 2 for
+the recovery-day tap.
+
+**UNRUN:** every iPhone check; a clinician's, a lawyer's and a native Arabic
+reader's review; the second full run of each of #45 to #48, cancelled when #49
+was merged.
+
+## 2026-12-28 — The latest build on the owner's iPhone
+
+A Release build of `master` at `e0ec68a` was installed over the build of 20
+November. That build had expired on 27 November, so Almanac could not make its
+own backup first. With the owner's agreement:
+
+- **Backup:** the shared database was copied off the phone to a private folder
+  outside the repository, with its checksums.
+- **Upgrade rehearsed on a second copy** with the app's own migrations and food
+  installers: 70 → 75, integrity check ok, no foreign key faults, and every
+  personal table identical row for row. What differed was the food reference, the
+  migration list, one new notification rule, and the workouts sync marker that
+  Migration 075 clears on purpose. The test copies are deleted.
+- **On the phone:** the install went through, the owner opened the app and
+  confirmed that past sleep, water and workouts are all there.
+- **Found:** iOS force-closed the first opening after 19 seconds (0x8BADF00D, it
+  did not stop within 5 s of being told to). The main screen was waiting for the
+  database while several weeks of sleep were imported in one transaction, and
+  each night re-reads every readiness cycle: 10 nights took 22.9 s in a debug
+  build on the iMac. It reopened and kept running. Being fixed as its own task.
+- **Not explained for certain:** the database grew more on the phone (to 152 MB)
+  than in the rehearsal (109 MB). Most likely it is the first import of energy
+  and body readings, which the November build had never synced.
+
+This build stops opening on 4 January 2027 (free Apple account, 7 days).
 
 ## 2026-12-27 — Scoring rules for the last 70 points; re-score
 
