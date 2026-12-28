@@ -351,6 +351,14 @@ final class AttributionsUITests: XCTestCase {
                       "Backup & restore did not open from Settings")
     }
 
+    /// Settings → About names the studio behind the app (owner, 2026-12-28).
+    func testAboutNamesTheStudio() {
+        openSettings()
+        let credit = app.staticTexts["settings-studio-credit"]
+        XCTAssertTrue(app.reveal(credit), "About does not name the studio")
+        XCTAssertEqual(credit.label, "Almanac, by Madar Studio")
+    }
+
     /// Re-tapping the tab that is showing pops it to its root, including a
     /// screen pushed by a plain link that no coordinator path holds.
     func testRetappingSettingsReturnsToItsRoot() {

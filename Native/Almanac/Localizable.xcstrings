@@ -14101,6 +14101,16 @@
         }
       }
     },
+    "Almanac, by Madar Studio": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تطبيق Almanac من استوديو مدار"
+          }
+        }
+      }
+    },
     "Almanac · a private record": {
       "localizations": {
         "ar": {
