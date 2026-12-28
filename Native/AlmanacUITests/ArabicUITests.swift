@@ -41,6 +41,19 @@ final class ArabicUITests: XCTestCase {
                       + "\(app.navigationBars.allElementsBoundByIndex.map(\.identifier))")
     }
 
+    /// The studio's name in Settings → About is Arabic too, not only the words
+    /// around it. The line has to start with an Arabic word: starting with
+    /// "Almanac" laid it out left to right, so it read "from Madar Studio
+    /// Almanac" (seen in the simulator, 2026-12-28).
+    func testAboutNamesTheStudioInArabic() {
+        let app = XCUIApplication()
+        app.launchArguments += ["-AppleLanguages", "(ar)", "-AppleLocale", "ar_SA"]
+        openSettingsRoot(app)
+        let credit = app.staticTexts["settings-studio-credit"]
+        XCTAssertTrue(app.reveal(credit), "About does not name the studio")
+        XCTAssertEqual(credit.label, "تطبيق Almanac من استوديو مدار")
+    }
+
     /// An exercise's type on a Training row is written by AlmanacCore, not
     /// spelled out from the stored English value. "Calves-SMR" is a foam-rolling
     /// exercise (type `release`), which has no numbers, so its row on today says

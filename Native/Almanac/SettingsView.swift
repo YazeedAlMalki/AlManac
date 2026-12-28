@@ -118,7 +118,7 @@ struct SettingsView: View {
                 }
                 .accessibilityIdentifier("notification-settings-link")
             }
-            Section("About") {
+            Section {
                 NavigationLink("Data Sources & Licenses") {
                     AttributionsView(db: labModel.db)
                 }
@@ -126,6 +126,11 @@ struct SettingsView: View {
                     PrivacyNoticeView()
                 }
                 .accessibilityIdentifier("settings-privacy")
+            } header: {
+                Text("About")
+            } footer: {
+                Text("Almanac, by Madar Studio")
+                    .accessibilityIdentifier("settings-studio-credit")
             }
             Section("Health") {
                 Toggle("Track left/right arms, forearms and thighs", isOn: Binding(
