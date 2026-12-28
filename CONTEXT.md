@@ -403,11 +403,14 @@ main thread. **None of the choices below has been confirmed.**
   than one per pass handed through five stores, which would leave those stores
   unsafe to share between threads. Only the stores in the sleep pass use it;
   the others still build one per date. *Overrule by:* `StoredInstant`.
-- **The baseline row is still saved on the main thread, but no longer waits.** It
-  updates in place without a transaction, so a sync cannot hold it up. Moving it
-  to another thread was considered and refused: every store shares one
-  connection, and an insert from another thread between a store's insert and its
-  `last_insert_rowid()` gives that store the wrong row's id. Measured on this
+- **The baseline row is still saved on the main thread, but replacing it no longer
+  waits.** It updates in place without a transaction, so a sync cannot hold it
+  up. The first save of each baseline type inserts, and that one still waits for
+  the sync page in progress. Every store shares one connection, and an insert
+  from another thread between a store's insert and its `last_insert_rowid()`
+  gives that store the wrong row's id (found in review of PR #53, where the first
+  version inserted without waiting). Moving the save to another thread was
+  refused for the same reason. Measured on this
   iMac with a sync writing beside it, `createCycle` got a wrong id 5 times in
   1,475. **That fault is older than this change and is not fixed here**; any
   sync can already cause it. *Overrule by:* `ReadinessBaselineStore.save`, once

@@ -30,12 +30,16 @@ public struct StoredReadinessBaseline: Sendable, Hashable, Identifiable {
 /// migration, and a migration that only exists to make an upsert tidier is not
 /// worth a schema change. A reader never sees a window with no row.
 ///
-/// **Deliberately no `transaction`.** `ReadinessModel.refresh()` saves on the
-/// main thread, and `Database.transaction` waits for whichever thread holds it:
-/// it was the call iOS found the app frozen in while a sync caught up on weeks
-/// of sleep (0x8BADF00D, 2026-12-28). Two plain statements never wait for
-/// a transaction. If one lands inside a sync page that then fails, it is undone
-/// with the page, and the next refresh writes it again.
+/// **Updating deliberately takes no `transaction`.** `ReadinessModel.refresh()`
+/// saves on the main thread, and `Database.transaction` waits for whichever
+/// thread holds it: it was the call iOS found the app frozen in while a sync
+/// caught up on weeks of sleep (0x8BADF00D, 2026-12-28). If the update lands
+/// inside a sync page that then fails, it is undone with the page, and the next
+/// refresh writes it again.
+///
+/// **A type's first save does take one**, and can wait for one sync page. It
+/// inserts, and an insert landing between a sync's own insert and its
+/// `last_insert_rowid()` would hand the sync this row's id.
 ///
 /// **Deliberately not read back by the scoring path.** The service computes
 /// from the same stores the row summarises, so reading the row back would mean
@@ -101,13 +105,21 @@ public struct ReadinessBaselineStore: @unchecked Sendable {
         """, values + key)
         // Asked of the table rather than of the UPDATE's change count, which
         // belongs to the connection and may already be another thread's.
-        try db.run("""
-        INSERT INTO readiness_baseline
-            (validDayCount, rollingWindowDays, avgSleepDurationMin, avgRHR, avgHRV, avgSoreness, avgMood,
-             windowStartDate, windowEndDate, formulaVersion, updatedAt, baselineType, shiftType)
-        SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
-        WHERE NOT EXISTS (SELECT 1 FROM readiness_baseline WHERE baselineType = ? AND shiftType IS ?);
-        """, values + key + key)
+        guard try db.query("""
+        SELECT 1 AS found FROM readiness_baseline WHERE baselineType = ? AND shiftType IS ? LIMIT 1;
+        """, key).isEmpty else { return }
+
+        // An insert moves the connection's `last_insert_rowid()`, which a sync on
+        // another thread may be about to read for a row of its own.
+        try db.transaction {
+            try db.run("""
+            INSERT INTO readiness_baseline
+                (validDayCount, rollingWindowDays, avgSleepDurationMin, avgRHR, avgHRV, avgSoreness, avgMood,
+                 windowStartDate, windowEndDate, formulaVersion, updatedAt, baselineType, shiftType)
+            SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+            WHERE NOT EXISTS (SELECT 1 FROM readiness_baseline WHERE baselineType = ? AND shiftType IS ?);
+            """, values + key + key)
+        }
     }
 
     /// The stored row for one baseline type, newest write wins if a caller ever

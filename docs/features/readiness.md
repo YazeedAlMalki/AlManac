@@ -360,9 +360,11 @@ record, not a cache. A stale baseline is worse than a recomputed one.
 
 The table has no unique constraint on `(baselineType, shiftType)`, so `save`
 updates the row and inserts one only when there is none, rather than an
-`ON CONFLICT` upsert. It deliberately opens no transaction: the dashboard saves
-on the main thread, and a transaction there waits for any sync page in progress
-(see `CONTEXT.md`, "The freeze after weeks away").
+`ON CONFLICT` upsert. The update deliberately opens no transaction: the dashboard
+saves on the main thread, and a transaction there waits for any sync page in
+progress. The insert does open one, so that it cannot come between a sync's
+insert and the id it reads back (see `CONTEXT.md`, "The freeze after weeks
+away").
 
 ## Not built, and why
 
