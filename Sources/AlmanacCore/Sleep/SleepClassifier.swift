@@ -165,7 +165,10 @@ public enum SleepClassifier {
             return PrimaryDecision(primaryIndex: i, rule: .userCorrection)
         }
 
-        let onDay = episodes.indices.filter {
+        // Only the two shift rules read this, and it is calendar work for every
+        // episode handed in: without a shift, a sync over a long record would do
+        // it once per night for nothing.
+        let onDay = shift == nil ? [] : episodes.indices.filter {
             timeModel.logicalDay(episodes[$0].end) == anchor
         }
 

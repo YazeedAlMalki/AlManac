@@ -39,8 +39,8 @@ public struct HealthSampleStore: HealthSampleWriting, TimelineProviding, @unchec
         self.zone = zone
     }
 
-    private var nowText: String { ISO8601DateFormatter().string(from: clock.now) }
-    private func iso(_ date: Date) -> String { ISO8601DateFormatter().string(from: date) }
+    private var nowText: String { StoredInstant.text(clock.now) }
+    private func iso(_ date: Date) -> String { StoredInstant.text(date) }
 
     @discardableResult
     public func apply(_ changeSet: HealthChangeSet, in db: Database) throws -> HealthApplyCounts {

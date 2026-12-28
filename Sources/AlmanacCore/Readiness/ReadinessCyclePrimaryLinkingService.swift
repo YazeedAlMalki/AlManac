@@ -106,8 +106,7 @@ public struct ReadinessCyclePrimaryLinkingService: @unchecked Sendable {
     /// case for a non-primary episode being retired.
     @discardableResult
     public func detachEpisodeBeforeDeletion(episodeId: Int64) throws -> Int64? {
-        guard let cycle = try cycleStore.allCycles().first(where: { $0.primarySleepEpisodeId == episodeId })
-        else { return nil }
+        guard let cycle = try cycleStore.cycles(claiming: episodeId).first else { return nil }
         try linkingService.unlinkLogsFromCycle(cycleId: cycle.id)
         try cycleStore.clearToBare(id: cycle.id)
         try recordStore.deleteRecord(cycleId: cycle.id)
@@ -136,10 +135,10 @@ public struct ReadinessCyclePrimaryLinkingService: @unchecked Sendable {
         // a stale boundary forever, since nothing else ever revisits it.
         // Clear the old row back to bare (same shape `ensureCycle` leaves
         // before classification ever runs) and fix whichever cycle used to
-        // close against it, before `others` below is treated as ground truth.
-        if let orphan = try cycleStore.allCycles().first(where: {
-            $0.primarySleepEpisodeId == episode.id && $0.anchorDate != anchorDate
-        }), let orphanStart = orphan.cycleStartTimestamp {
+        // close against it, before the neighbor queries below are treated as
+        // ground truth.
+        if let orphan = try cycleStore.cycles(claiming: episode.id)
+            .first(where: { $0.anchorDate != anchorDate }), let orphanStart = orphan.cycleStartTimestamp {
             try linkingService.unlinkLogsFromCycle(cycleId: orphan.id)
             try cycleStore.clearToBare(id: orphan.id)
             // The orphan's own score, if any, was computed against this
@@ -147,15 +146,10 @@ public struct ReadinessCyclePrimaryLinkingService: @unchecked Sendable {
             // valid now that the episode has moved elsewhere.
             try recordStore.deleteRecord(cycleId: orphan.id)
 
-            let remaining = try cycleStore.allCycles().filter { $0.id != orphan.id }
-            if let formerPredecessor = remaining
-                .filter({ ($0.cycleStartTimestamp ?? .distantFuture) < orphanStart })
-                .max(by: { ($0.cycleStartTimestamp ?? .distantPast) < ($1.cycleStartTimestamp ?? .distantPast) }),
+            // The orphan has no start any more, so neither query can find it.
+            if let formerPredecessor = try cycleStore.lastCycle(startingBefore: orphanStart),
                let predecessorStart = formerPredecessor.cycleStartTimestamp {
-                let newSuccessor = remaining
-                    .filter { $0.id != formerPredecessor.id }
-                    .filter { ($0.cycleStartTimestamp ?? .distantPast) > predecessorStart }
-                    .min(by: { ($0.cycleStartTimestamp ?? .distantFuture) < ($1.cycleStartTimestamp ?? .distantFuture) })
+                let newSuccessor = try cycleStore.firstCycle(startingAfter: predecessorStart)
                 try cycleStore.closeCycle(id: formerPredecessor.id, cycleEndTimestamp: newSuccessor?.cycleStartTimestamp)
                 try linkingService.relinkLogsToReadinessCycle(cycleId: formerPredecessor.id,
                                                                cycleStartTimestamp: predecessorStart,
@@ -176,8 +170,8 @@ public struct ReadinessCyclePrimaryLinkingService: @unchecked Sendable {
                                                   circadianContextId: circadianContextId)
         }
 
-        // This cycle's true chronological neighbors, re-derived fresh from
-        // every OTHER cycle's own `cycleStartTimestamp` rather than assumed
+        // This cycle's true chronological neighbors, looked up fresh by the
+        // other cycles' own `cycleStartTimestamp` rather than assumed
         // from "whichever cycle happens to be open" — that assumption is
         // what let out-of-order backfill (processing an earlier night after
         // a later one already exists) and reach-back corrections (moving
@@ -186,13 +180,10 @@ public struct ReadinessCyclePrimaryLinkingService: @unchecked Sendable {
         // boundaries before. Bare cycles with no `cycleStartTimestamp` yet
         // (`ensureCycle`, primary sleep not classified) sort as neither a
         // predecessor nor a successor of anything, since their true
-        // position in time isn't known yet.
-        let others = try cycleStore.allCycles().filter { $0.id != cycleId }
-
+        // position in time isn't known yet. This cycle starts exactly at
+        // `wake`, so neither side can find the cycle itself.
         var closedPreviousCycleId: Int64? = nil
-        if let predecessor = others
-            .filter({ ($0.cycleStartTimestamp ?? .distantFuture) < wake })
-            .max(by: { ($0.cycleStartTimestamp ?? .distantPast) < ($1.cycleStartTimestamp ?? .distantPast) }) {
+        if let predecessor = try cycleStore.lastCycle(startingBefore: wake) {
             try cycleStore.closeCycle(id: predecessor.id, cycleEndTimestamp: wake)
             if let predecessorStart = predecessor.cycleStartTimestamp {
                 try linkingService.relinkLogsToReadinessCycle(cycleId: predecessor.id,
@@ -207,9 +198,7 @@ public struct ReadinessCyclePrimaryLinkingService: @unchecked Sendable {
         // successor exists, so a correction that removes what used to be
         // this cycle's successor correctly reopens it again rather than
         // leaving a stale end behind.
-        let successor = others
-            .filter({ ($0.cycleStartTimestamp ?? .distantPast) > wake })
-            .min(by: { ($0.cycleStartTimestamp ?? .distantFuture) < ($1.cycleStartTimestamp ?? .distantFuture) })
+        let successor = try cycleStore.firstCycle(startingAfter: wake)
         try cycleStore.closeCycle(id: cycleId, cycleEndTimestamp: successor?.cycleStartTimestamp)
         try linkingService.relinkLogsToReadinessCycle(cycleId: cycleId, cycleStartTimestamp: wake,
                                                        cycleEndTimestamp: successor?.cycleStartTimestamp)

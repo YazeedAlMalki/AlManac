@@ -87,7 +87,7 @@ public struct SleepEpisodeHealthBridge: HealthSampleWriting, @unchecked Sendable
     /// which logical days a withdrawal touches; the stage rows themselves are
     /// read by `SleepStageSampleStore`, which owns that parsing.
     private func parse(_ text: String) -> Date? {
-        ISO8601DateFormatter().date(from: text)
+        StoredInstant.date(text)
     }
 
     /// Re-runs §8.1–§8.3 for each touched day and writes the episodes belonging
@@ -108,13 +108,11 @@ public struct SleepEpisodeHealthBridge: HealthSampleWriting, @unchecked Sendable
     /// enough at that size; if it ever shows up, narrow the load to the primary's
     /// 26-hour window per day.
     ///
-    /// ponytail: `primaryLinking.linkPrimaryEpisode` below runs once per day
-    /// that resolves a primary, and `ReadinessCyclePrimaryLinkingService.link`
-    /// scans every existing cycle to find chronological neighbours — fine for
-    /// one new night, O(days²) across a ~1,000-day first-time backfill. Narrow
-    /// it (e.g. skip the call when the day's primary episode id is unchanged
-    /// from what is already stored) only if a first HealthKit connect is
-    /// measured to be slow.
+    /// **All of this runs inside the sync's transaction**, so anything here that
+    /// costs (nights touched) x (nights on record) freezes whoever waits for
+    /// that transaction. Linking used to read every cycle for every night, and
+    /// after five weeks away iOS closed the app for it (2026-12-28). Look things
+    /// up per night, or work them out once per pass as `wakeDays` is.
     private func reclassify(_ touched: Set<LogicalDay>, in db: Database) throws {
         guard !touched.isEmpty else { return }
         var days = touched
@@ -125,6 +123,8 @@ public struct SleepEpisodeHealthBridge: HealthSampleWriting, @unchecked Sendable
         let grouped = SleepClassifier.groupIntoEpisodes(try stageSamples.allLiveSamples())
         guard !grouped.isEmpty else { return }
 
+        let wakeDays = grouped.map { timeModel.logicalDay($0.end) }
+
         for day in days.sorted() {
             let decision = SleepClassifier.determinePrimary(
                 episodes: grouped, anchor: day, timeModel: timeModel)
@@ -132,7 +132,7 @@ public struct SleepEpisodeHealthBridge: HealthSampleWriting, @unchecked Sendable
             // Only episodes waking on this day are written, and only from this
             // day's own selection — an episode is persisted once, by the day it
             // belongs to, so a neighbouring day's window cannot retype it.
-            let mine = typed.filter { timeModel.logicalDay($0.end) == day }
+            let mine = zip(typed, wakeDays).filter { $0.1 == day }.map(\.0)
             for episode in mine {
                 let id = try episodes.upsert(episode,
                                               timezoneOffset: zone.offsetMinutes ?? 0,

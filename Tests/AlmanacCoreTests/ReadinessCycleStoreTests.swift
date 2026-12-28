@@ -170,4 +170,48 @@ struct ReadinessCycleStoreTests {
         #expect(all.count == 2)
         #expect(Set(all.map(\.anchorDate)) == ["2026-09-16", "2026-09-17"])
     }
+
+    /// The linking service finds a wake's neighbours with these two queries.
+    /// Checked against the plain reading of every cycle they replaced, with
+    /// bare rows (no start, so no place in time), two cycles on one instant
+    /// (the lower id wins), and instants before, on and after every start.
+    @Test("The nearest cycle either side of an instant is the one a full scan finds")
+    func nearestCyclesMatchAFullScan() throws {
+        let store = ReadinessCycleStore(db: db)
+        let base = Date(timeIntervalSince1970: 1_772_000_000)
+        // Out of order on purpose: ids must not stand in for time.
+        for (n, hours) in [48, 0, 24, 24, 96, 72, 72].enumerated() {
+            _ = try store.createCycle(anchorDate: "2026-03-0\(n + 1)",
+                                      cycleStartTimestamp: base.addingTimeInterval(Double(hours) * 3600))
+        }
+        _ = try store.createCycle(anchorDate: "2026-03-08")
+        let all = try store.allCycles()
+
+        for hours in stride(from: -12, through: 108, by: 12) {
+            let instant = base.addingTimeInterval(Double(hours) * 3600)
+            let before = all.filter { $0.cycleStartTimestamp.map { $0 < instant } ?? false }
+                .max { $0.cycleStartTimestamp! < $1.cycleStartTimestamp! }
+            let after = all.filter { $0.cycleStartTimestamp.map { $0 > instant } ?? false }
+                .min { $0.cycleStartTimestamp! < $1.cycleStartTimestamp! }
+
+            #expect(try store.lastCycle(startingBefore: instant) == before, "before hour \(hours)")
+            #expect(try store.firstCycle(startingAfter: instant) == after, "after hour \(hours)")
+        }
+    }
+
+    @Test("cycles(claiming:) returns only the cycles holding that episode, oldest row first")
+    func cyclesClaimingAnEpisode() throws {
+        let store = ReadinessCycleStore(db: db)
+        let wake = Date(timeIntervalSince1970: 1_772_000_000)
+        let episodes = SleepEpisodeStore(db: db)
+        let mine = try episodes.upsertManualWake(wakeTime: wake, logicalDay: "2026-03-01")
+        let other = try episodes.upsertManualWake(wakeTime: wake, logicalDay: "2026-03-02")
+        let first = try store.createCycle(anchorDate: "2026-03-02", primarySleepEpisodeId: mine)
+        _ = try store.createCycle(anchorDate: "2026-03-03", primarySleepEpisodeId: other)
+        _ = try store.createCycle(anchorDate: "2026-03-04")
+        let second = try store.createCycle(anchorDate: "2026-03-01", primarySleepEpisodeId: mine)
+
+        #expect(try store.cycles(claiming: mine).map(\.id) == [first, second])
+        #expect(try store.cycles(claiming: 9_999).isEmpty)
+    }
 }
