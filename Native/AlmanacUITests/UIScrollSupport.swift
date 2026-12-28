@@ -430,8 +430,13 @@ extension XCUIElement {
     /// activation point is the label, not the switch — so tapping the element
     /// centre does nothing useful. Both call sites that toggle a setting hit
     /// near `dx: 0.93` for this reason.
+    ///
+    /// Held for 0.2 s, about as long as a finger. `tap()` sends 50 ms, which
+    /// can reach a busy app squeezed to 13–31 ms, and iOS's switch ignores a
+    /// press that short though the touch lands on it: 8 of 142 on iPhone Air,
+    /// against 0 of 90 held for 0.1 s or longer (2026-12-29).
     func tapSwitchControl() {
-        coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+        coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).press(forDuration: 0.2)
     }
 }
 
