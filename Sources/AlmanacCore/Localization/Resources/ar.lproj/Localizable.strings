@@ -718,3 +718,6 @@
 "Date of birth" = "تاريخ الميلاد";
 "Sex (male or female)" = "الجنس (ذكر أو أنثى)";
 "Activity level" = "مستوى النشاط";
+"Workout calories from heart rate" = "سعرات التمرين من نبض القلب";
+"Workout calories from weight, time and effort" = "سعرات التمرين من الوزن والوقت والجهد";
+"What counts as moderate or vigorous effort" = "ما يُعد جهدًا متوسطًا أو شديدًا";

@@ -103,6 +103,14 @@ public enum GeneralAtwater {
         return totalCarbohydrate { Term(published[$0]) }?.total.grams
     }
 
+    /// Available ("net") carbohydrate in grams, as a weight, when the source
+    /// states it itself. It is the least the total can be, and needs no fibre
+    /// figure. Nil for a source that publishes a total only.
+    public static func availableCarbohydrateGrams(from values: [NutrientValue],
+                                                  basis: NutritionBasis) -> Double? {
+        available { id in Term(values.first { $0.basis == basis && $0.nutrientID == id }) }?.weight.grams
+    }
+
     /// Alcohol in grams as `estimate` counts it: absent, unanalysed, trace or
     /// "< x" is zero, because every source's own energy figure counts alcohol
     /// only where it is present.
@@ -115,15 +123,17 @@ public enum GeneralAtwater {
     private static func totalCarbohydrate(_ read: (String) -> Term?)
         -> (total: Term, term: EnergyEstimate.CarbohydrateTerm)? {
         if let total = read("carbohydrate_by_difference") { return (total, .byDifference) }
-        guard let fibre = read("fibre_total_dietary") else { return nil }
-        if let available = read("carbohydrate_available") {
-            return (available + fibre, .availablePlusFibre)
+        guard let fibre = read("fibre_total_dietary"), let (weight, term) = available(read) else { return nil }
+        return (weight + fibre, term)
+    }
+
+    /// Available carbohydrate as a weight, and the term it makes with fibre.
+    private static func available(_ read: (String) -> Term?)
+        -> (weight: Term, term: EnergyEstimate.CarbohydrateTerm)? {
+        if let weight = read("carbohydrate_available") { return (weight, .availablePlusFibre) }
+        return read("carbohydrate_available_monosaccharide").map {
+            ($0.scaled(by: monosaccharideEquivalentsToWeight), .availableMonosaccharidePlusFibre)
         }
-        if let available = read("carbohydrate_available_monosaccharide") {
-            return (available.scaled(by: monosaccharideEquivalentsToWeight) + fibre,
-                    .availableMonosaccharidePlusFibre)
-        }
-        return nil
     }
 
     /// Grams entering the sum, and which nutrients entered it as zero without the

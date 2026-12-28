@@ -26,6 +26,7 @@ struct TrainingSessionReviewView: View {
     @State private var sessionsByDay: [String: [WorkoutSessionEntry]] = [:]
     @State private var boutsBySession: [Int64: [WorkoutBoutEntry]] = [:]
     @State private var templates: [Int64: String] = [:]
+    @State private var calories: [Int64: WorkoutCalories] = [:]
     @State private var period: Period = .thirtyDays
     @State private var editing: WorkoutBoutEntry?
     @State private var error: String?
@@ -84,7 +85,10 @@ struct TrainingSessionReviewView: View {
                 }
                 .accessibilityIdentifier("training-review-period")
             } footer: {
-                Text("Sessions auto-logged from Apple Health are shown but not editable — the watch is the source for those figures.")
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Sessions auto-logged from Apple Health are shown but not editable — the watch is the source for those figures.")
+                    Text("Calories are estimates of what a workout used above rest. They are never added to your calorie target. An effort of 5 or 6 counts as moderate, 7 or more as vigorous. There is no published figure for lighter effort, so none is shown.")
+                }
             }
         }
         .listStyle(.insetGrouped)
@@ -114,6 +118,22 @@ struct TrainingSessionReviewView: View {
                         .font(AlmanacTypography.font(.data).monospacedDigit())
                         .foregroundStyle(AlmanacPalette.textSecondary)
                 }
+            }
+
+            if let estimate = calories[session.id] {
+                Text(caloriesText(estimate))
+                    .font(AlmanacTypography.font(.caption).monospacedDigit())
+                    .foregroundStyle(AlmanacPalette.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("session-calories-\(session.id)")
+            }
+            if session.durationMinutes != nil {
+                Picker("Effort", selection: Binding(get: { session.rpe }, set: { setEffort($0, of: session) })) {
+                    Text("Not specified").tag(Int?.none)
+                    ForEach(1...10, id: \.self) { Text($0, format: .number).tag(Int?.some($0)) }
+                }
+                .font(AlmanacTypography.font(.caption))
+                .accessibilityIdentifier("session-effort-\(session.id)")
             }
 
             if let template = session.prescribedWorkoutId.flatMap({ templates[$0] }) {
@@ -181,6 +201,23 @@ struct TrainingSessionReviewView: View {
         .accessibilityHint(editable ? String(localized: "Opens this bout to correct what was actually done") : String(localized: "Read only"))
     }
 
+    private func caloriesText(_ estimate: WorkoutCalories) -> String {
+        let amount = TargetRow.amount(estimate.kilocalories, of: .calories)
+        switch estimate.source {
+        case .appleHealth: return String(localized: "Estimate: \(amount) active, from Apple Health")
+        case .heartRate: return String(localized: "Estimate: \(amount) active, from your heart rate")
+        case .effort: return String(localized: "Estimate: \(amount) active, from your weight, time and effort")
+        }
+    }
+
+    private func setEffort(_ effort: Int?, of session: WorkoutSessionEntry) {
+        guard let db else { return }
+        do {
+            try WorkoutSessionStore(db: db).setEffort(id: session.id, to: effort)
+            reload()
+        } catch { self.error = error.localizedDescription }
+    }
+
     // MARK: - Labelling
 
     private func sessionTitle(_ session: WorkoutSessionEntry) -> String {
@@ -238,6 +275,10 @@ struct TrainingSessionReviewView: View {
                 bouts[session.id] = try boutStore.bouts(sessionId: session.id)
             }
             boutsBySession = bouts
+            let estimator = WorkoutCalorieEstimator(db: db, timeModel: timeModel)
+            calories = try Dictionary(uniqueKeysWithValues: sessions.compactMap { session in
+                try estimator.calories(for: session).map { (session.id, $0) }
+            })
 
             // Read every template, including discontinued ones, because a past
             // session may name one — `templates()` lists only the live set.
@@ -257,6 +298,7 @@ struct TrainingSessionReviewView: View {
             days = []
             sessionsByDay = [:]
             boutsBySession = [:]
+            calories = [:]
         }
     }
 

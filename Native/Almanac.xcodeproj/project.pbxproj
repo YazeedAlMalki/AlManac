@@ -333,7 +333,7 @@ DC76E9F0C0006E8F919E0C51 = { isa = PBXGroup; children = (1BDBD24583AAF7F81F76B97
                 INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
                 INFOPLIST_KEY_NSHealthShareUsageDescription = "Almanac reads water, steps, resting heart rate, heart rate variability, active and resting energy, weight, body fat, lean body mass, waist circumference, sleep and workouts from Health to keep your records and readiness score up to date.";
                 INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Almanac writes the water, waist circumference and body measurements you log here to Health so those records are available in your other health apps.";
-                 INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Almanac uses your location to calculate local prayer times.";
+                 INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Almanac uses your location to calculate local prayer times and the qibla direction.";
                 INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
                 INFOPLIST_KEY_UILaunchScreen_Generation = YES;
                 INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
@@ -349,7 +349,7 @@ DC76E9F0C0006E8F919E0C51 = { isa = PBXGroup; children = (1BDBD24583AAF7F81F76B97
                 INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
                 INFOPLIST_KEY_NSHealthShareUsageDescription = "Almanac reads water, steps, resting heart rate, heart rate variability, active and resting energy, weight, body fat, lean body mass, waist circumference, sleep and workouts from Health to keep your records and readiness score up to date.";
                 INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Almanac writes the water, waist circumference and body measurements you log here to Health so those records are available in your other health apps.";
-                 INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Almanac uses your location to calculate local prayer times.";
+                 INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Almanac uses your location to calculate local prayer times and the qibla direction.";
                 INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
                 INFOPLIST_KEY_UILaunchScreen_Generation = YES;
                 INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";

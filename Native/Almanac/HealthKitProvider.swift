@@ -175,8 +175,8 @@ final class HealthKitProvider: HealthProvider, HealthWriter, @unchecked Sendable
     /// Maps one HealthKit sample into the platform-neutral shape. Quantity
     /// samples carry a value in the domain's unit; a sleep category sample has no
     /// quantity at all, so its stage travels in `unit` — which is exactly what
-    /// `SleepEpisodeHealthBridge` reads back. A workout carries neither a unit
-    /// nor a value, just its window and its activity.
+    /// `SleepEpisodeHealthBridge` reads back. A workout carries its
+    /// window, its activity, and the active calories recorded with it, if any.
     private static func healthSample(_ sample: HKSample, domain: HealthDomain) -> HealthSample? {
         if let quantity = sample as? HKQuantitySample, let spec = quantities[domain] {
             return HealthSample(externalID: sample.uuid.uuidString, domain: domain,
@@ -193,14 +193,12 @@ final class HealthKitProvider: HealthProvider, HealthWriter, @unchecked Sendable
                                 sourceName: sample.sourceRevision.source.name)
         }
         if let workout = sample as? HKWorkout, domain == .workouts {
-            // Duration comes from the window, so no value is carried. Totals
-            // (energy, distance) are deliberately not mapped: `docs/features/
-            // training.md` records that calorie estimation is blocked on an
-            // unresolved MET/licensing question, and a raw total would invite
-            // exactly the inference that is blocked.
+            // Duration comes from the window. The value is the active calories
+            // the source recorded for this workout, when it recorded any.
+            let kcal = workout.statistics(for: HKQuantityType(.activeEnergyBurned))?.sumQuantity()?.doubleValue(for: .kilocalorie())
             return HealthSample(externalID: workout.uuid.uuidString, domain: .workouts,
                                 start: workout.startDate, end: workout.endDate,
-                                value: nil, unit: nil,
+                                value: kcal, unit: kcal == nil ? nil : "kcal",
                                 sourceName: workout.sourceRevision.source.name,
                                 activity: activityIdentifier(workout.workoutActivityType))
         }

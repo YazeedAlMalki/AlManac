@@ -4,7 +4,7 @@ import Testing
 @Suite("AchievementEngine Tests")
 struct AchievementEngineTests {
 
-    @Test("All thresholds met earns all five badges")
+    @Test("All thresholds met earns every badge")
     func allBadgesMet() {
         let inputs = DailyAchievementInputs(
             steps: 12000, stepsTarget: 10000,
@@ -37,7 +37,7 @@ struct AchievementEngineTests {
             calorieTargetMet: true, macroTargetMet: true, hydrationTargetMet: false,
             isPerfectLog: false
         )
-        #expect(!AchievementEngine.badges(for: inputs).contains(.nutritionTargetsMet))
+        #expect(AchievementEngine.badges(for: inputs) == [.calorieTargetMet], "the calorie target has a badge of its own")
     }
 
     @Test("Steps and high-load badges are independent of each other")

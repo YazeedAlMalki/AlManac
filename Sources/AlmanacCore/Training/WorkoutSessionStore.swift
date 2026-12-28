@@ -60,6 +60,8 @@ public struct WorkoutSessionEntry: Sendable, Hashable, Identifiable {
     /// watch workout, null for the user's own. Distinct from `healthKitUUID`,
     /// which records only that a link exists.
     public let source: String?
+    /// Active calories Apple Health recorded for the linked workout.
+    public let healthActiveKcal: Double?
     /// Which program's day generated this session, and which pass through its
     /// pool this was. Both null on an ad-hoc or HealthKit-derived session.
     public let programDayId: Int64?
@@ -79,6 +81,7 @@ public struct WorkoutSessionEntry: Sendable, Hashable, Identifiable {
                 endTimestamp: String? = nil, durationMinutes: Int? = nil,
                 rpe: Int? = nil, notes: String? = nil, prescribedWorkoutId: Int64? = nil,
                 sessionType: String? = nil, healthKitUUID: String? = nil, source: String? = nil,
+                healthActiveKcal: Double? = nil,
                 programDayId: Int64? = nil, rotationIndex: Int? = nil,
                 readinessAdjusted: Bool = false, deletedAt: String? = nil,
                 createdAt: String = "", updatedAt: String = "") {
@@ -93,6 +96,7 @@ public struct WorkoutSessionEntry: Sendable, Hashable, Identifiable {
         self.sessionType = sessionType
         self.healthKitUUID = healthKitUUID
         self.source = source
+        self.healthActiveKcal = healthActiveKcal
         self.programDayId = programDayId
         self.rotationIndex = rotationIndex
         self.readinessAdjusted = readinessAdjusted
@@ -180,6 +184,14 @@ public struct WorkoutSessionStore: @unchecked Sendable {
             """, [.integer(prescribedWorkoutId), .text(nowText), .integer(id)]) > 0
     }
 
+    /// How hard the workout felt, 1 to 10. Nil takes it away. The person's own on
+    /// every session, imported or not: no source ever writes it.
+    @discardableResult
+    public func setEffort(id: Int64, to effort: Int?) throws -> Bool {
+        try db.run("UPDATE workoutSession SET rpe = ?, updatedAt = ? WHERE id = ? AND deletedAt IS NULL;",
+                   [effort.map { .integer(Int64(min(max($0, 1), 10))) } ?? .null, .text(nowText), .integer(id)]) > 0
+    }
+
     public func updateDate(id: Int64, to date: String) throws -> Bool {
         try db.run("""
             UPDATE workoutSession SET date = ?, updatedAt = ?
@@ -228,6 +240,7 @@ public struct WorkoutSessionStore: @unchecked Sendable {
             notes: row.string("notes"), prescribedWorkoutId: row.int("prescribedWorkoutId"),
             sessionType: row.string("sessionType"),
             healthKitUUID: row.string("healthKitUUID"), source: row.string("source"),
+            healthActiveKcal: row.double("healthActiveKcal"),
             programDayId: row.int("programDayId"),
             rotationIndex: row.int("rotationIndex").map(Int.init),
             readinessAdjusted: row.int("readinessAdjusted") == 1,

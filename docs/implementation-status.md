@@ -1,18 +1,28 @@
 # Almanac implementation status
-Updated 2026-12-27 (latest): a UI test for the 21-day baseline labels (branch `claude/readiness-calibration-label-tests`): "Day X of 21" at ordinary text sizes and "Preliminary · day X of 21" at accessibility sizes name the same day (`ReadinessCalibrationLabelUITests`). The count itself was already pinned in core. Ran: the UI test target type-checks against the simulator SDK. **UNRUN:** the test itself, until GitHub runs the UI suite; not re-scored.
+Updated 2026-12-27 (latest): five faults found in review are fixed (#45 and #47), each with a test that failed first: net carbs stated without a fiber figure were unknown (about 1,340 foods); a workout before Fajr on a fast's night counted for the next day; a value typed on the figure after side tracking was switched stayed behind an older reading; a workout imported and then logged by hand counted twice in the training level; a skipped exercise stopped the heart rate estimate. On this iMac, on #39 to #49 together: 1,525 Swift Testing tests and 458 XCTests, 0 failures, 0 skipped (the food test ran on the shipped database). The 40 screen tests nearest the fixes passed here too (iOS 26.3: body figure, circumference, diet, nutrition ring, insights, training history, privacy, attributions). **UNRUN** when written: the full screen tests on #45 to #49, which GitHub runs. Not re-scored.
+Updated 2026-12-27: the ring limits' screen test failed on GitHub on both tries (run 52101977426, PR #42 at `dd190e7`, 149 tests run, the other 148 passed): "the field holds 4010, not 40". The test tapped a field it was still editing, the cursor ended in front of the old "10", and the deletes removed nothing. It is the test's typing; nothing wrong is saved. With the cursor put in front on purpose on this iMac, the old steps gave "4010" and the new ones "40", twice each. The helper now selects the old text first and does not tap a field that is being edited (PR #43, test file only; its checks are unchanged). **Not shown:** why the old steps passed here (iOS 26.3) and failed there (iOS 26.5). **UNRUN** when written: the new version on GitHub.
+Updated 2026-12-27: PRs #30, #37, #26 and #38 are on `master` (a2f45d7, the same tree as the tested #38 head; 144 of 144 screen tests in each of its two full runs). #39 to #49 are in one line, each containing the one before. On this iMac, on all eleven together: 1,520 Swift Testing tests and 458 XCTests, 0 failures, 1 skipped; the app and widget compile; no string is without Arabic. On #39 to #44 together: the four screen tests of the Diet Profile, the ring limits and the baseline labels pass. The skipped test (`NutritionRealBundleTests`, which needs `ALMANAC_NUTRITION_BUNDLE`) was then run on the database the app ships and failed on two counts, 20,006 foods and 114,708 values. A row-by-row comparison with `master` showed exactly the 15 new dishes with six values each and nothing removed, so the counts are now 20,021 and 114,798 and it passes. **UNRUN**: the full screen-test suite on #45 to #49 together; the same test on a database freshly rebuilt from the full source datasets. Not re-scored.
+Updated 2026-12-27: a UI test for the 21-day baseline labels (branch `claude/readiness-calibration-label-tests`): "Day X of 21" at ordinary text sizes and "Preliminary · day X of 21" at accessibility sizes name the same day (`ReadinessCalibrationLabelUITests`). The count itself was already pinned in core. Ran: the UI test target type-checks against the simulator SDK. **UNRUN:** the test itself, until GitHub runs the UI suite; not re-scored.
 Updated 2026-12-26 (latest): Settings no longer says "Connected." when Apple Health access was refused (branch `fix/health-connected-status`); not re-scored, and not yet run on a device.
 Updated 2026-12-26: body figure (branch `worktree-body-figure`): a figure drawn from circumference readings on any date, two dates compared, estimates for parts not measured, setup, body type questions and a three-month reminder (migration 072); not re-scored, and not yet run on a device.
 Updated 2026-12-25 (latest): training follow-ups (branch `claude/training-organisation`): "Log this exercise" works, an exercise's page follows a new log, plans never done stay out of history; not re-scored, and not yet run on a device.
 Updated 2026-12-24 (latest): training organisation (branch `claude/training-organisation`): one exercise browser by body area, muscle and exercise, with filters and sort, in the library and every exercise picker, and a grouped Training screen; not re-scored, and not yet run on a device.
 
-Updated 2026-12-27 (latest): the nutrition ring limits' screen test had never run; it typed "40" in front of the old "10", and the app rightly kept Save off for 4010 percent. It now deletes from the end of the field and waits for the value. Ran on an iOS 26.3 simulator, from the top branch (#48): passes on a wiped simulator and on a used one. **UNRUN:** this branch's full suite on GitHub, a real iPhone; not re-scored.
+Updated 2026-12-27: the recovery-day tap (task 4). In 38 full UI runs on GitHub since the bottom-bar fix (`6ca04a8`, 3 November), the test's 152 taps all worked first time and its own retry was never used. **Shown:** with the reveal helper from before that fix, the switch comes to rest under the bottom bar (middle at 804 pt, bar from 796) and 24 of 24 taps opened Settings (scratch run 52026537837, both finished runs). **Not shown:** that this caused the two October failures; there the app stayed on Today with the switch at 0. The same silent loss still happens elsewhere: `FastsQuestionUITests` lost its first switch tap in 2 of the 38 runs (51917731436, 52045755182) with the fix in place, and passed on CI's one retry; about 2 in 600 switch taps overall, cause unknown. **UNRUN:** the repeated-tap test with today's helper stopped after one tap, because its log line asked for a navigation bar Today does not have; the third scratch run got no machine. Whether to remove the test's own retry (worth 2 points) is the owner's choice.
+Updated 2026-12-27: the test of the credits page failed once on this iMac. It scrolled to one source and expected the next in view, which depends on how far a swipe goes; it now scrolls to each. The page was right. Ran on an iOS 26.3 simulator, from the top branch (#48): passes. **UNRUN:** this branch's full suite on GitHub, a real iPhone; not re-scored.
+Updated 2026-12-27: the nutrition ring limits' screen test had never run; it typed "40" in front of the old "10", and the app rightly kept Save off for 4010 percent. It now deletes from the end of the field and waits for the value. Ran on an iOS 26.3 simulator, from the top branch (#48): passes on a wiped simulator and on a used one. **UNRUN:** this branch's full suite on GitHub, a real iPhone; not re-scored.
 Updated 2026-12-27: Diet Profile's screen test had never run and stopped in five places; each was the test, and the recordings show the app right each time. It now looks for a row again after scrolling, scrolls back up to the numbers, waits for typed text, and stops any diet an earlier run left, so a retry can pass. Ran on an iOS 26.3 simulator, from the top branch (#48): passes on a wiped simulator and on a used one. **UNRUN:** this branch's full suite on GitHub, a real iPhone; not re-scored.
 Updated 2026-12-27: PR #30's screen tests: five failed on GitHub, on both tries, in all five full runs of #30, #37, #26 and #38 (143 or 149 tests each), and nothing else did. #30 asks before a delete and calls Attributions "Data Sources & Licenses"; four training tests and one Settings test written on `master` knew neither. They now answer the question and look for the new name. The question itself was wrong for an exercise on today: it said the whole session would go. It now names the one exercise. Ran on an iOS 26.3 simulator: the five, and the test that now checks the question, all pass. **UNRUN:** the full suites with the fix (GitHub runs them), a real iPhone; not re-scored.
+Updated 2026-12-27: the privacy notice checked against the code and corrected (branch `claude/privacy-notice`, on top of workout calories), a note in Settings when it changes, and a web page built but not online (`docs/web/privacy.html`). Publisher, contact, minimum age and web address wait on the owner. Ran: 278 core tests on everything the stack touches, 0 failures; the app, widget and UI tests compile with every string in Arabic. **UNRUN:** the full suites (GitHub runs them), a real iPhone, a lawyer's review; not re-scored.
+Updated 2026-12-27: the scoring rules for the last 70 points are written down (owner approved the points) and the tracker re-scored: still 1,130 / 1,200, because nothing built today is on `master` yet; 1,159 once the open pull requests merge.
+Updated 2026-12-27: workout calories (branch `claude/workout-calories`, on top of the badge): one estimate per workout from Apple Health, else heart rate, else weight, time and effort, with its source named (migration 075, `docs/features/training.md`). Effort below 5 shows none, because no usable source gives a figure. Ran: on the branch that puts the privacy notice on this one: 278 core tests on everything the stack touches, 0 failures; the app, widget and UI tests compile with every string in Arabic. **UNRUN:** the full suites (GitHub runs them), a real iPhone with real Health workouts; not re-scored.
+Updated 2026-12-27: the "Calorie target met" badge (branch `claude/calorie-target-badge`, on top of the ring): Insights reads the ring's own verdict, and lists yesterday's badges too, since a target to stay under is only met once the day is over. Ran: on the branch that stacks workout calories and the privacy notice on this one: every badge, ring, diet and insight test passes, and the app, widget and UI tests compile with every string in Arabic. **UNRUN:** the full suites (GitHub runs them), a real iPhone; not re-scored.
 Updated 2026-12-27: the Nutrition ring (branch `claude/nutrition-ring-limits`, on top of the Diet Profile): hit, off or mess from the day's targets, within two percentages the person sets, no ring until then (migration 074). Ran: 93 Swift Testing and 10 XCTest filtered core tests, 0 failures. **UNRUN:** `NutritionRingUITests`, the full suites (GitHub runs them), a real iPhone; not re-scored.
 Updated 2026-12-27: the Diet Profile (branch `claude/diet-profile`, on top of the dishes): a goal, twelve diets or none, the day's targets from them, planned training, net or total carbs, own numbers, history (migration 073, `docs/features/diet-profile.md`). Ran: 61 Swift Testing and 1 XCTest filtered core tests, 0 failures; the app, widget and UI tests compile; 1,476 strings, none without Arabic (new ones are an unreviewed machine draft). **UNRUN:** `DietProfileUITests`, the full suites (GitHub runs them), a real iPhone, a clinician's review of the diet texts; not re-scored.
 Updated 2026-12-27: the food merge map no longer joins an FNDDS food to its only ingredient when their nutrition disagrees (branch `claude/food-merge-state`, on top of the dishes): 19 links removed, so dried shrimp, steamed clams, mussels and 16 others show their own figures. The food database itself is unchanged. Ran: 128 pipeline tests, 0 failures, 6 skipped; the map was rebuilt from the shipped database and every changed row read. **UNRUN:** the core and app tests on this branch (GitHub runs them), a real iPhone; not re-scored.
 Updated 2026-12-27: 30 regional dishes ship (15 new), and the food database is built from a clean commit; pipeline tests 127 run, 6 skipped (they need the full source data); 38 XCTest and 34 Swift Testing food tests pass, one of them only on a second run ("database is locked" while two tests imported the shipped file at once on a loaded Mac: `BEGIN IMMEDIATE` also locks the attached file); the full suites are left to GitHub; not re-scored.
 Updated 2026-12-27: progress photos marked removed, not deferred, in the BRD, the tech spec, body-composition.md and CONTEXT.md, with the body figure named as the alternative; documents only, no code existed and no test ran; not re-scored.
+Updated 2026-12-27: two faults found in review (branch `claude/figure-correction-after-health`, on top of the body figure). A value typed on the figure after an Apple Health reading the same day is now a new reading, where before it corrected an earlier one the figure no longer showed. And `-AlmanacSeedDemoHistory` works again in debug builds: the merge of `master` into the rescued branch had dropped the line that starts it. Every merge from the rescued branch up was then compared line by line with both sides, Swift only; nothing else was lost. Ran: the figure, circumference and demo history tests, 32 run, all passing in the end; each new test failed before its fix. **UNRUN:** the full suites (GitHub runs them), the demo history in a running app, a real iPhone; not re-scored.
 Updated 2026-12-27: the body figure (PR #38) stacked on PRs #30, #37 and #26; setup answers save in one transaction; "See all" asks before deleting a reading; a circumference logged, edited or deleted moves the three-month measuring reminder at once, not at the next open (found in review on PR #38; no automated test reaches the app's notification pass, so on a phone this is **UNRUN**); the iPhone check stays with the owner; not re-scored.
 Updated 2026-12-27: PR #30 brought up to date with `c9a7071`; the string catalog was merged key by key by script (no key changed on both sides); not re-scored.
 Updated 2026-12-23 (later): PR #30 (AFCD leaves the bundle; USDA SR Legacy and FNDDS join; Open Food Facts text-only; the Attributions page; deleting a record asks first; Today prototypes behind a launch argument) merged with master. The food merge map was regenerated, not hand-merged; not re-scored.
@@ -64,6 +74,62 @@ Quick Log are also live.
 The canonical product requirements are now `docs/brd-v1_6.md`. The v1.5
 Monthly Achievement Calendar is superseded by the v1.6 Activity Rings Calendar
 and is not a current implementation target.
+
+## 2026-12-27 — Scoring rules for the last 70 points; re-score
+
+**Outcome.** The tracker stays at **1,130 of 1,200 (94.2 %)**. 29 points are
+built, each in an open pull request whose full suites GitHub has not finished.
+None is on `master` yet, so none counts.
+
+### The rules
+
+The owner approved 46 points of new rules on 2026-12-27 and confirmed 30 dishes
+as full coverage. The other 24 points follow from lines already in the table of
+2026-11-03. A point needs its test to pass on `master`, and an iPhone point needs
+the iPhone.
+
+| # | Phase | Points | Counts when | New rule |
+|---|---|---:|---|---|
+| 2 | Readiness | 2 | The recovery-day test passes without its own retry, and the "Day X of 21" labels have a test | yes |
+| 3 | Hydration & Caffeine | 3 | iPhone: water logged in Almanac reaches Apple Health, once | |
+| 3 | Hydration & Caffeine | 5 | iPhone: water reminders pause during a dry fast | yes |
+| 4 | Training | 2 | Workouts show a calorie estimate, one source each | yes |
+| 5 | Nutrition | 2 | The Diet Profile sets the day's targets | |
+| 5 | Nutrition | 2 | The Nutrition ring follows those targets | yes |
+| 6 | Fasting & Prayer | 4 | iPhone: suhoor and iftar alerts, the widget, the real location | yes |
+| 7 | Body & Wellness | 5 | Progress photos are recorded as removed, with the body figure as the alternative | yes |
+| 8 | Regional Food Data | 13 | 30 of 30 dishes ship | |
+| 9 | Digestion & Urination | 5 | The advice carries a clinician's signed review | yes |
+| 10 | Insights | 5 | The "Calorie target met" badge is earned from the ring's own verdict | yes |
+| 11 | Notifications | 2 | iPhone: a reminder arrives within a minute | |
+| 11 | Notifications | 5 | iPhone: reminders over a full day, and with permission refused | yes |
+| 12 | Migration & Completion | 4 | iPhone: a backup restores | |
+| 12 | Migration & Completion | 11 | A backup restores onto a new phone with no duplicate workouts or sleep | yes |
+| | **Total** | **70** | | 46 new |
+
+*Overrule by:* the "Counts when" wording. The owner approved the points by phase;
+the wording is taken from the completion board's tasks.
+
+### The table
+
+| # | Phase | Was | Now | Once the open pull requests merge |
+|---|---|---:|---:|---|
+| 1 | Foundation | 100 | 100 | 100 |
+| 2 | Readiness | 98 | 98 | 98. The label test is in #42; the retry is still there |
+| 3 | Hydration & Caffeine | 92 | 92 | 92 |
+| 4 | Training | 98 | 98 | 100 (#47) |
+| 5 | Nutrition | 96 | 96 | 100 (#40, #43) |
+| 6 | Fasting & Prayer | 96 | 96 | 96 |
+| 7 | Body & Wellness | 95 | 95 | 100 (#41) |
+| 8 | Regional Food Data | 87 | 87 | 100 (#39) |
+| 9 | Digestion & Urination | 95 | 95 | 95 |
+| 10 | Insights | 95 | 95 | 100 (#46) |
+| 11 | Notifications | 93 | 93 | 93 |
+| 12 | Migration & Completion | 85 | 85 | 85 |
+| | **Total** | **1,130** | **1,130** | **1,159** (96.6 %) |
+
+Then 2 for the recovery-day tap, 5 for the clinician and 34 on the owner's iPhone
+make 1,200.
 
 ## 2026-12-26 — Settings tells the truth about Health access
 

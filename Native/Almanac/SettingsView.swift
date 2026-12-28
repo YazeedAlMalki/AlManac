@@ -18,11 +18,22 @@ struct SettingsView: View {
     @State private var didLoadSettings = false
     @State private var healthKitStatus: String?
     @State private var error: String?
+    @State private var privacyNoticeChanged = false
     @AppStorage("almanac.appearance") private var appearanceRaw = AlmanacAppearance.system.rawValue
     @Environment(\.openURL) private var openURL
 
     var body: some View {
         Form {
+            if privacyNoticeChanged {
+                Section {
+                    NavigationLink {
+                        PrivacyNoticeView()
+                    } label: {
+                        Label("The privacy notice has changed", systemImage: "hand.raised")
+                    }
+                    .accessibilityIdentifier("settings-privacy-changed")
+                }
+            }
             // First, because Profile left the Journal index when Settings
             // became a tab; it is pushed on this tab's stack as a route, so a
             // link from anywhere else lands here too.
@@ -152,6 +163,7 @@ struct SettingsView: View {
         .navigationTitle("Settings")
         .toolbarBackground(AlmanacPalette.canvas, for: .navigationBar)
         .editorError($error)
+        .onAppear { privacyNoticeChanged = PrivacyNotice.hasChanged() }
         .task {
             guard !didLoadSettings else { return }
             didLoadSettings = true

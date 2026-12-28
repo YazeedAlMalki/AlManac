@@ -145,13 +145,13 @@ public struct WorkoutSessionHealthBridge: HealthSampleWriting, @unchecked Sendab
         try db.run("""
         INSERT INTO workoutSession
             (date, startTimestamp, endTimestamp, durationMinutes, sessionType,
-             source, healthKitUUID, createdAt, updatedAt)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+             source, healthKitUUID, healthActiveKcal, createdAt, updatedAt)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
         """, [
             .text(day), .text(iso(sample.start)), .text(iso(sample.end)),
             .integer(Int64(minutes)),
             WorkoutActivity.label(for: sample.activity).map { SQLValue.text($0) } ?? .null,
-            .text(sourceSystem), .text(sample.externalID), .text(nowText), .text(nowText),
+            .text(sourceSystem), .text(sample.externalID), activeKcal(sample), .text(nowText), .text(nowText),
         ])
     }
 
@@ -168,7 +168,7 @@ public struct WorkoutSessionHealthBridge: HealthSampleWriting, @unchecked Sendab
         let activity = WorkoutActivity.label(for: sample.activity)
         try db.run("""
         UPDATE workoutSession SET
-            healthKitUUID = ?,
+            healthKitUUID = ?, healthActiveKcal = ?,
             startTimestamp = COALESCE(startTimestamp, ?),
             endTimestamp = COALESCE(endTimestamp, ?),
             durationMinutes = COALESCE(durationMinutes, ?),
@@ -176,7 +176,7 @@ public struct WorkoutSessionHealthBridge: HealthSampleWriting, @unchecked Sendab
             updatedAt = ?
         WHERE id = ?;
         """, [
-            .text(sample.externalID),
+            .text(sample.externalID), activeKcal(sample),
             .text(iso(sample.start)), .text(iso(sample.end)), .integer(Int64(minutes)),
             activity.map { SQLValue.text($0) } ?? .null,
             .text(nowText), .integer(sessionId),
@@ -189,13 +189,21 @@ public struct WorkoutSessionHealthBridge: HealthSampleWriting, @unchecked Sendab
         try db.run("""
         UPDATE workoutSession SET
             startTimestamp = ?, endTimestamp = ?, durationMinutes = ?,
-            sessionType = COALESCE(sessionType, ?), updatedAt = ?
+            sessionType = COALESCE(sessionType, ?),
+            healthActiveKcal = COALESCE(?, healthActiveKcal), updatedAt = ?
         WHERE healthKitUUID = ?;
         """, [
             .text(iso(sample.start)), .text(iso(sample.end)), .integer(Int64(minutes)),
             WorkoutActivity.label(for: sample.activity).map { SQLValue.text($0) } ?? .null,
-            .text(nowText), .text(sample.externalID),
+            activeKcal(sample), .text(nowText), .text(sample.externalID),
         ])
+    }
+
+    /// A workout carries its active calories as its value. None, or zero, is not
+    /// a workout that cost nothing: the source did not say.
+    private func activeKcal(_ sample: HealthSample) -> SQLValue {
+        guard let kcal = sample.value, kcal > 0, sample.unit == "kcal" else { return .null }
+        return .real(kcal)
     }
 
     private func existingClaim(for externalID: String, in db: Database) throws -> Int64? {
@@ -224,7 +232,7 @@ public struct WorkoutSessionHealthBridge: HealthSampleWriting, @unchecked Sendab
             """, [.text(nowText), .text(nowText), .text(externalID)])
         }
         return try db.run("""
-        UPDATE workoutSession SET healthKitUUID = NULL, updatedAt = ?
+        UPDATE workoutSession SET healthKitUUID = NULL, healthActiveKcal = NULL, updatedAt = ?
         WHERE healthKitUUID = ?;
         """, [.text(nowText), .text(externalID)])
     }

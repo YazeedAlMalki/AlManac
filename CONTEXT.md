@@ -1386,6 +1386,9 @@ calls has been confirmed.**
   PR #30 added the question to Body circumferences; the new "See all" screen
   deleted at once. Both now share `confirmsCircumferenceDelete`. *Overrule by:*
   `AllCircumferencesView`.
+- **The figure corrects the day's latest reading only if it was typed.** When
+  Apple Health measured last, a new value is a new reading: correcting an older
+  one would leave the figure showing Health's. *Overrule by:* `logFromFigure`.
 
 ### Building the Diet Profile (2026-12-27)
 
@@ -1468,3 +1471,102 @@ The owner decided that each person sets the limits, with no ring until they do.
 - **A fast day's ring counts food from Maghrib to Fajr**, like the targets, so
   suhoor shows on the day of the fast. Hydration still uses the 04:00 day.
   *Overrule by:* `DayIntakeReader`.
+
+### The "Calorie target met" badge (2026-12-27)
+
+- **Insights shows yesterday's badges under today's.** A target to stay under is
+  met only when the day is over, so a card showing today alone would never show
+  this badge to someone losing weight. **Not confirmed by the owner.** *Overrule
+  by:* removing the "Yesterday" section in `InsightsView`.
+- **"Nutrition targets met" keeps its old rule**: calories, every other target
+  and hydration, all on the same day. It can appear for the first time now that
+  the first two are real. *Overrule by:* `AchievementEngine.badges(for:)`.
+
+### Workout calories (2026-12-27)
+
+The owner asked for one estimate built from Apple Health, a heart rate formula,
+and weight and time. The design, with every number's source, is in
+`docs/features/training.md`. **None of these calls has been confirmed.**
+
+- **"All combined" means the best source available, not a sum**, in the order
+  the owner listed them. *Overrule by:* `WorkoutCalorieEstimator.calories(for:)`.
+- **All three give active calories**, above rest, because Apple's figure does.
+  *Overrule by:* the two places that take rest off in `WorkoutCalories.swift`.
+- **An exercise logged on its own uses its own time and effort**, and shows
+  nothing if any exercise in that session has no time. *Overrule by:*
+  `WorkoutBoutStore.timeAndEffort(of:)`.
+- **Effort below 5 shows no calories.** WHO and the CDC give no figure for light
+  activity. *Overrule by:* `WorkoutCalorieEstimator.mets(effort:)`, with a source.
+- **The heart rate formula is not used below 110 bpm**, under 19 or over 53, or
+  outside 47 to 116 kg: it was never tested there, and at a resting pulse it
+  reads three times too high. The workout then goes by effort. *Overrule by:*
+  the limits in `Keytel2005`.
+- **Heart rate is the average typed in for an exercise.** Almanac does not ask
+  Apple Health for heart rate during workouts, which would be a new permission
+  for a case that is rare: a workout with heart rate but no calories. *Overrule
+  by:* adding `.heartRate` to `HealthKitProvider`.
+- **Effort can be set on any workout in Training history, imported ones too.**
+  It is how the workout felt, which no watch records. It also moves a
+  Carb-Periodized day's level. *Overrule by:* `sessionSection`.
+- **A hand-logged workout that is probably the imported one shows no calories**,
+  so nothing is counted twice. *Overrule by:* `isLikelyImported`.
+- **Workouts already imported are read from Health again, once**, to pick up
+  their calories. Nothing is deleted. *Overrule by:* not possible once shipped.
+
+### The privacy notice (2026-12-27)
+
+Checked line by line against the code. Two statements were wrong: the in-app
+screen said location is used once, when asked (automatic mode also takes one fix
+each time the app opens), and both named a page that is now called Data Sources
+& Licenses. The body figure, goal and diet, workout calories and widgets were
+missing. The privacy manifest needed no change: nothing is collected.
+
+- **How people hear about changes:** a note at the top of Settings until they
+  open the notice. **Proposed wording and behaviour, for the owner and a lawyer.**
+  Raise `PrivacyNotice.version` to show it. *Overrule by:* the "Changes" section
+  of `docs/PRIVACY.md` and `SettingsView`.
+- **The web page is generated** from `docs/PRIVACY.md` by `tools/privacy_page.py`
+  into `docs/web/privacy.html`, marked as a draft and "noindex". Nothing is
+  online, and the repository has no Pages site. *Overrule by:* deleting both.
+- **Still in brackets, for the owner:** publisher name, address and contact, and
+  the minimum age. The web address is not chosen either.
+
+### Faults found in review, #45 and #47 (2026-12-27)
+
+Five review comments on the pull requests were real, and are fixed with tests
+that failed first. **None of the choices below has been confirmed.**
+
+- **Net carbs a source states are used when it gives no fiber figure**, about
+  1,340 foods, nearly all from CoFID. They are also shown as the least the total
+  can be, "or more". *Overrule by:* `DayIntake.add(_:grams:)`.
+- **A workout in a fast's night counts for the day of the fast**, like the food
+  eaten then. Only one with a start time can be placed; any other keeps its
+  date. Training history still shows the logged date. *Overrule by:*
+  `DayIntakeReader.sessions(on:)`.
+- **A workout logged by hand after Health had imported it counts once in the
+  training level**, with the imported minutes and the effort typed for either.
+  Only overlapping times say it is the same one, so a workout with no times
+  still counts, though its calories stay hidden (`isLikelyImported`): dropping a
+  real second workout would lower that day's carbs. *Overrule by:*
+  `TargetReader.load(of:)`.
+- **After side tracking is switched, a value typed on the figure is a new
+  reading** if the last one that day was taken the other way. *Overrule by:*
+  `logFromFigure`.
+
+Two comments were left as they are. A strength workout logged with no time does
+not replace the day's plan, because the plan is then the only number there is
+(see "Planned training" above). Meals dated only to a month or a year are placed
+at its start, but nothing in the app writes one.
+
+### Scoring the last 70 points (2026-12-27)
+
+**Confirmed by the owner:** the points per phase for the ten new rules (46 in
+all), and 30 dishes as full coverage. **Not confirmed:**
+
+- **What has to happen for each point is worded from the completion board.**
+  *Overrule by:* "Counts when" in `docs/implementation-status.md`, 2026-12-27.
+- **Nothing counts before it is on `master` with its test passing**, as in every
+  re-score before this one, so the score stays 1,130. *Overrule by:* the same
+  section.
+- **The Diet Profile and the ring are 2 points each.** Nutrition had 4 left and
+  the board already split them this way. *Overrule by:* the same table.

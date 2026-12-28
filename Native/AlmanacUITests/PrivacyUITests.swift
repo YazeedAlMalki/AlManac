@@ -35,6 +35,21 @@ final class PrivacyUITests: XCTestCase {
                       + "\(app.staticTexts.allElementsBoundByIndex.map(\.label))")
     }
 
+    /// As after an update that changed the notice: the launch argument stands in
+    /// for having read an older one.
+    func testAChangedNoticeIsSaidAtTheTopOfSettings() {
+        openSettings()
+        XCTAssertFalse(app.buttons["settings-privacy-changed"].exists, "a new install has nothing to compare with")
+        app.terminate()
+        app.launchArguments += ["-almanac.privacyNoticeSeen", "0"]
+        app.launch()
+        openSettings()
+        let note = app.buttons["settings-privacy-changed"]
+        XCTAssertTrue(note.waitForExistence(timeout: 10), "Settings does not say the notice changed")
+        note.tap()
+        XCTAssertTrue(app.navigationBars["Privacy"].waitForExistence(timeout: 5))
+    }
+
     func testEraseAsksFirstAndCancelChangesNothing() {
         openSettings()
         let erase = app.buttons["settings-erase-data"]

@@ -8,7 +8,7 @@ import Darwin
 /// do about it. Every statement here is one the code makes true today; the same
 /// facts, in more detail, are in `docs/PRIVACY.md`. If a feature changes one of
 /// them (a server, an SDK, a new permission), change this screen, that document
-/// and `PrivacyInfo.xcprivacy` in the same commit.
+/// and `PrivacyInfo.xcprivacy` in the same commit, and raise `PrivacyNotice.version`.
 ///
 /// Draft wording: it has not been reviewed by a lawyer or, in Arabic, a native
 /// speaker. It describes behaviour; it is not a legal opinion.
@@ -19,10 +19,10 @@ struct PrivacyNoticeView: View {
                 Text("Everything you record stays on this phone. Almanac has no account, no server and no analytics, and it makes no network requests of its own. A link to a source opens in your browser only when you tap it.")
             }
             Section("What Almanac keeps") {
-                Text("The records you enter, or choose to bring in from Apple Health: meals, water, training, body measurements, sleep, laboratory results, mood, digestion, fasting and prayer settings, and the profile details you give it.")
+                Text("The records you enter, or choose to bring in from Apple Health: meals, water, training, body measurements, sleep, laboratory results, mood, digestion, fasting and prayer settings, your goal and diet, and the profile details you give it. Targets, workout calories and the body figure are worked out from them on this phone.")
             }
             Section("Permissions") {
-                Text("Apple Health: Almanac reads and writes only the kinds of data you allow. Location: used once, when you ask for it, to work out prayer times; the coordinates are kept on this phone. Notifications: reminders are scheduled on this phone.")
+                Text("Apple Health: Almanac reads and writes only the kinds of data you allow. Location: used for prayer times and the qibla, when you tap “Use current location” and, if you leave the city on automatic, each time you open the app. The coordinates are kept on this phone. Notifications: reminders are scheduled on this phone, and their text can show on a locked screen.")
             }
             Section("Sharing") {
                 Text("Nothing leaves your phone unless you share it. A backup you share is encrypted with a passphrase you choose. An export of your data is a readable file and is not encrypted, so share it only with people and apps you trust.")
@@ -30,13 +30,17 @@ struct PrivacyNoticeView: View {
             Section("Your choices") {
                 Text("You can export your data, or erase everything, from Settings. You can change permissions in iOS Settings, or delete the app. Data already in Apple Health stays there until you remove it in the Health app.")
             }
+            Section("Changes") {
+                Text("When this notice changes, Settings shows a note at the top until you open it.")
+            }
             Section("Sources") {
-                Text("Food, exercise and laboratory reference data comes from public datasets credited under Attributions.")
+                Text("Food, exercise and laboratory reference data comes from public datasets, credited under Data Sources & Licenses.")
             }
         }
         .scrollContentBackground(.hidden)
         .background(AlmanacPalette.canvas)
         .navigationTitle("Privacy")
+        .onAppear { PrivacyNotice.markSeen() }
         .toolbarBackground(AlmanacPalette.canvas, for: .navigationBar)
     }
 }
