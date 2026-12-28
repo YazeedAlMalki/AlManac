@@ -1570,3 +1570,41 @@ all), and 30 dishes as full coverage. **Not confirmed:**
   section.
 - **The Diet Profile and the ring are 2 points each.** Nutrition had 4 left and
   the board already split them this way. *Overrule by:* the same table.
+
+### Merging #45 to #49 together (2026-12-28)
+
+**Confirmed by the owner:** #49 was merged on its own, which brought #45 to #48
+in with it, because it contains all four. It had passed both of its full runs at
+the commit that was merged (45688ad), and `master` then held exactly that tree.
+Each of the other four had passed one of its two full runs; the second was
+cancelled with the owner's agreement.
+
+- **The cancelled runs were force-stopped.** After an ordinary cancel each went
+  on to its Arabic pass and kept a Mac that `master`'s screen tests need next.
+  *Overrule by:* rerunning 52159381847, 52159385720, 52159400325 and 52159405140.
+- **The re-score waits for the full run on `master` itself** (52211193091), even
+  though the same tree had already passed twice in #49, because the rule says "on
+  `master`". *Overrule by:* "The rules" in `docs/implementation-status.md`,
+  2026-12-27.
+
+### The recovery-day retry, the iPhone checks and the clinical review (2026-12-28)
+
+**Confirmed by the owner:** the recovery-day screen test loses its own retry. The
+owner was given the choice with the evidence of 2026-12-27 (152 taps in 38 full
+runs, none retried, the October cause not shown) and said to do it. If the tap
+drops again, the test now fails on that try and shows in the run's summary; CI's
+one retry for any screen test still applies.
+
+- **"Passes without its own retry" is met by a full run on `master` with the
+  retry gone**, not by the earlier runs that never used it. *Overrule by:* "The
+  rules" in `docs/implementation-status.md`, 2026-12-27.
+- **The iPhone checks now say what counts as a pass**: a reminder within a minute
+  of its time, Fajr and Maghrib within 2 minutes of the usual timetable, two
+  quarter hours without a water reminder in a dry fast, and the last 7 days of
+  workouts and sleep each once on a new phone. The rules name the checks but not
+  these limits. *Overrule by:* `docs/device-checklist.md`.
+- **The clinician gets one document, outside the repository**, with each rule
+  beside its English and Arabic sentence, eight open questions and the approval
+  record. `docs/features/digestion-advisory-review.md` stays the reference, and
+  nothing in the app changes until a signed record exists. *Overrule by:* that
+  file's "Approval record".
