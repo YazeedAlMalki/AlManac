@@ -31,17 +31,9 @@ public struct CircadianContextStore: @unchecked Sendable {
         self.clock = clock
     }
 
-    private func iso(_ date: Date) -> String {
-        let f = ISO8601DateFormatter()
-        f.formatOptions = [.withInternetDateTime]
-        return f.string(from: date)
-    }
+    private func iso(_ date: Date) -> String { StoredInstant.text(date) }
 
-    private func iso8601ToDate(_ text: String) -> Date? {
-        let f = ISO8601DateFormatter()
-        f.formatOptions = [.withInternetDateTime]
-        return f.date(from: text)
-    }
+    private func iso8601ToDate(_ text: String) -> Date? { StoredInstant.date(text) }
 
     // MARK: - Write
 

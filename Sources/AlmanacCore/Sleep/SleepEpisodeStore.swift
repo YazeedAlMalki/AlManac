@@ -66,11 +66,7 @@ public struct SleepEpisodeStore: @unchecked Sendable {
     }
 
     private var nowText: String { iso(clock.now) }
-    private func iso(_ date: Date) -> String {
-        let f = ISO8601DateFormatter()
-        f.formatOptions = [.withInternetDateTime]
-        return f.string(from: date)
-    }
+    private func iso(_ date: Date) -> String { StoredInstant.text(date) }
 
     /// Upserts a classified episode. `timezoneOffset` is minutes from UTC at
     /// the time the underlying samples were recorded (`sleep_episode.timezoneOffset`
@@ -214,11 +210,7 @@ public struct SleepEpisodeStore: @unchecked Sendable {
             updatedAt: row.string("updatedAt").flatMap(iso8601ToDate) ?? Date())
     }
 
-    private func iso8601ToDate(_ text: String) -> Date? {
-        let f = ISO8601DateFormatter()
-        f.formatOptions = [.withInternetDateTime]
-        return f.date(from: text)
-    }
+    private func iso8601ToDate(_ text: String) -> Date? { StoredInstant.date(text) }
 }
 
 public enum SleepEpisodeStoreError: Error, Sendable {

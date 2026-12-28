@@ -106,9 +106,5 @@ public struct ReadinessCycleLinkingService {
 
     // MARK: - Private
 
-    private func iso(_ date: Date) -> String {
-        let f = ISO8601DateFormatter()
-        f.formatOptions = [.withInternetDateTime]
-        return f.string(from: date)
-    }
+    private func iso(_ date: Date) -> String { StoredInstant.text(date) }
 }

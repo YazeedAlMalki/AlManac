@@ -39,11 +39,7 @@ public struct ReadinessCycleStore: @unchecked Sendable {
     }
 
     private var nowText: String { iso(clock.now) }
-    private func iso(_ date: Date) -> String {
-        let f = ISO8601DateFormatter()
-        f.formatOptions = [.withInternetDateTime]
-        return f.string(from: date)
-    }
+    private func iso(_ date: Date) -> String { StoredInstant.text(date) }
 
     // MARK: - Write
 
@@ -138,7 +134,7 @@ public struct ReadinessCycleStore: @unchecked Sendable {
     /// episode. That old row would otherwise keep claiming an episode that
     /// now belongs to a different anchor date — this clears it back to
     /// nothing so nothing double-claims the episode and the old row drops
-    /// out of `allCycles()`'s neighbor-finding (nil `cycleStartTimestamp`
+    /// out of the neighbor queries below (nil `cycleStartTimestamp`
     /// sorts as neither a predecessor nor a successor of anything).
     @discardableResult
     public func clearToBare(id: Int64) throws -> Bool {
@@ -186,15 +182,51 @@ public struct ReadinessCycleStore: @unchecked Sendable {
         """).first.flatMap(rowToRecord)
     }
 
-    /// Every cycle in the table. `ReadinessCyclePrimaryLinkingService` uses
-    /// this to find a wake time's true chronological neighbors (the cycle
-    /// with the greatest `cycleStartTimestamp` below it, and the one with
-    /// the smallest above it) rather than assuming "whichever cycle is
-    /// currently open" is the right one to touch — the thing that made
-    /// out-of-order backfill and reach-back corrections come out wrong
-    /// before. One row per day in practice, so an unfiltered read here is
-    /// not a real cost; this store does not offer a "neighbors of" query of
-    /// its own.
+    /// The cycle that starts last before `instant`: the one a wake at `instant`
+    /// closes. A bare cycle has no start and so no place in time; it is never
+    /// a neighbour. Two cycles on the same instant answer with the older row.
+    ///
+    /// Compared as text, which is safe because every start is written by `iso`
+    /// above: UTC, whole seconds, one fixed width.
+    ///
+    /// This and `firstCycle(startingAfter:)` replaced a read of every cycle in
+    /// the record for every night linked. That was minutes of parsing inside
+    /// one transaction after weeks away, with the main thread waiting on it
+    /// (0x8BADF00D, 2026-12-28).
+    public func lastCycle(startingBefore instant: Date) throws -> ReadinessCycleRecord? {
+        try db.query("""
+        SELECT id, anchorDate, primaryWakeTimestamp, cycleStartTimestamp, cycleEndTimestamp,
+               primarySleepEpisodeId, circadianContextId, createdAt, updatedAt
+        FROM readiness_cycle WHERE cycleStartTimestamp < ?
+        ORDER BY cycleStartTimestamp DESC, id LIMIT 1;
+        """, [.text(iso(instant))]).first.flatMap(rowToRecord)
+    }
+
+    /// The cycle that starts first after `instant`: the one that ends a cycle
+    /// starting at `instant`. Same rules as `lastCycle(startingBefore:)`.
+    public func firstCycle(startingAfter instant: Date) throws -> ReadinessCycleRecord? {
+        try db.query("""
+        SELECT id, anchorDate, primaryWakeTimestamp, cycleStartTimestamp, cycleEndTimestamp,
+               primarySleepEpisodeId, circadianContextId, createdAt, updatedAt
+        FROM readiness_cycle WHERE cycleStartTimestamp > ?
+        ORDER BY cycleStartTimestamp, id LIMIT 1;
+        """, [.text(iso(instant))]).first.flatMap(rowToRecord)
+    }
+
+    /// The cycles holding `episodeId` as their primary, oldest row first. One
+    /// at most, except while a correction is moving an episode between days.
+    public func cycles(claiming episodeId: Int64) throws -> [ReadinessCycleRecord] {
+        try db.query("""
+        SELECT id, anchorDate, primaryWakeTimestamp, cycleStartTimestamp, cycleEndTimestamp,
+               primarySleepEpisodeId, circadianContextId, createdAt, updatedAt
+        FROM readiness_cycle WHERE primarySleepEpisodeId = ?
+        ORDER BY id;
+        """, [.integer(episodeId)]).compactMap(rowToRecord)
+    }
+
+    /// Every cycle in the table. Not for finding a cycle's neighbours or an
+    /// episode's cycle: the three queries above do that without reading the
+    /// whole record once per night.
     public func allCycles() throws -> [ReadinessCycleRecord] {
         try db.query("""
         SELECT id, anchorDate, primaryWakeTimestamp, cycleStartTimestamp, cycleEndTimestamp,
@@ -224,11 +256,7 @@ public struct ReadinessCycleStore: @unchecked Sendable {
         )
     }
 
-    private func iso8601ToDate(_ text: String) -> Date? {
-        let f = ISO8601DateFormatter()
-        f.formatOptions = [.withInternetDateTime]
-        return f.date(from: text)
-    }
+    private func iso8601ToDate(_ text: String) -> Date? { StoredInstant.date(text) }
 }
 
 public enum ReadinessCycleStoreError: Error, Sendable {

@@ -358,10 +358,13 @@ back would let a day's score be measured against a snapshot a later pass has not
 refreshed. §9.8 says "updated daily after readiness calculation" — that is a
 record, not a cache. A stale baseline is worse than a recomputed one.
 
-The table has no unique constraint on `(baselineType, shiftType)`, so `save` is
-delete-then-insert inside a transaction rather than an `ON CONFLICT` upsert. A
-unique index would need a migration to make an upsert tidier, on a table that
-has never shipped.
+The table has no unique constraint on `(baselineType, shiftType)`, so `save`
+updates the row and inserts one only when there is none, rather than an
+`ON CONFLICT` upsert. The update deliberately opens no transaction: the dashboard
+saves on the main thread, and a transaction there waits for any sync page in
+progress. The insert does open one, so that it cannot come between a sync's
+insert and the id it reads back (see `CONTEXT.md`, "The freeze after weeks
+away").
 
 ## Not built, and why
 

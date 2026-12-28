@@ -388,6 +388,39 @@ rest day and a deload), and the switch is labelled "Recovery day", described as
 rewording the two strings in `ReadinessDashboardView.recoveryDay` (and their
 Arabic in `Localizable.xcstrings`).
 
+### The freeze after weeks away (2026-12-28)
+
+Opening the app after five weeks away, iOS closed it (0x8BADF00D): the sleep
+catch-up held the database's transaction lock while every night read and parsed
+every readiness cycle, twice, and today's refresh waited for that lock on the
+main thread. **None of the choices below has been confirmed.**
+
+- **A night's neighbours are looked up, not found by reading every cycle.** Three
+  small queries, no new index: SQLite scanning a few hundred short rows is not the
+  cost, turning them into dates was. *Overrule by:* an index on
+  `readiness_cycle.cycleStartTimestamp` in migration 076.
+- **One date formatter for the process, behind a lock** (`StoredInstant`), rather
+  than one per pass handed through five stores, which would leave those stores
+  unsafe to share between threads. Only the stores in the sleep pass use it;
+  the others still build one per date. *Overrule by:* `StoredInstant`.
+- **The baseline row is still saved on the main thread, but replacing it no longer
+  waits.** It updates in place without a transaction, so a sync cannot hold it
+  up. The first save of each baseline type inserts, and that one still waits for
+  the sync page in progress. Every store shares one connection, and an insert
+  from another thread between a store's insert and its `last_insert_rowid()`
+  gives that store the wrong row's id (found in review of PR #53, where the first
+  version inserted without waiting). Moving the save to another thread was
+  refused for the same reason. Measured on this
+  iMac with a sync writing beside it, `createCycle` got a wrong id 5 times in
+  1,475. **That fault is older than this change and is not fixed here**; any
+  sync can already cause it. *Overrule by:* `ReadinessBaselineStore.save`, once
+  the ids are read safely.
+- **Every sleep page still reads every stored sleep sample**, inside the lock.
+  That is now most of what is left: about 2.5 s for 532 nights in a debug build
+  on this iMac. Other main-thread writes that use a transaction (logging a
+  drink, today's fast) can still wait that long. *Overrule by:* narrowing
+  `SleepStageSampleStore.allLiveSamples()` in `reclassify` to the days touched.
+
 ### Fasting and prayer (2026-10-06)
 
 **Ramadan is observed by default; Mondays/Thursdays and the White Days are not.**

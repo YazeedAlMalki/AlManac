@@ -24,12 +24,22 @@ public struct StoredReadinessBaseline: Sendable, Hashable, Identifiable {
 /// `readiness_baseline` (§5.23), which Migration014 created and which nothing
 /// had ever written to until now.
 ///
-/// **Idempotent by replacement, not by a unique index.** §5.23's table has no
-/// constraint on `(baselineType, shiftType)`, so `upsert` is delete-then-insert
-/// inside one transaction. A unique index would need a new migration and a
-/// migration that only exists to make an upsert tidier is not worth a schema
-/// change on a table that has never shipped. The transaction is what makes it
-/// safe: a reader never sees a window with no row.
+/// **Idempotent by updating in place, not by a unique index.** §5.23's table has
+/// no constraint on `(baselineType, shiftType)`, so `save` updates the row and
+/// inserts one only when there is none. A unique index would need a new
+/// migration, and a migration that only exists to make an upsert tidier is not
+/// worth a schema change. A reader never sees a window with no row.
+///
+/// **Updating deliberately takes no `transaction`.** `ReadinessModel.refresh()`
+/// saves on the main thread, and `Database.transaction` waits for whichever
+/// thread holds it: it was the call iOS found the app frozen in while a sync
+/// caught up on weeks of sleep (0x8BADF00D, 2026-12-28). If the update lands
+/// inside a sync page that then fails, it is undone with the page, and the next
+/// refresh writes it again.
+///
+/// **A type's first save does take one**, and can wait for one sync page. It
+/// inserts, and an insert landing between a sync's own insert and its
+/// `last_insert_rowid()` would hand the sync this row's id.
 ///
 /// **Deliberately not read back by the scoring path.** The service computes
 /// from the same stores the row summarises, so reading the row back would mean
@@ -72,36 +82,43 @@ public struct ReadinessBaselineStore: @unchecked Sendable {
         guard type == .shiftSpecific ? shiftType != nil : true else {
             throw ReadinessBaselineStoreError.shiftSpecificBaselineNeedsAShiftType
         }
-        let now = nowText
+        let values: [SQLValue] = [
+            .integer(Int64(baseline.validDayCount)),
+            .integer(Int64(rollingWindowDays)),
+            .null,
+            baseline.restingHeartRate.map { SQLValue.real($0) } ?? .null,
+            baseline.hrv.map { SQLValue.real($0) } ?? .null,
+            .null,
+            .null,
+            .text(windowStartDate),
+            .text(windowEndDate),
+            .text(ReadinessFormula.version),
+            .text(nowText)
+        ]
+        let key: [SQLValue] = [.text(type.rawValue), shiftType.map { SQLValue.text($0.rawValue) } ?? .null]
+
+        try db.run("""
+        UPDATE readiness_baseline
+        SET validDayCount = ?, rollingWindowDays = ?, avgSleepDurationMin = ?, avgRHR = ?, avgHRV = ?,
+            avgSoreness = ?, avgMood = ?, windowStartDate = ?, windowEndDate = ?, formulaVersion = ?, updatedAt = ?
+        WHERE baselineType = ? AND shiftType IS ?;
+        """, values + key)
+        // Asked of the table rather than of the UPDATE's change count, which
+        // belongs to the connection and may already be another thread's.
+        guard try db.query("""
+        SELECT 1 AS found FROM readiness_baseline WHERE baselineType = ? AND shiftType IS ? LIMIT 1;
+        """, key).isEmpty else { return }
+
+        // An insert moves the connection's `last_insert_rowid()`, which a sync on
+        // another thread may be about to read for a row of its own.
         try db.transaction {
             try db.run("""
-            DELETE FROM readiness_baseline WHERE baselineType = ?
-                AND ((shiftType IS NULL AND ? IS NULL) OR shiftType = ?);
-            """, [.text(type.rawValue),
-                  shiftType.map { SQLValue.text($0.rawValue) } ?? .null,
-                  shiftType.map { SQLValue.text($0.rawValue) } ?? .null])
-
-            try db.run("""
             INSERT INTO readiness_baseline
-                (baselineType, shiftType, validDayCount, rollingWindowDays,
-                 avgSleepDurationMin, avgRHR, avgHRV, avgSoreness, avgMood,
-                 windowStartDate, windowEndDate, formulaVersion, updatedAt)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
-            """, [
-                .text(type.rawValue),
-                shiftType.map { SQLValue.text($0.rawValue) } ?? .null,
-                .integer(Int64(baseline.validDayCount)),
-                .integer(Int64(rollingWindowDays)),
-                .null,
-                baseline.restingHeartRate.map { SQLValue.real($0) } ?? .null,
-                baseline.hrv.map { SQLValue.real($0) } ?? .null,
-                .null,
-                .null,
-                .text(windowStartDate),
-                .text(windowEndDate),
-                .text(ReadinessFormula.version),
-                .text(now)
-            ])
+                (validDayCount, rollingWindowDays, avgSleepDurationMin, avgRHR, avgHRV, avgSoreness, avgMood,
+                 windowStartDate, windowEndDate, formulaVersion, updatedAt, baselineType, shiftType)
+            SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+            WHERE NOT EXISTS (SELECT 1 FROM readiness_baseline WHERE baselineType = ? AND shiftType IS ?);
+            """, values + key + key)
         }
     }
 
