@@ -315,6 +315,11 @@ jobs:
       # CI only ever sees the first state, so it cannot catch the second class
       # on its own. That is worth remembering before deleting a local re-run.
       #
+      # `-destination-timeout`: on a slow runner xcodebuild gave up looking for
+      # the simulator booted above after its usual minute, with exit 70 and no
+      # test started; the next step found it 27 seconds later (run 52424097974,
+      # 2026-12-29). It waits this long only while the simulator is missing.
+      #
       # `-resultBundlePath` is set explicitly so a failure can be attached to
       # the run. Without it the bundle lands in DerivedData under a name that
       # includes a UUID, which is not something a workflow can name.
@@ -327,6 +332,7 @@ jobs:
             -project Native/Almanac.xcodeproj \
             -scheme Almanac \
             -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}" \
+            -destination-timeout 300 \
             -resultBundlePath "$RUNNER_TEMP/AlmanacUITests.xcresult" \
             -retry-tests-on-failure -test-iterations 2 \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/xcodebuild-test.log"
@@ -360,6 +366,7 @@ jobs:
             -project Native/Almanac.xcodeproj \
             -scheme Almanac \
             -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}" \
+            -destination-timeout 300 \
             -only-testing:AlmanacUITests/ArabicUITests/testScreenshotEveryScreenInArabic \
             -resultBundlePath "$RUNNER_TEMP/ArabicPopulated.xcresult" \
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/arabic-populated.log"

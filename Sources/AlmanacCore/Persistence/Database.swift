@@ -60,7 +60,8 @@ public final class Database: @unchecked Sendable {
     public init(path: String) throws {
         self.path = path
         var h: OpaquePointer?
-        let flags = SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE | SQLITE_OPEN_FULLMUTEX
+        // URI: ATTACH reads a `file:` name, and so its options, only if the connection does.
+        let flags = SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE | SQLITE_OPEN_FULLMUTEX | SQLITE_OPEN_URI
         let rc = sqlite3_open_v2(path, &h, flags, nil)
         guard rc == SQLITE_OK, let opened = h else {
             let err = SQLiteError.from(h, code: rc)
