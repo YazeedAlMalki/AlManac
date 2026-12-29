@@ -31,9 +31,7 @@ final class BodyFigureUITests: XCTestCase {
 
     func testComparingTwoDatesShowsTheDifference() {
         open(seed: "waist:-90:104,waist:0:88,chest:0:102")
-        let compare = app.switches["figure-compare"]
-        XCTAssertTrue(app.reveal(compare))
-        compare.tapSwitchControl()
+        turnOnCompare()
         XCTAssertTrue(app.reveal(app.sliders["figure-second-date"]))
         let outline = app.switches["figure-outline"]
         // Not scrolled to: it is right under the slider, and a full swipe goes past it.
@@ -83,9 +81,7 @@ final class BodyFigureUITests: XCTestCase {
     /// With one date left there is nothing to compare, and no switch to turn it off.
     func testComparingEndsWhenOneDateIsLeft() {
         open(seed: "waist:-3:91,waist:0:88")
-        let compare = app.switches["figure-compare"]
-        XCTAssertTrue(app.reveal(compare))
-        compare.tapSwitchControl()
+        turnOnCompare()
         XCTAssertTrue(app.sliders["figure-second-date"].waitForExistence(timeout: 10))
         let older = app.staticTexts["Waist: 91 cm"]
         XCTAssertTrue(app.reveal(older, direction: .down))
@@ -111,6 +107,14 @@ final class BodyFigureUITests: XCTestCase {
     // MARK: Helpers
 
     private func row(_ part: String) -> XCUIElement { app.buttons["figure-part-\(part)"] }
+
+    private func turnOnCompare() {
+        let compare = app.switches["figure-compare"]
+        XCTAssertTrue(app.reveal(compare))
+        XCTAssertEqual(compare.value as? String, "0", "comparing must start off")
+        compare.tapSwitchControl()
+        XCTAssertTrue(app.waitUntil(timeout: 5) { compare.value as? String == "1" }, "the switch did not turn on")
+    }
 
     private func open(seed: String, language: String = "en", locale: String = "en_US") {
         app.launchArguments = ["-AppleLanguages", "(\(language))", "-AppleLocale", locale, "-AlmanacSeedFigure", seed]
