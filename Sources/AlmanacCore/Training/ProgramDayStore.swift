@@ -40,15 +40,10 @@ public struct ProgramDayStore: @unchecked Sendable {
         let trimmed = label.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { throw ProgramDayStoreError.emptyLabel }
         let now = nowText
-        try db.run("""
-        INSERT INTO programDay (programId, label, createdAt, updatedAt) VALUES (?, ?, ?, ?);
+        return try db.insert("""
+        INSERT INTO programDay (programId, label, createdAt, updatedAt) VALUES (?, ?, ?, ?)
+        RETURNING id;
         """, [.integer(programId), .text(trimmed), .text(now), .text(now)])
-        var id: Int64 = 0
-        if let row = try db.query("SELECT last_insert_rowid() as id;").first,
-           let fetchedID = row.int("id") {
-            id = fetchedID
-        }
-        return id
     }
 
     @discardableResult

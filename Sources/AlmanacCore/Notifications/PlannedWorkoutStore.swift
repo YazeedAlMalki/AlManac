@@ -48,9 +48,10 @@ public struct PlannedWorkoutStore: @unchecked Sendable {
     @discardableResult
     public func create(_ draft: PlannedWorkoutDraft) throws -> Int64 {
         let createdAt = nowText
-        try db.run("""
+        return try db.insert("""
         INSERT INTO planned_workout (scheduledAt, prescribedWorkoutId, notes, createdAt, updatedAt)
-        VALUES (?, ?, ?, ?, ?);
+        VALUES (?, ?, ?, ?, ?)
+        RETURNING id;
         """, [
             .text(iso(draft.scheduledAt)),
             draft.prescribedWorkoutId.map { SQLValue.integer($0) } ?? .null,
@@ -58,12 +59,6 @@ public struct PlannedWorkoutStore: @unchecked Sendable {
             .text(createdAt),
             .text(createdAt)
         ])
-
-        guard let row = try db.query("SELECT last_insert_rowid() as id;").first,
-              let id = row.int("id") else {
-            throw PlannedWorkoutStoreError.insertFailed
-        }
-        return id
     }
 
     public func delete(id: Int64) throws {
@@ -106,8 +101,4 @@ public struct PlannedWorkoutStore: @unchecked Sendable {
         f.formatOptions = [.withInternetDateTime]
         return f.date(from: text)
     }
-}
-
-public enum PlannedWorkoutStoreError: Error, Sendable {
-    case insertFailed
 }

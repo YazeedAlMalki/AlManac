@@ -165,4 +165,124 @@ final class InsertedRowIDTests: XCTestCase {
             XCTAssertEqual(elsewhere.landed, index + 1, "nothing landed after the insert into \(table)")
         }
     }
+
+    /// An `INSERT … RETURNING` hands its row over before it has finished, and
+    /// SQLite refuses to commit while any insert on the connection is unfinished.
+    /// Were the insert interruptible there, a sync's page would fail and be
+    /// undone because somebody logged a drink: about a third of commits did.
+    ///
+    /// Two threads and no hook, because the gap is between two calls into SQLite.
+    /// It cannot fail by bad luck, only miss a fault, and each run without the
+    /// lock on the build machine lost at least nine commits.
+    func testAnInsertNeverMakesAnotherThreadsCommitFail() throws {
+        let db = try Database.inMemory()
+        try db.execute("CREATE TABLE page (id INTEGER PRIMARY KEY); CREATE TABLE logged (id INTEGER PRIMARY KEY);")
+
+        let sync = Sync(db)
+        let ids = try (0..<2_000).map { _ in try db.insert("INSERT INTO logged DEFAULT VALUES RETURNING id;") }
+        let (committed, failures) = sync.stop()
+
+        XCTAssertEqual(failures, [])
+        XCTAssertGreaterThan(committed, 0)
+        XCTAssertEqual(ids, try db.query("SELECT id FROM logged ORDER BY id;").compactMap { $0.int("id") })
+    }
+
+    /// Another thread committing one short transaction after another.
+    private final class Sync: @unchecked Sendable {
+        private let lock = NSLock()
+        private let ended = DispatchSemaphore(value: 0)
+        private var stopping = false
+        private var committed = 0
+        private var failures: [String] = []
+
+        init(_ db: Database) {
+            let started = DispatchSemaphore(value: 0)
+            Thread.detachNewThread { [self] in
+                repeat {
+                    do {
+                        try db.transaction { _ = try db.run("INSERT INTO page DEFAULT VALUES;") }
+                        lock.withLock { committed += 1 }
+                    } catch {
+                        lock.withLock { failures.append("\(error)") }
+                    }
+                    started.signal()
+                    Thread.sleep(forTimeInterval: 0.0001)
+                } while !lock.withLock { stopping }
+                ended.signal()
+            }
+            started.wait()
+        }
+
+        func stop() -> (committed: Int, failures: [String]) {
+            lock.withLock { stopping = true }
+            ended.wait()
+            return lock.withLock { (committed, failures) }
+        }
+    }
+
+    /// The freeze of 2026-12-28 was the main thread waiting for a sync's whole
+    /// transaction. Reading the id safely must not bring that wait back.
+    func testAnInsertDoesNotWaitForAnotherThreadsTransaction() throws {
+        let db = try Database.inMemory()
+        try db.execute("CREATE TABLE logged (id INTEGER PRIMARY KEY);")
+        let opened = DispatchSemaphore(value: 0), release = DispatchSemaphore(value: 0)
+        let ended = DispatchSemaphore(value: 0)
+        Thread.detachNewThread {
+            try? db.transaction {
+                opened.signal()
+                _ = release.wait(timeout: .now() + 30)
+            }
+            ended.signal()
+        }
+        opened.wait()
+
+        XCTAssertEqual(try db.insert("INSERT INTO logged DEFAULT VALUES RETURNING id;"), 1)
+        XCTAssertEqual(ended.wait(timeout: .now()), .timedOut, "the insert came back only after the transaction ended")
+        release.signal()
+        ended.wait()
+    }
+
+    /// The updating half of an upsert writes no new row, so the connection's last
+    /// inserted id is some other row's. The row that was updated is the answer.
+    func testAnUpsertThatUpdatesReportsTheRowItUpdated() throws {
+        let db = try Database.inMemory()
+        try db.execute("CREATE TABLE t (id INTEGER PRIMARY KEY, name TEXT UNIQUE, n INTEGER);")
+        let upsert = """
+        INSERT INTO t (name, n) VALUES (?, ?)
+        ON CONFLICT(name) DO UPDATE SET n = excluded.n
+        RETURNING id;
+        """
+        XCTAssertEqual(try db.insert(upsert, [.text("a"), .integer(1)]), 1)
+        XCTAssertEqual(try db.insert(upsert, [.text("b"), .integer(1)]), 2)
+        XCTAssertEqual(try db.insert(upsert, [.text("a"), .integer(2)]), 1)
+        XCTAssertEqual(try db.query("SELECT n FROM t ORDER BY id;").map { $0.int("n") }, [2, 1])
+    }
+
+    /// Nothing written means no id to give. Throwing says so; the last inserted
+    /// id would be a different row's.
+    func testAnInsertThatWritesNothingThrowsInsteadOfNamingAnotherRow() throws {
+        let db = try Database.inMemory()
+        try db.execute("CREATE TABLE t (id INTEGER PRIMARY KEY, name TEXT UNIQUE);")
+        let sql = "INSERT OR IGNORE INTO t (name) VALUES (?) RETURNING id;"
+        XCTAssertEqual(try db.insert(sql, [.text("a")]), 1)
+        XCTAssertThrowsError(try db.insert(sql, [.text("a")]))
+        XCTAssertEqual(try db.query("SELECT id FROM t;").count, 1)
+    }
+
+    /// The id belongs to the statement that wrote the row. Asking the connection
+    /// afterwards is the fault above, so no store may go back to it.
+    func testNoStoreAsksTheConnectionForItsLastInsertedID() throws {
+        let sources = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Sources/AlmanacCore")
+        let files = try XCTUnwrap(FileManager.default.enumerator(at: sources, includingPropertiesForKeys: nil))
+            .compactMap { $0 as? URL }.filter { $0.pathExtension == "swift" }
+        XCTAssertGreaterThan(files.count, 100, "looked in the wrong place: \(sources.path)")
+        for file in files {
+            for line in try String(contentsOf: file, encoding: .utf8).split(separator: "\n")
+            where line.contains("last_insert_rowid") && !line.drop(while: \.isWhitespace).hasPrefix("//") {
+                XCTFail("\(file.lastPathComponent): use Database.insert with RETURNING id, not \(line)")
+            }
+        }
+    }
 }

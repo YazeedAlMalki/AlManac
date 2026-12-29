@@ -154,11 +154,12 @@ public struct DigestionStore: @unchecked Sendable {
 
     @discardableResult
     public func log(_ draft: BowelMovementDraft, logicalDay: String) throws -> Int64 {
-        try db.run("""
+        return try db.insert("""
         INSERT INTO bowel_movement
             (logicalDay, timestamp, bristolType, color, bloodPresent, bloodAmount, gas, urgency, notes, createdAt,
              severePain, dizzinessOrWeakness)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        RETURNING id;
         """, [
             .text(logicalDay),
             .text(iso(draft.timestamp)),
@@ -173,7 +174,6 @@ public struct DigestionStore: @unchecked Sendable {
             draft.severePain.map { SQLValue.integer($0 ? 1 : 0) } ?? .null,
             draft.dizzinessOrWeakness.map { SQLValue.integer($0 ? 1 : 0) } ?? .null
         ])
-        return try db.query("SELECT last_insert_rowid() AS id;").first?.int("id") ?? 0
     }
 
     public func entry(id: Int64) throws -> BowelMovementEntry? {

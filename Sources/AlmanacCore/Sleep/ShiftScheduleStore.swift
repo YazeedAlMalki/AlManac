@@ -117,30 +117,27 @@ public struct ShiftScheduleStore: @unchecked Sendable {
     @discardableResult
     public func createSchedule(_ draft: ShiftScheduleDraft) throws -> Int64 {
         let now = iso(Date())
-        try db.run("""
+        return try db.insert("""
         INSERT INTO shift_schedule (name, isActive, createdAt, updatedAt)
-        VALUES (?, ?, ?, ?);
+        VALUES (?, ?, ?, ?)
+        RETURNING id;
         """, [
             .text(draft.name),
             .integer(draft.isActive ? 1 : 0),
             .text(now),
             .text(now)
         ])
-        guard let row = try db.query("SELECT last_insert_rowid() as id;").first,
-              let id = row.int("id") else {
-            throw ShiftScheduleStoreError.insertFailed
-        }
-        return id
     }
 
     @discardableResult
     public func logOccurrence(_ draft: ShiftOccurrenceDraft) throws -> Int64 {
-        try db.run("""
+        return try db.insert("""
         INSERT INTO shift_occurrence
             (scheduleId, date, shiftType, shiftStartTime, shiftEndTime,
              expectedSleepWindowStart, expectedSleepWindowEnd, expectedWakeTime,
              isManualOverride, recurrencePatternId, notes, createdAt)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        RETURNING id;
         """, [
             .integer(draft.scheduleId),
             .text(draft.date),
@@ -155,19 +152,15 @@ public struct ShiftScheduleStore: @unchecked Sendable {
             draft.notes.map { SQLValue.text($0) } ?? .null,
             .text(iso(Date()))
         ])
-        guard let row = try db.query("SELECT last_insert_rowid() as id;").first,
-              let id = row.int("id") else {
-            throw ShiftScheduleStoreError.insertFailed
-        }
-        return id
     }
 
     @discardableResult
     public func createRecurrencePattern(_ draft: ShiftRecurrencePatternDraft) throws -> Int64 {
-        try db.run("""
+        return try db.insert("""
         INSERT INTO shift_recurrence_pattern
             (scheduleId, patternType, shiftSequence, startDate, endDate, savedPatternId, createdAt)
-        VALUES (?, ?, ?, ?, ?, ?, ?);
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+        RETURNING id;
         """, [
             .integer(draft.scheduleId),
             .text(draft.patternType),
@@ -177,11 +170,6 @@ public struct ShiftScheduleStore: @unchecked Sendable {
             draft.savedPatternId.map { SQLValue.integer($0) } ?? .null,
             .text(iso(Date()))
         ])
-        guard let row = try db.query("SELECT last_insert_rowid() as id;").first,
-              let id = row.int("id") else {
-            throw ShiftScheduleStoreError.insertFailed
-        }
-        return id
     }
 
     /// Saves `pattern` and writes the shifts it produces, one occurrence per
@@ -309,8 +297,4 @@ public struct ShiftScheduleStore: @unchecked Sendable {
             createdAt: row.string("createdAt").flatMap(iso8601ToDate) ?? Date()
         )
     }
-}
-
-public enum ShiftScheduleStoreError: Error {
-    case insertFailed
 }

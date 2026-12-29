@@ -113,6 +113,34 @@ public final class Database: @unchecked Sendable {
         return Int(sqlite3_changes(handle))
     }
 
+    /// Runs one `INSERT … RETURNING id` and gives back the id of the row it wrote.
+    ///
+    /// The only way a store should learn a new row's id. `last_insert_rowid()`
+    /// is one value for the whole connection, and every thread shares this one:
+    /// a sync inserting between a store's insert and its question gave the store
+    /// the sync's id. `RETURNING` makes it the statement's own answer, for the
+    /// updating half of an upsert too.
+    ///
+    /// **Holds the connection's mutex for the whole statement.** `RETURNING`
+    /// hands the row over before the insert has finished, and SQLite refuses
+    /// another thread's `COMMIT` while any write is unfinished, so letting go in
+    /// between would undo a sync's page. This is SQLite's own recursive mutex,
+    /// taken for one statement as every step takes it, and not
+    /// `transactionLock`: an insert does not wait for another thread's
+    /// transaction, which is what froze the app on 2026-12-28.
+    ///
+    /// Throws when nothing was written (`INSERT OR IGNORE`, `DO NOTHING`), since
+    /// there is then no id to give.
+    public func insert(_ sql: String, _ parameters: [SQLValue] = []) throws -> Int64 {
+        let mutex = sqlite3_db_mutex(handle)
+        sqlite3_mutex_enter(mutex)
+        defer { sqlite3_mutex_leave(mutex) }
+        guard let id = try query(sql, parameters).first?.int("id") else {
+            throw SQLiteError(code: SQLITE_DONE, message: "the insert reported no row id", sql: sql)
+        }
+        return id
+    }
+
     /// Runs the same statement for many parameter sets while preparing it only once.
     func run(_ sql: String, each parameters: [[SQLValue]]) throws {
         let stmt = try prepareStatement(sql)

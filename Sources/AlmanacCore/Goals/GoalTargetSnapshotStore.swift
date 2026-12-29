@@ -80,15 +80,10 @@ public struct GoalTargetSnapshotStore: @unchecked Sendable {
         }
 
         let placeholders = Array(repeating: "?", count: columns.count).joined(separator: ", ")
-        try db.run(
-            "INSERT INTO goal_target_snapshot (\(columns.joined(separator: ", "))) VALUES (\(placeholders));",
-            values)
-
-        guard let id = try db.query("SELECT last_insert_rowid() AS id;").first?.int("id") else {
-            throw GoalTargetSnapshotError.insertDidNotReportAnId
-        }
         var stored = snapshot
-        stored.id = id
+        stored.id = try db.insert(
+            "INSERT INTO goal_target_snapshot (\(columns.joined(separator: ", "))) VALUES (\(placeholders)) RETURNING id;",
+            values)
         return stored
     }
 
@@ -290,12 +285,4 @@ public struct GoalTargetSnapshotStore: @unchecked Sendable {
     }()
 
     private static func iso(_ date: Date) -> String { isoFormatter.string(from: date) }
-}
-
-public enum GoalTargetSnapshotError: Error, Equatable {
-    /// SQLite reported success but no row id, so the snapshot that was just
-    /// written cannot be read back. Its own case rather than a `nil` return,
-    /// because a caller that got `nil` would carry on and draw a card from a
-    /// target it does not have.
-    case insertDidNotReportAnId
 }

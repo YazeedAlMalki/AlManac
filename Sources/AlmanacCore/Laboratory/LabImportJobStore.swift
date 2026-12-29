@@ -253,13 +253,14 @@ public struct LabImportJobStore: @unchecked Sendable {
     public func record(draft: LabImportJobDraft) throws -> Int64 {
         let outcome = draft.outcome
         let now = nowText
-        try db.run("""
+        return try db.insert("""
         INSERT INTO import_job
             (source_name, source_system, status, started_at, finished_at, source_report_ids,
              groups, reports_created, reports_unchanged, report_conflicts,
              observations_created, observations_unchanged, observations_revised,
              invalid_rows, failure_reason)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        RETURNING id;
         """, [
             draft.sourceName.map { SQLValue.text($0) } ?? .null,
             .text(draft.sourceSystem),
@@ -280,11 +281,6 @@ public struct LabImportJobStore: @unchecked Sendable {
             .integer(Int64(outcome.invalidRowCount)),
             draft.failureReason.map { SQLValue.text($0) } ?? .null
         ])
-        guard let row = try db.query("SELECT last_insert_rowid() as id;").first,
-              let id = row.int("id") else {
-            throw LabImportJobStoreError.insertFailed
-        }
-        return id
     }
 
     /// Closes a reconciled job. The only writer of the derived counts, and the
@@ -410,8 +406,4 @@ public struct LabImportJobStore: @unchecked Sendable {
         guard let data = text.data(using: .utf8) else { return [] }
         return (try? JSONDecoder().decode([String].self, from: data)) ?? []
     }
-}
-
-public enum LabImportJobStoreError: Error, Sendable {
-    case insertFailed
 }

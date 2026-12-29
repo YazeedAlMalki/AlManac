@@ -142,14 +142,15 @@ public struct ProgramDayExercisePoolStore: @unchecked Sendable {
         }
 
         let now = nowText
-        try db.run("""
+        return try db.insert("""
         INSERT INTO programDayExercisePool
             (programDayId, exerciseCatalogId, rotationPosition, positionWithinSession,
              prescriptionType, containerType, prescribedSets, prescribedReps, prescribedLoadKg,
              prescribedDurationSeconds, prescribedRestSeconds,
              progressionEnabled, progressionIncrementKg, progressionCondition, notes,
              createdAt, updatedAt)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        RETURNING id;
         """, [
             .integer(draft.programDayId), .integer(draft.exerciseCatalogId),
             .integer(Int64(draft.rotationPosition)), .integer(Int64(draft.positionWithinSession)),
@@ -166,12 +167,6 @@ public struct ProgramDayExercisePoolStore: @unchecked Sendable {
             draft.notes.map { SQLValue.text($0) } ?? .null,
             .text(now), .text(now)
         ])
-        var id: Int64 = 0
-        if let row = try db.query("SELECT last_insert_rowid() as id;").first,
-           let fetchedID = row.int("id") {
-            id = fetchedID
-        }
-        return id
     }
 
     /// Edits a prescription. Rotation position and slot are **not** editable
