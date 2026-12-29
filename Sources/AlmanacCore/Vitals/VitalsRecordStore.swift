@@ -82,11 +82,11 @@ public struct VitalsRecordStore: @unchecked Sendable {
         let timestamp = iso(draft.timestamp)
         let createdAt = nowText
         
-        var id: Int64 = 0
-        try db.run("""
+        return try db.insert("""
         INSERT INTO vitals_record
             (timestamp, timezoneOffset, logicalDay, metric, value, unit, source, healthKitUUID, createdAt)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        RETURNING id;
         """, [
             .text(timestamp),
             draft.timezoneOffset.map { SQLValue.integer(Int64($0)) } ?? .null,
@@ -98,13 +98,6 @@ public struct VitalsRecordStore: @unchecked Sendable {
             draft.healthKitUUID.map { SQLValue.text($0) } ?? .null,
             .text(createdAt)
         ])
-        
-        // Fetch the last inserted rowid
-        if let row = try db.query("SELECT last_insert_rowid() as id;").first,
-           let fetchedID = row.int("id") {
-            id = fetchedID
-        }
-        return id
     }
 
     // MARK: - Manual entry
@@ -135,11 +128,12 @@ public struct VitalsRecordStore: @unchecked Sendable {
                              allowUnusualValue: Bool = false) throws -> Int64 {
         try validate(value, metric: metric, allowUnusualValue: allowUnusualValue)
         return try db.transaction {
-            try db.run("""
+            try db.insert("""
             INSERT INTO vitals_record
                 (timestamp, timezoneOffset, timezoneIdentifier, logicalDay, metric, value,
                  unit, source, createdAt)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            RETURNING id;
             """, [
                 .text(iso(measuredAt)),
                 zone.offsetMinutes.map { SQLValue.integer(Int64($0)) } ?? .null,
@@ -151,7 +145,6 @@ public struct VitalsRecordStore: @unchecked Sendable {
                 .text(Self.manualSource),
                 .text(nowText)
             ])
-            return try db.query("SELECT last_insert_rowid() AS id;").first!.int("id")!
         }
     }
 

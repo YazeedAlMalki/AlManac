@@ -76,9 +76,10 @@ public struct SupplementPlanStore: @unchecked Sendable {
     @discardableResult
     public func create(_ draft: SupplementPlanDraft) throws -> Int64 {
         let createdAt = nowText
-        try db.run("""
+        return try db.insert("""
         INSERT INTO supplement_plan (name, doseAmount, doseUnit, frequency, timingNotes, createdAt, updatedAt)
-        VALUES (?, ?, ?, ?, ?, ?, ?);
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+        RETURNING id;
         """, [
             .text(draft.name),
             .real(draft.doseAmount),
@@ -88,12 +89,6 @@ public struct SupplementPlanStore: @unchecked Sendable {
             .text(createdAt),
             .text(createdAt)
         ])
-
-        guard let row = try db.query("SELECT last_insert_rowid() as id;").first,
-              let id = row.int("id") else {
-            throw SupplementPlanStoreError.insertFailed
-        }
-        return id
     }
 
     public func deactivate(id: Int64) throws {
@@ -213,6 +208,5 @@ public struct SupplementPlanStore: @unchecked Sendable {
 }
 
 public enum SupplementPlanStoreError: Error, Sendable, Equatable {
-    case insertFailed
     case invalidMinuteOfDay(Int)
 }

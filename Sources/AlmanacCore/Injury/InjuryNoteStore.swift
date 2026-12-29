@@ -70,11 +70,11 @@ public struct InjuryNoteStore: @unchecked Sendable {
     public func log(_ draft: InjuryNoteDraft) throws -> Int64 {
         let createdAt = nowText
         
-        var id: Int64 = 0
-        try db.run("""
+        return try db.insert("""
         INSERT INTO injury_note
             (startDate, endDate, bodyArea, description, isActive, affectsTraining, createdAt, updatedAt)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        RETURNING id;
         """, [
             .text(draft.startDate),
             draft.endDate.map { SQLValue.text($0) } ?? .null,
@@ -85,13 +85,6 @@ public struct InjuryNoteStore: @unchecked Sendable {
             .text(createdAt),
             .text(createdAt)
         ])
-        
-        // Fetch the last inserted rowid
-        if let row = try db.query("SELECT last_insert_rowid() as id;").first,
-           let fetchedID = row.int("id") {
-            id = fetchedID
-        }
-        return id
     }
 
     /// Update the end date of an injury (marks it as resolved).

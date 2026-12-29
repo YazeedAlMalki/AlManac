@@ -194,7 +194,7 @@ public struct WorkoutBoutStore: @unchecked Sendable {
     @discardableResult
     public func log(_ draft: WorkoutBoutDraft) throws -> Int64 {
         let now = nowText
-        try db.run("""
+        return try db.insert("""
         INSERT INTO workoutBout
             (sessionId, exerciseCatalogId, sequenceIndex, prescriptionType, containerType,
              prescribedSets, prescribedReps, prescribedLoadKg, prescribedDurationSeconds,
@@ -202,7 +202,8 @@ public struct WorkoutBoutStore: @unchecked Sendable {
              actualSets, actualReps, actualLoadKg, actualDurationSeconds, actualDistanceMeters,
              actualRounds, elapsedSeconds, avgHeartRate, rpe, techniqueRating, notes,
              equipmentVariant, wasSkippedForSession, createdAt, updatedAt)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        RETURNING id;
         """, [
             .integer(draft.sessionId), .integer(draft.exerciseCatalogId), .integer(Int64(draft.sequenceIndex)),
             .text(draft.prescriptionType), draft.containerType.map { SQLValue.text($0) } ?? .null,
@@ -229,12 +230,6 @@ public struct WorkoutBoutStore: @unchecked Sendable {
             .integer(draft.wasSkippedForSession ? 1 : 0),
             .text(now), .text(now)
         ])
-        var id: Int64 = 0
-        if let row = try db.query("SELECT last_insert_rowid() as id;").first,
-           let fetchedID = row.int("id") {
-            id = fetchedID
-        }
-        return id
     }
 
     /// Corrects a bout's *actual* figures — the numbers of what was actually

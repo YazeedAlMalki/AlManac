@@ -412,9 +412,9 @@ main thread. **None of the choices below has been confirmed.**
   version inserted without waiting). Moving the save to another thread was
   refused for the same reason. Measured on this
   iMac with a sync writing beside it, `createCycle` got a wrong id 5 times in
-  1,475. **That fault is older than this change and is not fixed here**; any
-  sync can already cause it. *Overrule by:* `ReadinessBaselineStore.save`, once
-  the ids are read safely.
+  1,475. That fault is older than this change and was fixed on 2026-12-29
+  ("A new row's own id", below), so the first save no longer needs to wait; it
+  still does. *Overrule by:* `ReadinessBaselineStore.save`.
 - **Every sleep page still reads every stored sleep sample**, inside the lock.
   That is now most of what is left: about 2.5 s for 532 nights in a debug build
   on this iMac. Other main-thread writes that use a transaction (logging a
@@ -1699,3 +1699,51 @@ the upgrade on a copy, install if it passes; and delete the test copies after.
   not `xcodebuild`'s usual one. One slow Mac gave up before any test started, on a
   simulator the next step found 27 seconds later. No test waits longer or is
   skipped. *Overrule by:* `-destination-timeout` in `.github/workflows/ci.yml`.
+
+### A new row's own id (2026-12-29)
+
+Every thread shares one SQLite connection. Stores inserted a row and then asked
+the connection for its last inserted id, so an Apple Health sync writing in
+between gave them the sync's id. 35 inserts in 30 files did this. **None of the
+choices below has been confirmed.**
+
+- **One helper, `Database.insert`, and every store uses it.** It runs
+  `INSERT … RETURNING id`, so the id is the statement's own answer. A test fails
+  if a store asks for `last_insert_rowid()` again. *Overrule by:*
+  `Database.insert` and `InsertedRowIDTests`.
+- **The helper holds SQLite's own mutex for the one statement.** `RETURNING`
+  alone was tried first and was worse: it hands the row over before the insert
+  has finished, SQLite refuses another thread's `COMMIT` in that gap, and about a
+  third of the other thread's transactions were undone. It does not take the
+  transaction lock, so an insert on the main thread still never waits for a
+  sync's page. *Overrule by:* `Database.insert`.
+- **An insert that writes nothing throws.** No store does this today
+  (`INSERT OR IGNORE`, `DO NOTHING`); the old way would have named some other
+  row. *Overrule by:* returning an optional from `Database.insert`.
+- **The stores' `insertFailed` errors are gone** where nothing could throw them
+  any more. Nothing caught them. Fifteen stores used to return 0 instead; they throw
+  too. *Overrule by:* restoring the case in the store that needs it.
+- **Ids already stored are not checked.** A wrong id could have been saved as a
+  link between rows before this fix, and nothing here looks for one. *Overrule
+  by:* a read-only check of the record, as its own task.
+
+**Waiting for the owner: a write can be lost with a sync that fails.** A write
+that opens no transaction of its own (mood, soreness, digestion, a workout and
+its sets, a supplement, a context tag, a typed weight) joins whatever transaction
+is open on the connection. If that is a sync's page and the page fails, the write
+is undone with it, after the screen said it was saved. It needs a page to fail
+(a full disk, a refused row) in the same moment, so it is rare, and it is not new.
+Left as it is, because each way out costs something:
+
+- *wait for the page*: safe, and brings back the main-thread wait that froze the
+  app;
+- *give the sync its own connection*: safe and no shared wait, but the two then
+  take turns at the file, and it is the largest change;
+- *make pages shorter*: does not remove it, only makes it rarer.
+
+*Overrule by:* `Database.run`, `Database.insert` and `HealthSyncService.syncOnce`.
+
+**Found, not changed:** `Database.run` reads its count of changed rows from the
+connection after the statement, the same fault in a smaller place. A wrong count
+turns "was that row found?" into a wrong yes or no; no id is involved. *Overrule
+by:* holding the same mutex in `Database.run`.

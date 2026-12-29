@@ -75,11 +75,11 @@ public struct SorenessLogStore: @unchecked Sendable {
         let jsonData = try JSONEncoder().encode(draft.bodyAreas)
         let bodyAreasJSON = String(data: jsonData, encoding: .utf8) ?? "[]"
         
-        var id: Int64 = 0
-        try db.run("""
+        return try db.insert("""
         INSERT INTO soreness_log
             (timestamp, timezoneOffset, logicalDay, overallScore, bodyAreas, notes, createdAt)
-        VALUES (?, ?, ?, ?, ?, ?, ?);
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+        RETURNING id;
         """, [
             .text(timestamp),
             draft.timezoneOffset.map { SQLValue.integer(Int64($0)) } ?? .null,
@@ -89,13 +89,6 @@ public struct SorenessLogStore: @unchecked Sendable {
             draft.notes.map { SQLValue.text($0) } ?? .null,
             .text(createdAt)
         ])
-        
-        // Fetch the last inserted rowid
-        if let row = try db.query("SELECT last_insert_rowid() as id;").first,
-           let fetchedID = row.int("id") {
-            id = fetchedID
-        }
-        return id
     }
 
     /// Update overall soreness score for an entry.

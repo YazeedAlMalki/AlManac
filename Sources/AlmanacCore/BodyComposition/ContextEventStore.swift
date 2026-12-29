@@ -60,9 +60,10 @@ public struct ContextEventStore: @unchecked Sendable {
     @discardableResult
     public func log(_ draft: ContextEventDraft) throws -> Int64 {
         let createdAt = nowText
-        try db.run("""
+        return try db.insert("""
         INSERT INTO context_event (date, tags, notes, createdAt, updatedAt)
-        VALUES (?, ?, ?, ?, ?);
+        VALUES (?, ?, ?, ?, ?)
+        RETURNING id;
         """, [
             .text(draft.date),
             .text(tagsJSON(draft.tags)),
@@ -70,12 +71,6 @@ public struct ContextEventStore: @unchecked Sendable {
             .text(createdAt),
             .text(createdAt)
         ])
-
-        guard let row = try db.query("SELECT last_insert_rowid() as id;").first,
-              let id = row.int("id") else {
-            throw ContextEventStoreError.insertFailed
-        }
-        return id
     }
 
     public func updateTags(id: Int64, to tags: [String]) throws {
@@ -142,10 +137,6 @@ public struct ContextEventStore: @unchecked Sendable {
         f.formatOptions = [.withInternetDateTime]
         return f.date(from: text)
     }
-}
-
-public enum ContextEventStoreError: Error, Sendable {
-    case insertFailed
 }
 
 private extension String {

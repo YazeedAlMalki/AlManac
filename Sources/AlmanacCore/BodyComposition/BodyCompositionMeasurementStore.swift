@@ -98,10 +98,11 @@ public struct BodyCompositionMeasurementStore: @unchecked Sendable {
         let pendingWrite = draft.source == "manual"
             && BodyCompositionMeasurementHealthBridge.healthKitDomain(forMetric: draft.metric) != nil
 
-        try db.run("""
+        return try db.insert("""
         INSERT INTO body_composition_measurement
             (timestamp, timezoneOffset, timezoneIdentifier, logicalDay, metric, value, unit, source, conditions, healthKitUUID, pendingHealthKitWrite, createdAt)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        RETURNING id;
         """, [
             .text(timestamp),
             draft.timezoneOffset.map { SQLValue.integer(Int64($0)) } ?? .null,
@@ -116,12 +117,6 @@ public struct BodyCompositionMeasurementStore: @unchecked Sendable {
             .integer(pendingWrite ? 1 : 0),
             .text(createdAt)
         ])
-
-        guard let row = try db.query("SELECT last_insert_rowid() as id;").first,
-              let id = row.int("id") else {
-            throw BodyCompositionMeasurementStoreError.insertFailed
-        }
-        return id
     }
 
     /// Corrects a reading the person typed. The metric, the instant and the
@@ -304,7 +299,6 @@ public struct BodyCompositionMeasurementStore: @unchecked Sendable {
 }
 
 public enum BodyCompositionMeasurementStoreError: Error, Sendable, Equatable {
-    case insertFailed
     /// Only readings the person typed can be corrected or deleted here.
     case notManual
     /// A correction must be a finite, positive number.

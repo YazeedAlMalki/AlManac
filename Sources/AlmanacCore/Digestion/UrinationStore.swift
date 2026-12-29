@@ -76,9 +76,10 @@ public struct UrinationStore: @unchecked Sendable {
 
     @discardableResult
     public func log(_ draft: UrinationDraft, logicalDay: String) throws -> Int64 {
-        try db.run("""
+        return try db.insert("""
         INSERT INTO urination_record (logicalDay, timestamp, colorGrade, notes, createdAt)
-        VALUES (?, ?, ?, ?, ?);
+        VALUES (?, ?, ?, ?, ?)
+        RETURNING id;
         """, [
             .text(logicalDay),
             .text(iso(draft.timestamp)),
@@ -86,7 +87,6 @@ public struct UrinationStore: @unchecked Sendable {
             draft.notes.map { SQLValue.text($0) } ?? .null,
             .text(iso(clock.now))
         ])
-        return try db.query("SELECT last_insert_rowid() AS id;").first?.int("id") ?? 0
     }
 
     public func entry(id: Int64) throws -> UrinationEntry? {

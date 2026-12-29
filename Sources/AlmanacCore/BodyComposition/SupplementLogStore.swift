@@ -56,9 +56,10 @@ public struct SupplementLogStore: @unchecked Sendable {
 
     @discardableResult
     public func log(_ draft: SupplementLogDraft, logicalDay: String) throws -> Int64 {
-        try db.run("""
+        return try db.insert("""
         INSERT INTO supplement_log (planId, timestamp, logicalDay, taken, notes, createdAt)
-        VALUES (?, ?, ?, ?, ?, ?);
+        VALUES (?, ?, ?, ?, ?, ?)
+        RETURNING id;
         """, [
             .integer(draft.planId),
             .text(iso(draft.timestamp)),
@@ -67,12 +68,6 @@ public struct SupplementLogStore: @unchecked Sendable {
             draft.notes.map { SQLValue.text($0) } ?? .null,
             .text(nowText)
         ])
-
-        guard let row = try db.query("SELECT last_insert_rowid() as id;").first,
-              let id = row.int("id") else {
-            throw SupplementLogStoreError.insertFailed
-        }
-        return id
     }
 
     /// Adherence entries for a logical day, across all plans.
@@ -144,8 +139,4 @@ public struct SupplementLogStore: @unchecked Sendable {
         f.formatOptions = [.withInternetDateTime]
         return f.date(from: text)
     }
-}
-
-public enum SupplementLogStoreError: Error, Sendable {
-    case insertFailed
 }

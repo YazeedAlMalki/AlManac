@@ -77,7 +77,7 @@ public struct SleepEpisodeStore: @unchecked Sendable {
         let healthKitUUID = episode.healthKitUUIDs.first
         let createdAt = nowText
 
-        try db.run("""
+        return try db.insert("""
         INSERT INTO sleep_episode
             (startTimestamp, endTimestamp, timezoneOffset, durationMinutes, episodeType,
              source, healthKitUUID, sourceApp, sourceDevice, userCorrectedType, logicalDay,
@@ -93,7 +93,8 @@ public struct SleepEpisodeStore: @unchecked Sendable {
             sourceDevice      = excluded.sourceDevice,
             userCorrectedType = excluded.userCorrectedType,
             logicalDay        = excluded.logicalDay,
-            updatedAt         = excluded.updatedAt;
+            updatedAt         = excluded.updatedAt
+        RETURNING id;
         """, [
             .text(iso(episode.start)),
             .text(iso(episode.end)),
@@ -109,21 +110,6 @@ public struct SleepEpisodeStore: @unchecked Sendable {
             .text(createdAt),
             .text(createdAt)
         ])
-
-        // `last_insert_rowid()` only tracks a fresh INSERT, not the UPDATE
-        // branch an upsert can take — look the row up by its real identity
-        // when there is one, instead of trusting the rowid function.
-        let idRow: Row?
-        if let healthKitUUID {
-            idRow = try db.query("SELECT id FROM sleep_episode WHERE healthKitUUID = ?;",
-                                  [.text(healthKitUUID)]).first
-        } else {
-            idRow = try db.query("SELECT last_insert_rowid() as id;").first
-        }
-        guard let id = idRow?.int("id") else {
-            throw SleepEpisodeStoreError.insertFailed
-        }
-        return id
     }
 
     /// Records a user-entered wake time for a night with no sleep entry
@@ -152,18 +138,13 @@ public struct SleepEpisodeStore: @unchecked Sendable {
         }
 
         let createdAt = nowText
-        try db.run("""
+        return try db.insert("""
         INSERT INTO sleep_episode
             (startTimestamp, endTimestamp, timezoneOffset, durationMinutes, episodeType,
              source, logicalDay, createdAt, updatedAt)
-        VALUES (?, ?, ?, 0, 'primary', 'manual', ?, ?, ?);
+        VALUES (?, ?, ?, 0, 'primary', 'manual', ?, ?, ?)
+        RETURNING id;
         """, [.text(wakeText), .text(wakeText), .integer(Int64(timezoneOffset)), .text(logicalDay), .text(createdAt), .text(createdAt)])
-
-        guard let row = try db.query("SELECT last_insert_rowid() as id;").first,
-              let id = row.int("id") else {
-            throw SleepEpisodeStoreError.insertFailed
-        }
-        return id
     }
 
     public func episode(id: Int64) throws -> StoredSleepEpisode? {
@@ -211,8 +192,4 @@ public struct SleepEpisodeStore: @unchecked Sendable {
     }
 
     private func iso8601ToDate(_ text: String) -> Date? { StoredInstant.date(text) }
-}
-
-public enum SleepEpisodeStoreError: Error, Sendable {
-    case insertFailed
 }

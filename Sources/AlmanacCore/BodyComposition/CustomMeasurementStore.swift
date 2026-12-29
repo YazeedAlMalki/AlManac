@@ -85,16 +85,11 @@ public struct CustomMeasurementStore: @unchecked Sendable {
 
     @discardableResult
     public func createDefinition(name: String, unit: String) throws -> Int64 {
-        try db.run("""
+        return try db.insert("""
         INSERT INTO custom_measurement_definition (name, unit, createdAt)
-        VALUES (?, ?, ?);
+        VALUES (?, ?, ?)
+        RETURNING id;
         """, [.text(name), .text(unit), .text(nowText)])
-
-        guard let row = try db.query("SELECT last_insert_rowid() as id;").first,
-              let id = row.int("id") else {
-            throw CustomMeasurementStoreError.insertFailed
-        }
-        return id
     }
 
     public func definition(id: Int64) throws -> CustomMeasurementDefinition? {
@@ -113,10 +108,11 @@ public struct CustomMeasurementStore: @unchecked Sendable {
 
     @discardableResult
     public func log(_ draft: CustomMeasurementLogDraft, logicalDay: String) throws -> Int64 {
-        try db.run("""
+        return try db.insert("""
         INSERT INTO custom_measurement_log
             (definitionId, timestamp, logicalDay, value, notes, timezoneOffset, timezoneIdentifier, createdAt)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        RETURNING id;
         """, [
             .integer(draft.definitionId),
             .text(iso(draft.timestamp)),
@@ -127,12 +123,6 @@ public struct CustomMeasurementStore: @unchecked Sendable {
             draft.timezoneIdentifier.map { SQLValue.text($0) } ?? .null,
             .text(nowText)
         ])
-
-        guard let row = try db.query("SELECT last_insert_rowid() as id;").first,
-              let id = row.int("id") else {
-            throw CustomMeasurementStoreError.insertFailed
-        }
-        return id
     }
 
     /// History for a definition within a logical-day range, ordered by timestamp — for charting.
@@ -177,8 +167,4 @@ public struct CustomMeasurementStore: @unchecked Sendable {
         f.formatOptions = [.withInternetDateTime]
         return f.date(from: text)
     }
-}
-
-public enum CustomMeasurementStoreError: Error, Sendable {
-    case insertFailed
 }

@@ -92,13 +92,13 @@ public struct CaffeineLogStore: @unchecked Sendable {
         let (hoursBefore, context) = computeContext(from: draft.timestamp,
                                                      to: draft.intendedSleepTimestamp)
         
-        var id: Int64 = 0
-        try db.run("""
+        return try db.insert("""
         INSERT INTO caffeine_log
             (timestamp, logicalDay, drinkType, caffeineMg, drinkEntryId,
              intendedSleepTimestamp, hoursBeforeIntendedSleep, caffeineContext, createdAt,
              hydrationLogId)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        RETURNING id;
         """, [
             .text(timestamp),
             .text(logicalDay),
@@ -111,13 +111,6 @@ public struct CaffeineLogStore: @unchecked Sendable {
             .text(createdAt),
             draft.hydrationLogId.map { SQLValue.text($0) } ?? .null
         ])
-        
-        // Fetch the last inserted rowid
-        if let row = try db.query("SELECT last_insert_rowid() as id;").first,
-           let fetchedID = row.int("id") {
-            id = fetchedID
-        }
-        return id
     }
 
     // MARK: - Read

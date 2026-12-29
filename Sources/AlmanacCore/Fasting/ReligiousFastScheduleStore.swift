@@ -170,10 +170,11 @@ public struct ReligiousFastScheduleStore: @unchecked Sendable {
     public func createSchedule(scheduleType: String, hijriYear: Int? = nil,
                                 startGregorianDate: String? = nil, endGregorianDate: String? = nil) throws -> Int64 {
         let now = nowText
-        try db.run("""
+        return try db.insert("""
         INSERT INTO religious_fast_schedule
             (scheduleType, hijriYear, startGregorianDate, endGregorianDate, isActive, manualCorrections, createdAt, updatedAt)
-        VALUES (?, ?, ?, ?, 1, '[]', ?, ?);
+        VALUES (?, ?, ?, ?, 1, '[]', ?, ?)
+        RETURNING id;
         """, [
             .text(scheduleType),
             hijriYear.map { SQLValue.integer(Int64($0)) } ?? .null,
@@ -181,10 +182,6 @@ public struct ReligiousFastScheduleStore: @unchecked Sendable {
             endGregorianDate.map { SQLValue.text($0) } ?? .null,
             .text(now), .text(now)
         ])
-        guard let row = try db.query("SELECT last_insert_rowid() as id;").first, let id = row.int("id") else {
-            throw ReligiousFastScheduleStoreError.insertFailed
-        }
-        return id
     }
 
     public func deactivate(id: Int64) throws {
@@ -467,6 +464,5 @@ public struct ReligiousFastScheduleStore: @unchecked Sendable {
 }
 
 public enum ReligiousFastScheduleStoreError: Error, Sendable {
-    case insertFailed
     case notFound
 }
