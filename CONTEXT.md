@@ -1663,6 +1663,21 @@ the upgrade on a copy, install if it passes; and delete the test copies after.
   names it, and the data arrived whole. *Overrule by:* "The rules" in
   `docs/implementation-status.md`, 2026-12-27.
 
+### The switch press in the screen tests (2026-12-29)
+
+- **A test holds a switch for 0.2 s instead of tapping it.** XCTest's `tap()`
+  lasts 50 ms and can reach a busy app shorter still; iOS's own switch ignored 8
+  of 142 such taps on an iPhone Air simulator and none of 90 held for 0.1 s or
+  longer. Neither where the switch sat nor scrolling just before made a
+  difference. *Overrule by:* `tapSwitchControl` in
+  `Native/AlmanacUITests/UIScrollSupport.swift`.
+- **The change is in the shared helper, not only the body figure's tests.** It is
+  the same system switch everywhere, and the side-tracking switch lost 2 of 62
+  taps on GitHub too. That test's own second tap stays for now. *Overrule by:*
+  the same helper.
+- **The app is left alone.** The switch is iOS's own and has no code of ours in
+  the way of a touch. *Overrule by:* a missed tap seen on a real iPhone.
+
 ### The sync's own connection (2026-12-29)
 
 **Confirmed by the owner:** the sync gets a database connection of its own, chosen
