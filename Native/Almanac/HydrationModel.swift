@@ -3,7 +3,8 @@ import AlmanacCore
 
 /// Owns hydration logging state for the app, the same way `LaboratoryModel`
 /// owns Laboratory state — but shares its `Database` connection rather than
-/// opening a second one (see `AlmanacApp.swift`).
+/// opening a second one (see `AlmanacApp.swift`). The import from Apple Health is
+/// the exception: see `syncInbound`.
 @MainActor
 final class HydrationModel: ObservableObject {
     @Published private(set) var store: HydrationStore?
@@ -277,11 +278,14 @@ final class HydrationModel: ObservableObject {
     }
 
     /// Pulls new HealthKit water samples in. A no-op until HealthKit has
-    /// been authorised via `configureHealthKit`.
+    /// been authorised via `configureHealthKit`. Written through a connection of
+    /// its own, so a drink saved meanwhile is not undone with a page that fails
+    /// (see `HealthModel.syncNow`).
     func syncInbound() async {
-        guard let db, let store, let healthProvider else { return }
+        guard let db, let healthProvider else { return }
         do {
-            _ = try await HealthSyncService(db: db, provider: healthProvider, writer: store,
+            let own = try db.separateConnection()
+            _ = try await HealthSyncService(db: own, provider: healthProvider, writer: HydrationStore(db: own),
                                             healthDomain: .water).syncUntilCaughtUp()
             syncProblem = nil
             refresh()

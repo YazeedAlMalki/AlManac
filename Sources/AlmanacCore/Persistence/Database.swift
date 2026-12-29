@@ -89,6 +89,20 @@ public final class Database: @unchecked Sendable {
 
     public static func inMemory() throws -> Database { try Database(path: ":memory:") }
 
+    /// Another connection to the same file, for a long run of writes that must not
+    /// share a transaction with this one.
+    ///
+    /// A write that opens no transaction joins whatever is open on its connection,
+    /// so on a shared one it is undone with somebody else's failure. Two
+    /// connections take turns at the file instead: a write waits for the other's
+    /// transaction to end, for `busy_timeout` at most, and reads do not wait.
+    ///
+    /// An in-memory database exists only inside its own connection, so it gives
+    /// back itself.
+    public func separateConnection() throws -> Database {
+        path == ":memory:" ? self : try Database(path: path)
+    }
+
     deinit { if let handle { sqlite3_close_v2(handle) } }
 
     /// Runs one or more statements with no parameters and no result rows.
