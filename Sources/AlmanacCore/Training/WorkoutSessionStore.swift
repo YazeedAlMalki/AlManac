@@ -138,12 +138,13 @@ public struct WorkoutSessionStore: @unchecked Sendable {
     @discardableResult
     public func log(_ draft: WorkoutSessionDraft) throws -> Int64 {
         let now = nowText
-        try db.run("""
+        return try db.insert("""
         INSERT INTO workoutSession
             (date, startTimestamp, endTimestamp, durationMinutes, rpe, notes,
              prescribedWorkoutId, sessionType, programDayId, rotationIndex, readinessAdjusted,
              createdAt, updatedAt)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        RETURNING id;
         """, [
             .text(draft.date),
             draft.startTimestamp.map { SQLValue.text(iso($0)) } ?? .null,
@@ -158,12 +159,6 @@ public struct WorkoutSessionStore: @unchecked Sendable {
             .integer(draft.readinessAdjusted ? 1 : 0),
             .text(now), .text(now)
         ])
-        var id: Int64 = 0
-        if let row = try db.query("SELECT last_insert_rowid() as id;").first,
-           let fetchedID = row.int("id") {
-            id = fetchedID
-        }
-        return id
     }
 
     @discardableResult

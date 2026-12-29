@@ -50,10 +50,11 @@ public struct ReadinessCycleStore: @unchecked Sendable {
                              primarySleepEpisodeId: Int64? = nil,
                              circadianContextId: Int64? = nil) throws -> Int64 {
         let createdAt = nowText
-        try db.run("""
+        return try db.insert("""
         INSERT INTO readiness_cycle
             (anchorDate, primaryWakeTimestamp, cycleStartTimestamp, primarySleepEpisodeId, circadianContextId, createdAt, updatedAt)
-        VALUES (?, ?, ?, ?, ?, ?, ?);
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+        RETURNING id;
         """, [
             .text(anchorDate),
             primaryWakeTimestamp.map { SQLValue.text(iso($0)) } ?? .null,
@@ -63,12 +64,6 @@ public struct ReadinessCycleStore: @unchecked Sendable {
             .text(createdAt),
             .text(createdAt)
         ])
-
-        guard let row = try db.query("SELECT last_insert_rowid() as id;").first,
-              let id = row.int("id") else {
-            throw ReadinessCycleStoreError.insertFailed
-        }
-        return id
     }
 
     /// The cycle for `anchorDate` if one already exists; otherwise a new bare
@@ -257,8 +252,4 @@ public struct ReadinessCycleStore: @unchecked Sendable {
     }
 
     private func iso8601ToDate(_ text: String) -> Date? { StoredInstant.date(text) }
-}
-
-public enum ReadinessCycleStoreError: Error, Sendable {
-    case insertFailed
 }

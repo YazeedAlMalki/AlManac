@@ -106,11 +106,12 @@ public struct ExerciseCatalogStore: @unchecked Sendable {
     @discardableResult
     public func insert(_ draft: ExerciseCatalogDraft) throws -> Int64 {
         let now = nowText
-        try db.run("""
+        let id = try db.insert("""
         INSERT INTO exerciseCatalog
             (sourceId, exerciseId, name, category, equipment, force, prescriptionType,
              licenseGroup, licenseAuthor, graphicPath, confidence, notes, createdAt, updatedAt)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        RETURNING id;
         """, [
             .text(draft.sourceId), .text(draft.exerciseId), .text(draft.name),
             draft.category.map { SQLValue.text($0) } ?? .null,
@@ -123,11 +124,6 @@ public struct ExerciseCatalogStore: @unchecked Sendable {
             draft.notes.map { SQLValue.text($0) } ?? .null,
             .text(now), .text(now)
         ])
-        var id: Int64 = 0
-        if let row = try db.query("SELECT last_insert_rowid() as id;").first,
-           let fetchedID = row.int("id") {
-            id = fetchedID
-        }
         // Mirror the primary muscle into `exerciseMuscle` here, at the write
         // path, rather than relying on Migration042's backfill alone. The
         // migration only sees rows that existed when it ran; the shipped
@@ -136,7 +132,7 @@ public struct ExerciseCatalogStore: @unchecked Sendable {
         // whole browse view reading as one "Unassigned" group. Keeping the
         // mirror here means the invariant holds for every insert, whenever it
         // happens.
-        if id != 0, let category = draft.category?.trimmingCharacters(in: .whitespacesAndNewlines),
+        if let category = draft.category?.trimmingCharacters(in: .whitespacesAndNewlines),
            !category.isEmpty {
             try addMuscle(to: id, muscle: category, isPrimary: true)
         }

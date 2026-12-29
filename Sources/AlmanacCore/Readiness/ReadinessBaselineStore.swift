@@ -38,8 +38,9 @@ public struct StoredReadinessBaseline: Sendable, Hashable, Identifiable {
 /// refresh writes it again.
 ///
 /// **A type's first save does take one**, and can wait for one sync page. It
-/// inserts, and an insert landing between a sync's own insert and its
-/// `last_insert_rowid()` would hand the sync this row's id.
+/// inserts, and stores used to ask the connection for the last inserted id, so
+/// it could have handed a sync this row's. They no longer do
+/// (`Database.insert`); the wait is kept until someone decides to drop it.
 ///
 /// **Deliberately not read back by the scoring path.** The service computes
 /// from the same stores the row summarises, so reading the row back would mean
@@ -109,8 +110,7 @@ public struct ReadinessBaselineStore: @unchecked Sendable {
         SELECT 1 AS found FROM readiness_baseline WHERE baselineType = ? AND shiftType IS ? LIMIT 1;
         """, key).isEmpty else { return }
 
-        // An insert moves the connection's `last_insert_rowid()`, which a sync on
-        // another thread may be about to read for a row of its own.
+        // Waits its turn behind a sync; see the type's comment for why.
         try db.transaction {
             try db.run("""
             INSERT INTO readiness_baseline

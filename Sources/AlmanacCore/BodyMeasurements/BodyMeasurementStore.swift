@@ -107,15 +107,15 @@ public struct BodyMeasurementStore: Sendable {
         let needsSide = draft.measurementType.supportsSides && trackSides
         guard needsSide == (draft.side != nil) else { throw BodyMeasurementError.invalidSide }
         return try db.transaction {
-            try db.run("""
+            try db.insert("""
             INSERT INTO \(draft.measurementType.table)
                 (measured_at, logical_day, measurement_type, side, value_cm, source, note)
-            VALUES (?, ?, ?, ?, ?, 'manual', ?);
+            VALUES (?, ?, ?, ?, ?, 'manual', ?)
+            RETURNING id;
             """, [.text(ISO8601DateFormatter().string(from: draft.measuredAt)),
                   .text(timeModel.logicalDay(draft.measuredAt).value), .text(draft.measurementType.rawValue),
                   draft.side.map { .text($0.rawValue) } ?? .null, .real(draft.valueCm),
                   draft.note.map(SQLValue.text) ?? .null])
-            return try db.query("SELECT last_insert_rowid() AS id;").first!.int("id")!
         }
     }
 

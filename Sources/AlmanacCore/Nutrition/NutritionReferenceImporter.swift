@@ -73,7 +73,7 @@ public struct NutritionReferenceImporter: @unchecked Sendable {
 
     @discardableResult
     public func importBundle(at path: String) throws -> NutritionImportReport {
-        // ATTACH would create an empty database at a missing path and import nothing.
+        // Said by name here; `readOnlyURI` is what keeps ATTACH from creating a missing file.
         guard FileManager.default.fileExists(atPath: path) else {
             throw NutritionImportError.bundleMissing(path: path)
         }
@@ -81,7 +81,7 @@ public struct NutritionReferenceImporter: @unchecked Sendable {
     }
 
     func importBundle(at path: String, bundleSHA256 sha256: String) throws -> NutritionImportReport {
-        try db.run("ATTACH DATABASE ? AS bundle;", [.text(path)])
+        try db.run("ATTACH DATABASE ? AS bundle;", [.text(Self.readOnlyURI(ofFileAt: path))])
         defer { try? db.execute("DETACH DATABASE bundle;") }
 
         let version = try meta("schema_version")
@@ -241,6 +241,19 @@ public struct NutritionReferenceImporter: @unchecked Sendable {
             return NutritionImportReport(bundleSHA256: sha256, schemaVersion: Self.supportedSchemaVersion,
                                          namespaces: namespaces, foodCount: foods, valueCount: values)
         }
+    }
+
+    /// The bundle as SQLite may attach it: read-only, and promised not to change while open.
+    ///
+    /// A plain path is attached for writing, and `Database.transaction` begins with
+    /// `BEGIN IMMEDIATE`, which locks every attached file that can be written: two imports
+    /// of one shipped file then waited for each other until one gave up with "database is
+    /// locked". `immutable` is what takes no lock at all, and lets a file in WAL mode open
+    /// in a folder that cannot be written to; `mode=ro` alone does neither. It also means a
+    /// `-wal` or `-journal` beside the file is not read: the file alone is the bundle, as
+    /// it is for the SHA-256. `URL` escapes the characters a URI gives another meaning.
+    private static func readOnlyURI(ofFileAt path: String) -> String {
+        URL(fileURLWithPath: path).absoluteString + "?mode=ro&immutable=1"
     }
 
     /// The bundle's qualifiers must be exactly NutrientQualifier, meaning the same things.
