@@ -1747,3 +1747,9 @@ Left as it is, because each way out costs something:
 connection after the statement, the same fault in a smaller place. A wrong count
 turns "was that row found?" into a wrong yes or no; no id is involved. *Overrule
 by:* holding the same mutex in `Database.run`.
+
+### The recovery-day points (2026-12-29)
+
+- **They count from the first fully green run of `master`** (52389166028), not
+  from the red run before it that also passed the test. *Overrule by:* the
+  2026-12-29 section in `docs/implementation-status.md`.
