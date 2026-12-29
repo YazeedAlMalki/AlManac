@@ -1677,3 +1677,9 @@ the upgrade on a copy, install if it passes; and delete the test copies after.
   the same helper.
 - **The app is left alone.** The switch is iOS's own and has no code of ours in
   the way of a touch. *Overrule by:* a missed tap seen on a real iPhone.
+
+### The recovery-day points (2026-12-29)
+
+- **They count from the first fully green run of `master`** (52389166028), not
+  from the red run before it that also passed the test. *Overrule by:* the
+  2026-12-29 section in `docs/implementation-status.md`.
