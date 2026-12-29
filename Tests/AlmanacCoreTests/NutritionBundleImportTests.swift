@@ -230,6 +230,99 @@ final class NutritionBundleImportTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: missing), "ATTACH must not have created it")
     }
 
+    // MARK: - The shipped file is only ever read
+
+    /// Runs `body` when the importer asks for the time, which it does once, inside its
+    /// transaction. That makes two imports overlap on purpose, on one thread.
+    private final class ClockInsideTheImport: Clock, @unchecked Sendable {
+        private let body: () -> Void
+        init(_ body: @escaping () -> Void) { self.body = body }
+        var now: Date { body(); return Date(timeIntervalSince1970: 1_790_000_000) }
+    }
+
+    /// Two databases can import one file at the same moment. `BEGIN IMMEDIATE` locks
+    /// every attached database that can be written, so the second import used to wait
+    /// for the whole of the first and give up with "database is locked" (GitHub run
+    /// 52409674782, 2026-12-28, where the first took longer than the five second wait).
+    func testTwoImportsOfTheSameFileDoNotWaitForEachOther() throws {
+        let path = try bundle()
+        let first = try migrated(), second = try migrated()
+        try second.execute("PRAGMA busy_timeout = 50;")
+
+        var overlapping: Result<NutritionImportReport, Error>?
+        let clock = ClockInsideTheImport {
+            overlapping = Result { try NutritionReferenceImporter(db: second).importBundle(at: path) }
+        }
+        try NutritionReferenceImporter(db: first, clock: clock).importBundle(at: path)
+
+        XCTAssertEqual(try XCTUnwrap(overlapping).get().foodCount, 8)
+        XCTAssertEqual(try foodCount(first), 8)
+        XCTAssertEqual(try foodCount(second), 8)
+    }
+
+    /// The strongest lock another connection can hold on the file does not matter either,
+    /// in the journal mode the bundle ships in or in WAL.
+    func testAnImportIgnoresALockHeldOnTheFile() throws {
+        for mode in ["DELETE", "WAL"] {
+            let path = try bundle()
+            let holder = try Database(path: path)
+            try holder.execute("PRAGMA journal_mode = \(mode); BEGIN EXCLUSIVE;")
+            let db = try migrated()
+            try db.execute("PRAGMA busy_timeout = 50;")
+            XCTAssertEqual(try NutritionReferenceImporter(db: db).importBundle(at: path).foodCount, 8, mode)
+            try holder.execute("ROLLBACK;")
+        }
+    }
+
+    /// The app's own folder cannot be written to, so the file must open there in any
+    /// journal mode, unchanged and with no `-wal`, `-shm` or `-journal` beside it.
+    func testABundleInAnyJournalModeImportsFromAFolderThatCannotBeWrittenTo() throws {
+        let files = FileManager.default
+        for mode in ["DELETE", "TRUNCATE", "PERSIST", "WAL"] {
+            let folder = NSTemporaryDirectory() + "almanac-read-only-\(UUID().uuidString)"
+            try files.createDirectory(atPath: folder, withIntermediateDirectories: true)
+            addTeardownBlock {
+                try? files.setAttributes([.posixPermissions: 0o755], ofItemAtPath: folder)
+                try? files.removeItem(atPath: folder)
+            }
+            let source = try bundle()
+            try Database(path: source).execute("PRAGMA journal_mode = \(mode);")
+            let path = folder + "/bundle.sqlite"
+            try files.copyItem(atPath: source, toPath: path)
+            try files.setAttributes([.posixPermissions: 0o444], ofItemAtPath: path)
+            try files.setAttributes([.posixPermissions: 0o555], ofItemAtPath: folder)
+            let before = try SHA256File.hex(ofFileAt: path)
+
+            let report = try NutritionReferenceImporter(db: migrated()).importBundle(at: path)
+            XCTAssertEqual(report.foodCount, 8, mode)
+            XCTAssertEqual(try SHA256File.hex(ofFileAt: path), before, mode)
+            XCTAssertEqual(try files.contentsOfDirectory(atPath: folder), ["bundle.sqlite"], mode)
+        }
+    }
+
+    /// The file is named to SQLite as a URI, where these characters mean something else
+    /// unless they are escaped: `?` starts the options, `#` ends the name, `%41` is "A".
+    func testABundleWhoseNameHasSpacesAndURICharactersImports() throws {
+        let folder = NSTemporaryDirectory() + "almanac bundle \(UUID().uuidString)"
+        try FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
+        addTeardownBlock { try? FileManager.default.removeItem(atPath: folder) }
+        for name in ["with space", "a?mode=memory", "a#b", "100%", "%41", "a&b=c;d+e", "it's \"q\"", "طبق é"] {
+            let path = folder + "/\(name).sqlite"
+            try FileManager.default.copyItem(atPath: bundle(), toPath: path)
+            XCTAssertEqual(try NutritionReferenceImporter(db: migrated()).importBundle(at: path).foodCount, 8, name)
+        }
+    }
+
+    /// The check for a missing file is not all that stands in the way: attaching a path
+    /// with nothing there must fail rather than leave an empty database behind.
+    func testAttachingAMissingFileDoesNotCreateIt() throws {
+        let missing = NSTemporaryDirectory() + "almanac-no-such-bundle-\(UUID().uuidString).sqlite"
+        addTeardownBlock { try? FileManager.default.removeItem(atPath: missing) }
+        XCTAssertThrowsError(try NutritionReferenceImporter(db: migrated())
+            .importBundle(at: missing, bundleSHA256: "none"))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: missing))
+    }
+
     // Names are folded with Laboratory's TextFold, so case, accents and Arabic letter
     // variants do not decide whether a food is found.
     func testSearchMatchesEveryLanguageFoldedAndReturnsEachFoodOnce() throws {
