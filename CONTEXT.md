@@ -1705,6 +1705,13 @@ screen had said it was saved. **The choices below have not been confirmed.**
   this iMac, and a save gives up after 5. Generated records synced in shuffled
   pages give the same episodes as classifying everything at once. *Overrule by:*
   `SleepEpisodeHealthBridge.episodes(around:)`.
+- **A page of workouts reads the logged sessions once**, for the same reason: 300
+  workouts beside 200 logged by hand held the file for 40 s, now 0.06 s. *Overrule
+  by:* `WorkoutSessionHealthBridge.apply`.
+- **Pages stay at 2,000 samples.** The longest left hold the file for about 1.1 s
+  on this iMac (weight, water; full pages, so a first import only), most of it
+  building date formatters. *Overrule by:* `HealthKitProvider.pageSize`, or
+  `StoredInstant` in those stores.
 - **Withdrawing the last night on record now removes it.** It used to stay, since
   a record with no samples left ended the pass early. *Overrule by:*
   `SleepEpisodeHealthBridge.reclassify`.
