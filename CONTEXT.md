@@ -418,8 +418,8 @@ main thread. **None of the choices below has been confirmed.**
 - **Every sleep page still reads every stored sleep sample**, inside the lock.
   That is now most of what is left: about 2.5 s for 532 nights in a debug build
   on this iMac. Other main-thread writes that use a transaction (logging a
-  drink, today's fast) can still wait that long. *Overrule by:* narrowing
-  `SleepStageSampleStore.allLiveSamples()` in `reclassify` to the days touched.
+  drink, today's fast) can still wait that long. *Overruled 2026-12-29:* a page
+  reads the nights it touches; see "The sync's own connection" below.
 
 ### Fasting and prayer (2026-10-06)
 
@@ -1662,3 +1662,40 @@ the upgrade on a copy, install if it passes; and delete the test copies after.
 - **The first-opening freeze does not take points away.** No rule in the table
   names it, and the data arrived whole. *Overrule by:* "The rules" in
   `docs/implementation-status.md`, 2026-12-27.
+
+### The sync's own connection (2026-12-29)
+
+**Confirmed by the owner:** the sync gets a database connection of its own, chosen
+over making saves wait for a page and over shorter pages. What it was for: a write
+that opens no transaction (a mood, soreness, digestion, a workout and its sets, a
+supplement, a context tag, a typed weight) joined the page a sync was writing on
+the connection they shared, and was undone with it if the page failed, after the
+screen had said it was saved. **The choices below have not been confirmed.**
+
+- **One connection per import, opened when it starts**, rather than one kept open
+  beside the app's. Two imports never share a transaction either, nothing changes
+  at start-up, and one that cannot be opened is reported like any other failed
+  sync. *Overrule by:* `Database.separateConnection` and its two callers,
+  `HealthModel.syncNow` and `HydrationModel.syncInbound`.
+- **What Almanac sends to Apple Health stays on the app's connection.** It stamps
+  single rows, and a stamp undone with a page would send the same drink twice.
+  *Overrule by:* `HealthModel.syncNow`.
+- **0.12 s between two pages.** A save now waits for the page in progress, and
+  SQLite does not queue it but looks again every 0.1 s at most; without the pause
+  a save waited for a whole 30-page import in the test. A first import of 100
+  pages takes 12 s longer. *Overrule by:* `HealthSyncService.pauseBetweenPages`.
+- **A sleep page reads the nights it touches, not every sample on record.** This
+  was not asked for, but without it the choice brings the freeze back: on a record
+  of 1,000 nights each page, even one new night, held the file for 4.5 s of work on
+  this iMac, and a save gives up after 5. Generated records synced in shuffled
+  pages give the same episodes as classifying everything at once. *Overrule by:*
+  `SleepEpisodeHealthBridge.episodes(around:)`.
+- **Withdrawing the last night on record now removes it.** It used to stay, since
+  a record with no samples left ended the pass early. *Overrule by:*
+  `SleepEpisodeHealthBridge.reclassify`.
+
+**Found, not changed:** a page read from Apple Health just before a backup is
+restored, and written just after, puts its newer cursor on the restored record, so
+what lies between the two cursors is not read again. It was so before this change.
+*Overrule by:* checking in `HealthSyncService.syncOnce`, inside the transaction,
+that the cursor is still the one the page was read from.

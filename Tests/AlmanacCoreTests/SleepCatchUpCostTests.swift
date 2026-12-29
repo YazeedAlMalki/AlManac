@@ -4,7 +4,7 @@ import CSQLite
 
 /// Counts the rows of one table SQLite hands back on one connection, using
 /// SQLite's own trace hook, so nothing in the app has to count for the test.
-private final class RowCounter {
+final class RowCounter {
     private(set) var rows = 0
     private let db: Database
     private let clause: String

@@ -5,9 +5,10 @@ import AlmanacCore
 /// screen's view of what came back.
 ///
 /// Shares the app's `Database` connection like the other models, configured from
-/// `AlmanacApp`, for everything but the import itself: see `syncNow`. Left without a provider, every method here is a no-op — the app
-/// must run normally on a device with no Health permission, and on a simulator
-/// with no Health app at all.
+/// `AlmanacApp`, for everything but the import itself: see `syncNow`. Left
+/// without a provider, every method here is a no-op — the app must run normally
+/// on a device with no Health permission, and on a simulator with no Health app
+/// at all.
 @MainActor
 final class HealthModel: ObservableObject {
     @Published private(set) var summaries: [HealthSummary] = []
