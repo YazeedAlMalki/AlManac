@@ -1662,3 +1662,21 @@ the upgrade on a copy, install if it passes; and delete the test copies after.
 - **The first-opening freeze does not take points away.** No rule in the table
   names it, and the data arrived whole. *Overrule by:* "The rules" in
   `docs/implementation-status.md`, 2026-12-27.
+
+### The shipped food file is only ever read (2026-12-29)
+
+- **The importer attaches the shipped file read-only and as unchanging**
+  (`file:…?mode=ro&immutable=1`), so it takes no lock on it and cannot write to
+  it. An ordinary attach is open for writing, and `BEGIN IMMEDIATE` locks every
+  attached file that is, so two imports at once waited for each other and the
+  second gave up after five seconds. `mode=ro` alone is not enough: it still
+  waits for a lock someone else holds. *Overrule by:*
+  `NutritionReferenceImporter.readOnlyURI(ofFileAt:)`.
+- **The file alone is the bundle.** A `-wal` or `-journal` left beside it is not
+  read, as it never counted in the SHA-256 that names the bundle either. The
+  shipped file has neither. *Overrule by:* the same function.
+- **Every writable connection accepts `file:` names** (`SQLITE_OPEN_URI`), because
+  an attach only understands them if its connection does. Every path the app opens
+  is absolute, so none starts with `file:`. *Overrule by:* `Database.init(path:)`.
+- **The five second wait stays**, and no test is run on its own to avoid the
+  clash. *Overrule by:* `PRAGMA busy_timeout` in `Database.init(path:)`.
