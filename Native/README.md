@@ -50,9 +50,10 @@ separately deployed service. The target supports iPhone and iPad on iOS 17+.
   a dashboard of today's total against a settings-configurable daily goal,
   and delete. Backed by `HydrationLoggingService`/`HydrationStore` in the
   core; `LaboratoryModel` and `HydrationModel` share one `Database` connection.
-  Nutrition's first-install reference import is the one temporary exception:
-  it uses a second connection on a utility task so its long write transaction
-  does not block the main actor from opening the dashboard.
+  Two things write through a second connection of their own: Nutrition's
+  first-install reference import, so its long write transaction does not block
+  the main actor from opening the dashboard, and every import from Apple Health,
+  so an entry saved on a screen is never part of a page that is rolled back.
 - HealthKit: read and write, via the one file permitted to `import HealthKit`
   (`HealthKitProvider.swift`). `HydrationModel` keeps owning `.water`'s own
   inbound sync and outbound write-back (`HydrationWriteback`), so a second

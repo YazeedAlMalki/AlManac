@@ -103,51 +103,86 @@ public struct SleepEpisodeHealthBridge: HealthSampleWriting, @unchecked Sendable
     /// widening covers real sleep data; widen further only if a sample chain ever
     /// spans two boundaries.
     ///
-    /// A first sync imports every historical night, so this loads all live sleep
-    /// samples and re-selects a primary for each of ~1,000 days. Pure and fast
-    /// enough at that size; if it ever shows up, narrow the load to the primary's
-    /// 26-hour window per day.
-    ///
-    /// **All of this runs inside the sync's transaction**, so anything here that
-    /// costs (nights touched) x (nights on record) freezes whoever waits for
-    /// that transaction. Linking used to read every cycle for every night, and
-    /// after five weeks away iOS closed the app for it (2026-12-28). Look things
-    /// up per night, or work them out once per pass as `wakeDays` is.
+    /// **All of this runs with the sync's transaction open**, and whatever is
+    /// saved on a screen meanwhile waits for it. So nothing here may cost
+    /// (nights touched) x (nights on record), nor read the whole record for one
+    /// night: linking used to read every cycle for every night, and after five
+    /// weeks away iOS closed the app for it (2026-12-28); classifying used to
+    /// read every sample ever synced, 4.5 s of work for one night on a record of
+    /// 1,000 (2026-12-29).
     private func reclassify(_ touched: Set<LogicalDay>, in db: Database) throws {
-        guard !touched.isEmpty else { return }
         var days = touched
         for day in touched {
             if let next = timeModel.day(after: day) { days.insert(next) }
         }
 
-        let grouped = SleepClassifier.groupIntoEpisodes(try stageSamples.allLiveSamples())
-        guard !grouped.isEmpty else { return }
+        for run in runs(of: days) {
+            let grouped = try episodes(around: run)
+            let wakeDays = grouped.map { timeModel.logicalDay($0.end) }
 
-        let wakeDays = grouped.map { timeModel.logicalDay($0.end) }
-
-        for day in days.sorted() {
-            let decision = SleepClassifier.determinePrimary(
-                episodes: grouped, anchor: day, timeModel: timeModel)
-            let typed = SleepClassifier.assignTypes(episodes: grouped, primary: decision)
-            // Only episodes waking on this day are written, and only from this
-            // day's own selection — an episode is persisted once, by the day it
-            // belongs to, so a neighbouring day's window cannot retype it.
-            let mine = zip(typed, wakeDays).filter { $0.1 == day }.map(\.0)
-            for episode in mine {
-                let id = try episodes.upsert(episode,
-                                              timezoneOffset: zone.offsetMinutes ?? 0,
-                                              logicalDay: day.value)
-                // §8.4: a HealthKit sleep close that classifies as primary is
-                // exactly this service's trigger condition — create or update
-                // this day's readiness cycle and re-link its wellness logs.
-                // Idempotent, so re-classifying an unchanged night is a no-op.
-                if episode.type == .primary {
-                    try primaryLinking.linkPrimaryEpisode(episodeId: id)
+            for day in run {
+                let decision = SleepClassifier.determinePrimary(
+                    episodes: grouped, anchor: day, timeModel: timeModel)
+                let typed = SleepClassifier.assignTypes(episodes: grouped, primary: decision)
+                // Only episodes waking on this day are written, and only from this
+                // day's own selection — an episode is persisted once, by the day it
+                // belongs to, so a neighbouring day's window cannot retype it.
+                let mine = zip(typed, wakeDays).filter { $0.1 == day }.map(\.0)
+                for episode in mine {
+                    let id = try episodes.upsert(episode,
+                                                  timezoneOffset: zone.offsetMinutes ?? 0,
+                                                  logicalDay: day.value)
+                    // §8.4: a HealthKit sleep close that classifies as primary is
+                    // exactly this service's trigger condition — create or update
+                    // this day's readiness cycle and re-link its wellness logs.
+                    // Idempotent, so re-classifying an unchanged night is a no-op.
+                    if episode.type == .primary {
+                        try primaryLinking.linkPrimaryEpisode(episodeId: id)
+                    }
                 }
+                try retireSuperseded(on: day,
+                                     keeping: Set(mine.compactMap { $0.healthKitUUIDs.first }),
+                                     in: db)
             }
-            try retireSuperseded(on: day,
-                                 keeping: Set(mine.compactMap { $0.healthKitUUIDs.first }),
-                                 in: db)
+        }
+    }
+
+    /// `days` in order, split where days that share no samples begin, so that one
+    /// old night withdrawn beside a new one does not read everything in between.
+    private func runs(of days: Set<LogicalDay>) -> [[LogicalDay]] {
+        var runs: [[LogicalDay]] = []
+        for day in days.sorted() {
+            if let last = runs.last?.last.flatMap({ timeModel.start(of: $0) }),
+               let start = timeModel.start(of: day), start.timeIntervalSince(last) < 3 * 86_400 {
+                runs[runs.count - 1].append(day)
+            } else {
+                runs.append([day])
+            }
+        }
+        return runs
+    }
+
+    /// Every episode these days can depend on, whole: those waking on one of
+    /// them, and those `determinePrimary` weighs for them.
+    ///
+    /// An episode is identified by its first sample, so one cut short at the near
+    /// edge would be stored as a different night. The read goes further back until
+    /// no episode it needs begins within the merge gap of the edge. The far edge
+    /// needs no such care: what runs past it wakes on a later day.
+    private func episodes(around run: [LogicalDay]) throws -> [SleepEpisode] {
+        guard let first = run.first, let last = run.last else { return [] }
+        let from = SleepClassifier.generalWindow(anchor: first, timeModel: timeModel).start
+        // Past the last day's end, which is 25 hours long when the clocks go back.
+        let to = SleepClassifier.generalWindow(anchor: last, timeModel: timeModel).end.addingTimeInterval(13 * 3600)
+        let gap = SleepClassifier.episodeGapMinutes * 60
+        var reach: TimeInterval = 86_400
+        while true {
+            let edge = from.addingTimeInterval(-reach)
+            let grouped = SleepClassifier.groupIntoEpisodes(
+                try stageSamples.samples(from: edge, to: to.addingTimeInterval(gap + 1)))
+            let isCut = grouped.contains { $0.end >= from && $0.start <= edge.addingTimeInterval(gap) }
+            if !isCut { return grouped }
+            reach *= 2
         }
     }
 

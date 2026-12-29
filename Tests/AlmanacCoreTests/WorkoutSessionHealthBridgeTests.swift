@@ -211,4 +211,57 @@ final class WorkoutSessionHealthBridgeTests: XCTestCase {
         XCTAssertNil(row.string("healthKitUUID"), "the claim is released")
         XCTAssertNil(row.string("source"), "and it never claimed to be HealthKit's")
     }
+
+    // MARK: - A page of many
+
+    /// `count` sessions logged by hand, one a day at 06:00.
+    private func logSessions(_ count: Int, in db: Database) throws {
+        for day in 0..<count {
+            let start = Date(timeIntervalSince1970: 1_735_711_200 + Double(day) * 86_400)
+            try db.run("""
+            INSERT INTO workoutSession (date, startTimestamp, endTimestamp, durationMinutes, createdAt, updatedAt)
+            VALUES (?, ?, ?, 60, ?, ?);
+            """, [.text(StoredInstant.text(start).prefix(10).description), .text(StoredInstant.text(start)),
+                  .text(StoredInstant.text(start.addingTimeInterval(3600))),
+                  .text(StoredInstant.text(start)), .text(StoredInstant.text(start))])
+        }
+    }
+
+    private func rowsRead(importing count: Int) async throws -> Int {
+        let (db, provider, bridge) = try fixture()
+        try logSessions(20, in: db)
+        let counter = RowCounter(db, table: "workoutSession")
+        // Evenings, so none is a session logged above.
+        try await sync(bridge, provider, db, added: (0..<count).map { n in
+            let start = Date(timeIntervalSince1970: 1_735_754_400 + Double(n) * 86_400)
+            return HealthSample(externalID: "hk-\(n)", domain: .workouts, start: start,
+                                end: start.addingTimeInterval(1800), value: nil, unit: nil)
+        })
+        return counter.rows
+    }
+
+    /// Every workout used to read every logged session again, with the file
+    /// locked: 300 workouts beside 200 sessions took 40 s on the owner's iMac
+    /// (2026-12-29), and a save on a screen gives up after 5.
+    func testAPageOfWorkoutsReadsTheLoggedSessionsOnce() async throws {
+        let one = try await rowsRead(importing: 1)
+        let thirty = try await rowsRead(importing: 30)
+        XCTAssertGreaterThan(one, 0, "the counter saw nothing, so the comparison would prove nothing")
+        XCTAssertEqual(thirty, one, "each workout read the logged sessions again")
+    }
+
+    /// One logged session is one workout. The second of two in the same page must
+    /// not take over the session the first has just claimed.
+    func testTwoWorkoutsInOnePageDoNotShareALoggedSession() async throws {
+        let (db, provider, bridge) = try fixture()
+        try logSessions(1, in: db)
+        try await sync(bridge, provider, db, added: [
+            workout("hk-1", "2025-01-01T06:00:00Z", "2025-01-01T07:00:00Z"),
+            workout("hk-2", "2025-01-01T06:05:00Z", "2025-01-01T07:00:00Z"),
+        ])
+        let rows = try db.query("SELECT healthKitUUID, source FROM workoutSession ORDER BY id;")
+        XCTAssertEqual(rows.map { $0.string("healthKitUUID") }, ["hk-1", "hk-2"])
+        XCTAssertEqual(rows.map { $0.string("source") }, [nil, "healthkit"],
+                       "the logged session is claimed once, and the other workout gets its own")
+    }
 }

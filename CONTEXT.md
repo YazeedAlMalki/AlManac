@@ -418,8 +418,8 @@ main thread. **None of the choices below has been confirmed.**
 - **Every sleep page still reads every stored sleep sample**, inside the lock.
   That is now most of what is left: about 2.5 s for 532 nights in a debug build
   on this iMac. Other main-thread writes that use a transaction (logging a
-  drink, today's fast) can still wait that long. *Overrule by:* narrowing
-  `SleepStageSampleStore.allLiveSamples()` in `reclassify` to the days touched.
+  drink, today's fast) can still wait that long. *Overruled 2026-12-29:* a page
+  reads the nights it touches; see "The sync's own connection" below.
 
 ### Fasting and prayer (2026-10-06)
 
@@ -1727,13 +1727,14 @@ choices below has been confirmed.**
   link between rows before this fix, and nothing here looks for one. *Overrule
   by:* a read-only check of the record, as its own task.
 
-**Waiting for the owner: a write can be lost with a sync that fails.** A write
+**A write could be lost with a sync that fails.** *Decided 2026-12-29:* the owner
+chose the second way out below; see "The sync's own connection". A write
 that opens no transaction of its own (mood, soreness, digestion, a workout and
 its sets, a supplement, a context tag, a typed weight) joins whatever transaction
 is open on the connection. If that is a sync's page and the page fails, the write
 is undone with it, after the screen said it was saved. It needs a page to fail
 (a full disk, a refused row) in the same moment, so it is rare, and it is not new.
-Left as it is, because each way out costs something:
+It was left as it was in that change, because each way out costs something:
 
 - *wait for the page*: safe, and brings back the main-thread wait that froze the
   app;
@@ -1753,3 +1754,47 @@ by:* holding the same mutex in `Database.run`.
 - **They count from the first fully green run of `master`** (52389166028), not
   from the red run before it that also passed the test. *Overrule by:* the
   2026-12-29 section in `docs/implementation-status.md`.
+
+### The sync's own connection (2026-12-29)
+
+**Confirmed by the owner:** the sync gets a database connection of its own, chosen
+over making saves wait for a page and over shorter pages. What it was for: a write
+that opens no transaction (a mood, soreness, digestion, a workout and its sets, a
+supplement, a context tag, a typed weight) joined the page a sync was writing on
+the connection they shared, and was undone with it if the page failed, after the
+screen had said it was saved. **The choices below have not been confirmed.**
+
+- **One connection per import, opened when it starts**, rather than one kept open
+  beside the app's. Two imports never share a transaction either, nothing changes
+  at start-up, and one that cannot be opened is reported like any other failed
+  sync. *Overrule by:* `Database.separateConnection` and its two callers,
+  `HealthModel.syncNow` and `HydrationModel.syncInbound`.
+- **What Almanac sends to Apple Health stays on the app's connection.** It stamps
+  single rows, and a stamp undone with a page would send the same drink twice.
+  *Overrule by:* `HealthModel.syncNow`.
+- **0.12 s between two pages.** A save now waits for the page in progress, and
+  SQLite does not queue it but looks again every 0.1 s at most; without the pause
+  a save waited for a whole 30-page import in the test. A first import of 100
+  pages takes 12 s longer. *Overrule by:* `HealthSyncService.pauseBetweenPages`.
+- **A sleep page reads the nights it touches, not every sample on record.** This
+  was not asked for, but without it the choice brings the freeze back: on a record
+  of 1,000 nights each page, even one new night, held the file for 4.5 s of work on
+  this iMac, and a save gives up after 5. Generated records synced in shuffled
+  pages give the same episodes as classifying everything at once. *Overrule by:*
+  `SleepEpisodeHealthBridge.episodes(around:)`.
+- **A page of workouts reads the logged sessions once**, for the same reason: 300
+  workouts beside 200 logged by hand held the file for 40 s, now 0.06 s. *Overrule
+  by:* `WorkoutSessionHealthBridge.apply`.
+- **Pages stay at 2,000 samples.** The longest left hold the file for about 1.1 s
+  on this iMac (weight, water; full pages, so a first import only), most of it
+  building date formatters. *Overrule by:* `HealthKitProvider.pageSize`, or
+  `StoredInstant` in those stores.
+- **Withdrawing the last night on record now removes it.** It used to stay, since
+  a record with no samples left ended the pass early. *Overrule by:*
+  `SleepEpisodeHealthBridge.reclassify`.
+
+**Found, not changed:** a page read from Apple Health just before a backup is
+restored, and written just after, puts its newer cursor on the restored record, so
+what lies between the two cursors is not read again. It was so before this change.
+*Overrule by:* checking in `HealthSyncService.syncOnce`, inside the transaction,
+that the cursor is still the one the page was read from.

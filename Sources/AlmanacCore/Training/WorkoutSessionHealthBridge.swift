@@ -75,23 +75,19 @@ public struct WorkoutSessionHealthBridge: HealthSampleWriting, @unchecked Sendab
     }
 
     private var nowText: String { iso(clock.now) }
-    private func iso(_ date: Date) -> String {
-        let f = ISO8601DateFormatter()
-        f.formatOptions = [.withInternetDateTime]
-        return f.string(from: date)
-    }
-    private func parse(_ text: String) -> Date? {
-        let f = ISO8601DateFormatter()
-        f.formatOptions = [.withInternetDateTime]
-        return f.date(from: text)
-    }
+    private func iso(_ date: Date) -> String { StoredInstant.text(date) }
+    private func parse(_ text: String) -> Date? { StoredInstant.date(text) }
 
     @discardableResult
     public func apply(_ changeSet: HealthChangeSet, in db: Database) throws -> HealthApplyCounts {
         var inserted = 0, updated = 0, deleted = 0
 
-        for sample in changeSet.added where sample.domain == .workouts {
-            switch try link(sample, in: db) {
+        let workouts = changeSet.added.filter { $0.domain == .workouts }
+        // Read once for the page: every workout reading the logged sessions again
+        // held the file for 40 s on 300 workouts and 200 sessions (2026-12-29).
+        var unclaimed = workouts.isEmpty ? [] : try unclaimedSessions(in: db)
+        for sample in workouts {
+            switch try link(sample, claimingFrom: &unclaimed, in: db) {
             case .created: inserted += 1
             case .claimed: updated += 1
             }
@@ -112,8 +108,10 @@ public struct WorkoutSessionHealthBridge: HealthSampleWriting, @unchecked Sendab
         let sample: HealthKitWorkoutSample
     }
 
-    /// Claims a confident existing session, or inserts a new one.
-    private func link(_ sample: HealthSample, in db: Database) throws -> Outcome {
+    /// Claims a confident existing session, or inserts a new one. A claimed
+    /// session leaves `unclaimed`, so the page's next workout cannot take it over.
+    private func link(_ sample: HealthSample, claimingFrom unclaimed: inout [Candidate],
+                      in db: Database) throws -> Outcome {
         // Already linked by an earlier sync: refresh the facts, don't re-link.
         if try existingClaim(for: sample.externalID, in: db) != nil {
             try refreshClaimed(sample, in: db)
@@ -123,17 +121,16 @@ public struct WorkoutSessionHealthBridge: HealthSampleWriting, @unchecked Sendab
         // Only unclaimed sessions can be candidates — a session already claimed
         // by a *different* workout is that workout's, not this one's. The
         // matcher is symmetric, so the workout is the window here.
-        let candidates = try unclaimedSessions(in: db)
         let best = WorkoutHealthKitMatcher.match(
             sessionStart: sample.start, sessionEnd: sample.end,
-            candidates: candidates.map(\.sample))
+            candidates: unclaimed.map(\.sample))
         guard let best,
-              let candidate = candidates.first(where: { $0.sample.externalID == best.externalID }) else {
+              let index = unclaimed.firstIndex(where: { $0.sample.externalID == best.externalID }) else {
             try insert(sample, in: db)
             return .created
         }
 
-        try claim(sessionId: candidate.id, with: sample, in: db)
+        try claim(sessionId: unclaimed.remove(at: index).id, with: sample, in: db)
         return .claimed
     }
 

@@ -2,20 +2,21 @@ import XCTest
 import CSQLite
 @testable import AlmanacCore
 
-/// Counts the `readiness_cycle` rows SQLite hands back on one connection, using
+/// Counts the rows of one table SQLite hands back on one connection, using
 /// SQLite's own trace hook, so nothing in the app has to count for the test.
-private final class CycleRowCounter {
+final class RowCounter {
     private(set) var rows = 0
     private let db: Database
+    private let clause: String
 
-    init(_ db: Database) {
+    init(_ db: Database, table: String) {
         self.db = db
+        self.clause = "FROM \(table)"
         sqlite3_trace_v2(db.rawHandle, UInt32(SQLITE_TRACE_ROW), { _, context, statement, _ in
             guard let context, let statement,
                   let sql = sqlite3_sql(OpaquePointer(statement)) else { return 0 }
-            if String(cString: sql).contains("FROM readiness_cycle") {
-                Unmanaged<CycleRowCounter>.fromOpaque(context).takeUnretainedValue().rows += 1
-            }
+            let counter = Unmanaged<RowCounter>.fromOpaque(context).takeUnretainedValue()
+            if String(cString: sql).contains(counter.clause) { counter.rows += 1 }
             return 0
         }, Unmanaged.passUnretained(self).toOpaque())
     }
@@ -96,9 +97,9 @@ final class SleepCatchUpCostTests: XCTestCase {
                                         healthDomain: .sleep, clock: clock).syncUntilCaughtUp()
     }
 
-    private func cycleRowsRead(catchingUp nights: Int, after history: Int) async throws -> Int {
+    private func rowsRead(of table: String, catchingUp nights: Int, after history: Int) async throws -> Int {
         let db = try database(withNights: history)
-        let counter = CycleRowCounter(db)
+        let counter = RowCounter(db, table: table)
         try await catchUp(db, after: history, nights: nights)
         return counter.rows
     }
@@ -106,10 +107,21 @@ final class SleepCatchUpCostTests: XCTestCase {
     /// Five weeks of sleep must cost the same to link whether the record behind
     /// it is three weeks long or most of a year.
     func testCatchingUpDoesNotReadMoreCyclesBecauseTheRecordIsLonger() async throws {
-        let short = try await cycleRowsRead(catchingUp: 35, after: 20)
-        let long = try await cycleRowsRead(catchingUp: 35, after: 300)
+        let short = try await rowsRead(of: "readiness_cycle", catchingUp: 35, after: 20)
+        let long = try await rowsRead(of: "readiness_cycle", catchingUp: 35, after: 300)
         XCTAssertGreaterThan(short, 0, "the counter saw nothing, so the comparison would prove nothing")
         XCTAssertEqual(long, short, "each night read cycles it has nothing to do with")
+    }
+
+    /// The same for the stage samples, and for an ordinary morning too: every
+    /// page used to read every sample ever synced, with the file locked. A record
+    /// of 1,000 nights cost one new night 4.5 s of work on the owner's iMac, and
+    /// whatever is saved on a screen meanwhile waits for it.
+    func testOneNewNightDoesNotReadMoreSamplesBecauseTheRecordIsLonger() async throws {
+        let short = try await rowsRead(of: "health_sample", catchingUp: 1, after: 20)
+        let long = try await rowsRead(of: "health_sample", catchingUp: 1, after: 300)
+        XCTAssertGreaterThan(short, 0, "the counter saw nothing, so the comparison would prove nothing")
+        XCTAssertEqual(long, short, "one night read samples it has nothing to do with")
     }
 
     /// The same catch-up, checked for what it leaves behind: one cycle per

@@ -5,8 +5,8 @@ import Foundation
 /// This exists because two callers needed the same read and the only version of
 /// it was `private` to `SleepEpisodeHealthBridge`:
 ///
-/// - `SleepEpisodeHealthBridge.reclassify` loads every live sample to re-run
-///   §8.1–§8.3.
+/// - `SleepEpisodeHealthBridge.reclassify` loads the samples around the nights a
+///   sync touched to re-run §8.1–§8.3.
 /// - `SleepStageBreakdownReader` loads one episode's window to produce §9.2's
 ///   sleep-quality input.
 ///
@@ -43,13 +43,6 @@ public struct SleepStageSampleStore: @unchecked Sendable {
         return try liveSamples(
             where: "AND start_at < ? AND end_at > ?",
             bindings: [.text(iso.string(from: to)), .text(iso.string(from: from))])
-    }
-
-    /// Every live stage sample, ordered by start. What re-classification needs:
-    /// episodes are a property of a *window* of samples (§8.1's 30-minute merge
-    /// rule chains them), so classifying one day correctly needs its neighbours.
-    public func allLiveSamples() throws -> [SleepStageSample] {
-        try liveSamples(where: "", bindings: [])
     }
 
     // MARK: - Private
