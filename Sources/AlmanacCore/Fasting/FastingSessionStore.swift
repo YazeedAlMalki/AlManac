@@ -46,11 +46,12 @@ public struct FastingSessionStore: @unchecked Sendable {
     @discardableResult
     public func start(_ draft: FastingSessionDraft, logicalDay: String) throws -> Int64 {
         let createdAt = nowText
-        try db.run("""
+        return try db.insert("""
         INSERT INTO fasting_session
             (startTimestamp, timezoneOffset, logicalDay, sessionType, isDryFast,
              protocol, windowHours, isActive, isInvalidated, correctionHistory, createdAt, updatedAt)
-        VALUES (?, ?, ?, ?, ?, ?, ?, 1, 0, '[]', ?, ?);
+        VALUES (?, ?, ?, ?, ?, ?, ?, 1, 0, '[]', ?, ?)
+        RETURNING id;
         """, [
             .text(iso(draft.startTimestamp)),
             draft.timezoneOffset.map { SQLValue.integer(Int64($0)) } ?? .null,
@@ -62,11 +63,6 @@ public struct FastingSessionStore: @unchecked Sendable {
             .text(createdAt),
             .text(createdAt)
         ])
-        guard let row = try db.query("SELECT last_insert_rowid() as id;").first,
-              let id = row.int("id") else {
-            throw FastingSessionStoreError.insertFailed
-        }
-        return id
     }
 
     /// Any intake at all — water included — against an active *religious dry
@@ -420,6 +416,5 @@ public struct FastingSessionStore: @unchecked Sendable {
 }
 
 public enum FastingSessionStoreError: Error, Sendable {
-    case insertFailed
     case notFound
 }

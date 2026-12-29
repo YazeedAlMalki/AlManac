@@ -47,15 +47,10 @@ public struct ProgramStore: @unchecked Sendable {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { throw ProgramStoreError.emptyName }
         let now = nowText
-        try db.run("""
-        INSERT INTO trainingProgram (name, notes, createdAt, updatedAt) VALUES (?, ?, ?, ?);
+        return try db.insert("""
+        INSERT INTO trainingProgram (name, notes, createdAt, updatedAt) VALUES (?, ?, ?, ?)
+        RETURNING id;
         """, [.text(trimmed), notes.map { SQLValue.text($0) } ?? .null, .text(now), .text(now)])
-        var id: Int64 = 0
-        if let row = try db.query("SELECT last_insert_rowid() as id;").first,
-           let fetchedID = row.int("id") {
-            id = fetchedID
-        }
-        return id
     }
 
     @discardableResult

@@ -95,12 +95,12 @@ public struct DrinkEntryStore: @unchecked Sendable {
         let timestamp = iso(draft.timestamp)
         let createdAt = nowText
         
-        var id: Int64 = 0
-        try db.run("""
+        return try db.insert("""
         INSERT INTO drink_entry
             (timestamp, timezoneOffset, logicalDay, drinkType, drinkName, fluidVolumeMl,
              caffeineMg, calories, proteinG, carbsG, fatG, notes, createdAt)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        RETURNING id;
         """, [
             .text(timestamp),
             draft.timezoneOffset.map { SQLValue.integer(Int64($0)) } ?? .null,
@@ -116,13 +116,6 @@ public struct DrinkEntryStore: @unchecked Sendable {
             draft.notes.map { SQLValue.text($0) } ?? .null,
             .text(createdAt)
         ])
-        
-        // Fetch the last inserted rowid
-        if let row = try db.query("SELECT last_insert_rowid() as id;").first,
-           let fetchedID = row.int("id") {
-            id = fetchedID
-        }
-        return id
     }
 
     // MARK: - Read

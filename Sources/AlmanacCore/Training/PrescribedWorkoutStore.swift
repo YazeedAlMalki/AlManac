@@ -93,17 +93,11 @@ public struct PrescribedWorkoutStore: @unchecked Sendable {
             throw PrescribedWorkoutStoreError.unknownContainerType(containerType)
         }
         let now = nowText
-        try db.run("""
+        return try db.insert("""
         INSERT INTO prescribedWorkout (name, containerType, notes, createdAt, updatedAt)
-        VALUES (?, ?, ?, ?, ?);
+        VALUES (?, ?, ?, ?, ?)
+        RETURNING id;
         """, [.text(name), .text(containerType), notes.map { SQLValue.text($0) } ?? .null, .text(now), .text(now)])
-
-        var id: Int64 = 0
-        if let row = try db.query("SELECT last_insert_rowid() as id;").first,
-           let fetchedID = row.int("id") {
-            id = fetchedID
-        }
-        return id
     }
 
     @discardableResult

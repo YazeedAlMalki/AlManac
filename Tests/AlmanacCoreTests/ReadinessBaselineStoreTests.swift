@@ -123,10 +123,10 @@ struct ReadinessBaselineStoreTests {
         #expect(try store.baseline(type: .general)?.averageRestingHeartRate == 58)
     }
 
-    /// Stores read a new row's id with a second statement, and the connection has
-    /// one `last_insert_rowid()` for every thread. A type's first save inserts, so
-    /// it has to wait its turn: landing between a sync's two statements would hand
-    /// the sync this row's id for its own.
+    /// Until `Database.insert`, stores read a new row's id with a second statement,
+    /// and the connection has one `last_insert_rowid()` for every thread. A type's
+    /// first save inserts, so it has to wait its turn: landing between a sync's two
+    /// statements would hand the sync this row's id for its own.
     ///
     /// The other thread gives the save a second to get in the way. A save that
     /// waits never can, however slow the machine.
@@ -146,7 +146,7 @@ struct ReadinessBaselineStoreTests {
     }
 
     /// Another thread's transaction, stopped between inserting a cycle and asking
-    /// for its id, which is how `ReadinessCycleStore.createCycle` does it.
+    /// for its id, which is how `ReadinessCycleStore.createCycle` used to do it.
     private final class InterruptedInsert: @unchecked Sendable {
         private let saved = DispatchSemaphore(value: 0)
         private let ended = DispatchSemaphore(value: 0)

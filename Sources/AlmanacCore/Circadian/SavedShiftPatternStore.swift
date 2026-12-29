@@ -78,20 +78,17 @@ public struct SavedShiftPatternStore: @unchecked Sendable {
         let blocks = String(decoding: try JSONEncoder().encode(draft.blocks), as: UTF8.self)
         let scheduleId = try shifts.defaultScheduleId()
         let stamp = now()
-        try db.run("""
+        return try db.insert("""
         INSERT INTO saved_shift_pattern
             (scheduleId, name, blocks, startDate, cadence, runLengthNights, createdAt, updatedAt)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        RETURNING id;
         """, [
             .integer(scheduleId), .text(name), .text(blocks), .text(draft.startDate.value),
             .text(draft.cadence.rawValue),
             draft.runLengthNights.map { SQLValue.integer(Int64($0)) } ?? .null,
             .text(stamp), .text(stamp)
         ])
-        guard let id = try db.query("SELECT last_insert_rowid() AS id;").first?.int("id") else {
-            throw ShiftScheduleStoreError.insertFailed
-        }
-        return id
     }
 
     /// Sets a pattern's run length in nights; nil goes back to the default.
