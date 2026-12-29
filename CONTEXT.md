@@ -1680,3 +1680,7 @@ the upgrade on a copy, install if it passes; and delete the test copies after.
   is absolute, so none starts with `file:`. *Overrule by:* `Database.init(path:)`.
 - **The five second wait stays**, and no test is run on its own to avoid the
   clash. *Overrule by:* `PRAGMA busy_timeout` in `Database.init(path:)`.
+- **GitHub's screen tests wait up to five minutes for the simulator to appear**,
+  not `xcodebuild`'s usual one. One slow Mac gave up before any test started, on a
+  simulator the next step found 27 seconds later. No test waits longer or is
+  skipped. *Overrule by:* `-destination-timeout` in `.github/workflows/ci.yml`.
