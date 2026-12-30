@@ -122,6 +122,39 @@ final class GuidedEntryUITests: XCTestCase {
         app.navigationBars["Add result"].buttons["Cancel"].tap()
     }
 
+    /// A number pad has no key that puts it away, so it stayed over the rest of
+    /// the form. One button, though a form can hold five number fields.
+    func testTheNumberKeyboardIsPutAwayWithDone() {
+        launch()
+        app.openProfile()
+        replace("profile-height", with: "175")
+        putKeyboardAway()
+        XCTAssertEqual(number("profile-height").value as? String, "175", "Done changed the number")
+        // Nothing is saved. The same in a sheet, with five number fields.
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        open("Hydration")
+        let log = app.buttons["Log a drink"]
+        XCTAssertTrue(app.reveal(log))
+        log.tap()
+        let add = app.buttons["Add your own drink"]
+        XCTAssertTrue(app.reveal(add))
+        add.tap()
+        replace("custom-drink-calories", with: "100")
+        replace("custom-drink-sodium", with: "20")
+        putKeyboardAway()
+        XCTAssertEqual(number("custom-drink-sodium").value as? String, "20")
+        app.navigationBars["New drink"].buttons["Cancel"].tap()
+    }
+
+    private func putKeyboardAway() {
+        XCTAssertTrue(app.waitUntil(timeout: 5) { self.app.keyboards.count == 1 }, "no keyboard to put away")
+        let done = app.buttons.matching(identifier: "keyboard-done")
+        XCTAssertTrue(done.firstMatch.waitForExistence(timeout: 5), "the number keyboard has no Done")
+        XCTAssertEqual(done.count, 1, "more than one Done above the keyboard")
+        done.firstMatch.tap()
+        XCTAssertTrue(app.waitUntil(timeout: 5) { self.app.keyboards.count == 0 }, "the keyboard stayed open")
+    }
+
     /// It used to be saved as a drink with no calories.
     func testAMistypedNumberIsRefusedNotSavedAsZero() {
         launch()
@@ -186,7 +219,8 @@ final class GuidedEntryUITests: XCTestCase {
         // The drags stay in the middle, since an open keyboard covers the rest
         // of the screen and the list ends above it.
         _ = option.waitForExistence(timeout: 2)
-        for drag in 0..<30 where !(option.exists && option.isHittable) {
+        for drag in 0..<30 {
+            if option.exists && option.isHittable { break }
             let low = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
             let high = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
             let (from, to) = drag < 15 ? (low, high) : (high, low)
@@ -200,14 +234,19 @@ final class GuidedEntryUITests: XCTestCase {
     private func replace(_ id: String, with text: String) {
         let field = number(id)
         let old = field.value as? String ?? ""
-        field.tap()
+        // After a message the field is still being typed in, its cursor at the
+        // end. A tap would move that to the front, where Delete removes nothing.
+        if field.value(forKey: "hasKeyboardFocus") as? Bool != true { field.tap() }
         field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count + 1) + text)
+        if !text.isEmpty { XCTAssertEqual(field.value as? String, text, "\(id) was not replaced") }
     }
 
     private func press(_ id: String, _ button: String) {
         let stepper = app.steppers[id + "-stepper"]
         XCTAssertTrue(app.reveal(stepper), "no − / + for \(id)")
-        stepper.buttons["\(id)-stepper-\(button)"].tap()
+        // Held as a finger holds it: one instant tap in 16 was ignored here,
+        // the button never lighting up (2026-12-30). Too short to repeat.
+        stepper.buttons["\(id)-stepper-\(button)"].press(forDuration: 0.2)
     }
 
     private func dismissAlert(containing text: String) {

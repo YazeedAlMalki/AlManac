@@ -30,6 +30,7 @@ struct NumberField: View {
     private let id: String?
 
     @Environment(\.dynamicTypeSize) private var typeSize
+    @FocusState private var isTyping: Bool
 
     init(_ title: String, text: Binding<String>, entry: NumberEntry, limits: Limits = .strict, id: String? = nil) {
         self.title = title
@@ -79,6 +80,18 @@ struct NumberField: View {
                       [.numberPad, .decimalPad].contains(field.keyboardType) else { return }
                 DispatchQueue.main.async {
                     field.selectedTextRange = field.textRange(from: field.endOfDocument, to: field.endOfDocument)
+                }
+            }
+            .focused($isTyping)
+            .toolbar {
+                // A number pad has no key that puts it away. Only the field
+                // being typed in adds the button, or a form with five number
+                // fields would show five.
+                if isTyping {
+                    ToolbarItemGroup(placement: .keyboard) {
+                        Spacer()
+                        Button("Done") { isTyping = false }.accessibilityIdentifier("keyboard-done")
+                    }
                 }
             }
             .accessibilityLabel(title)

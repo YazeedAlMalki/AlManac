@@ -59,7 +59,8 @@ final class BodyFigureUITests: XCTestCase {
         type("figure-setup-height", "168")
         type("figure-setup-weight", "64")
         pick("figure-setup-type", "Average")
-        app.buttons["Done"].tap()
+        // The form's own, not the one above the keyboard.
+        app.navigationBars.buttons["Done"].tap()
 
         XCTAssertTrue(app.reveal(row("waist")), "no figure after setup")
         XCTAssertTrue(row("waist").label.contains("Estimated"), row("waist").label)

@@ -20,6 +20,7 @@ struct AlmanacApp: App {
     /// tab's stack is. Everything else in the app is per-feature.
     @StateObject private var tabs = TabCoordinator()
     @State private var quickLogging = false
+    @State private var isKeyboardUp = false
     @AppStorage("almanac.appearance") private var appearanceRaw = AlmanacAppearance.system.rawValue
     @Environment(\.scenePhase) private var scenePhase
 
@@ -126,8 +127,19 @@ struct AlmanacApp: App {
         // trapped behind the bar — Settings could not be scrolled to.
         VStack(spacing: 0) {
             selectedDestination
-            AlmanacNavigationBar(selection: tabs.selected, select: tabs.tap, quickLog: { quickLogging = true })
+            // In flow, the bar would ride up on the keyboard: with Done above
+            // the number keyboard as well, the field being typed in was hidden
+            // behind it once a message had closed (Profile's height, 2026-12-30).
+            if !isKeyboardUp {
+                AlmanacNavigationBar(selection: tabs.selected, select: tabs.tap, quickLog: { quickLogging = true })
+            }
         }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+                isKeyboardUp = true
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+                isKeyboardUp = false
+            }
             .environment(\.tabCoordinator, tabs)
             .sheet(isPresented: $quickLogging, onDismiss: {
                 // Anything logged there can have broken a fast or changed what

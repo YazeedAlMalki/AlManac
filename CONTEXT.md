@@ -1811,6 +1811,12 @@ been confirmed.**
   typed. It can still be typed, because 82.4 is quicker typed than stepped to.
   The limits and steps are `NumberEntry`'s, in one file. *Overrule by:*
   `Sources/AlmanacCore/Entry/NumberEntry.swift`.
+- **Done above the number keyboard, on every number field.** Confirmed by the owner
+  (2026-12-30): a number pad has no key that puts it away, so it stayed over the lists
+  below. *Overrule by:* `NumberField.field(alignment:)`.
+- **The bottom bar goes away while a keyboard is open.** It used to ride up on top of
+  the keyboard; with Done there too, the height being typed was hidden behind it.
+  *Overrule by:* `isKeyboardUp` in `AlmanacApp.appShell`.
 - **An empty field starts at the last reading** where there is one (weight, body
   fat, a circumference, resting heart rate, what was planned for a set), else at
   an ordinary value (height 170 cm, a glass of 250 mL). Nothing is filled in until
