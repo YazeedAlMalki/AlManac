@@ -111,7 +111,7 @@ struct GoalAndDietView: View {
 
     private var trainingSection: some View {
         Section {
-            TextField("Minutes", text: $minutes).keyboardType(.numberPad).accessibilityIdentifier("planned-minutes")
+            NumberField(String(localized: "Minutes"), text: $minutes, entry: Self.minutes, id: "planned-minutes")
             Picker("Effort", selection: $effort) {
                 Text("Not specified").tag(Int?.none)
                 ForEach(1...10, id: \.self) { Text($0, format: .number).tag(Int?.some($0)) }
@@ -159,14 +159,11 @@ struct GoalAndDietView: View {
         do { try change(); reload() } catch { self.error = error.localizedDescription }
     }
 
+    private static let minutes = NumberEntry(0...1_440, step: 5, start: 60, whole: true)
+
     private func savePlan() {
-        let typed = minutes.trimmingCharacters(in: .whitespaces)
-        let value = Double(userInput: typed)
-        guard typed.isEmpty || value.map({ (0...1_440).contains($0) }) == true else {
-            error = String(localized: "Enter minutes from 0 to 1,440.")
-            return
-        }
         act {
+            let value = try Self.minutes.number(in: minutes, named: String(localized: "Minutes"))
             let plan = value.flatMap { $0 >= 1 ? PlannedTraining(minutes: Int($0), effort: effort) : nil }
             try PlannedTrainingStore(db: db).save(plan, on: TargetReader(db: db).today())
         }
@@ -284,12 +281,18 @@ struct GoalEditorView: View {
     @State private var weight = ""
     @State private var goalWeight = ""
     @State private var ownCalories = ""
+    @State private var lastWeight: Double?
     @State private var needsWeight = false
     @State private var error: String?
 
     private var planner: TargetPlanner { .init(db: db) }
 
     private var estimate: CalorieEstimate? { goal.flatMap { try? planner.estimate($0, activity: activity) } }
+
+    private var estimatedCalories: Double? {
+        if case .calories(let calories) = estimate { return Double(calories) }
+        return nil
+    }
 
     var body: some View {
         NavigationStack {
@@ -314,11 +317,11 @@ struct GoalEditorView: View {
                 }
                 Section {
                     if needsWeight {
-                        TextField("Weight (kg)", text: $weight).keyboardType(.decimalPad)
-                            .accessibilityIdentifier("goal-weight-now")
+                        NumberField(String(localized: "Weight (kg)"), text: $weight, entry: .weight, id: "goal-weight-now")
                     }
-                    TextField("Goal weight (kg), optional", text: $goalWeight).keyboardType(.decimalPad)
-                        .accessibilityIdentifier("goal-weight")
+                    NumberField(String(localized: "Goal weight (kg), optional"), text: $goalWeight,
+                                entry: .weight.starting(at: lastWeight ?? NumberEntry.weight.value(of: weight)),
+                                id: "goal-weight")
                 } header: {
                     Text("Weight")
                 } footer: {
@@ -329,8 +332,8 @@ struct GoalEditorView: View {
                         LabeledContent("Worked out for you", value: TargetRow.amount(Double(calories), of: .calories))
                             .accessibilityIdentifier("goal-estimate")
                     }
-                    TextField("Your own calories, optional", text: $ownCalories).keyboardType(.numberPad)
-                        .accessibilityIdentifier("goal-calories")
+                    NumberField(String(localized: "Your own calories, optional"), text: $ownCalories,
+                                entry: .calories.starting(at: estimatedCalories), id: "goal-calories")
                 } header: {
                     Text("Daily calories")
                 } footer: {
@@ -353,21 +356,22 @@ struct GoalEditorView: View {
 
     private func load() {
         do {
-            needsWeight = try BodyCompositionMeasurementStore(db: db).latestValue(for: "weight") == nil
+            lastWeight = try BodyCompositionMeasurementStore(db: db).latestValue(for: "weight")?.value
+            needsWeight = lastWeight == nil
         } catch { self.error = error.localizedDescription }
         guard let current else { return }
         goal = current.goal
         activity = ActivityLevel.allCases.first { $0.energyExpenditureMultiplier == current.activityMultiplier }
-        goalWeight = current.bodyCompositionTargets[.weight].map(AlmanacNumber.compact) ?? ""
-        ownCalories = current.manualCalorieTarget.map { AlmanacNumber.compact(Double($0)) } ?? ""
+        goalWeight = current.bodyCompositionTargets[.weight].map(NumberEntry.text) ?? ""
+        ownCalories = current.manualCalorieTarget.map { NumberEntry.text(Double($0)) } ?? ""
     }
 
     private func save() {
         do {
             guard let goal else { throw EditorFailure(message: String(localized: "Choose a goal.")) }
-            let now = try DietInput.weight(weight), target = try DietInput.weight(goalWeight)
-            let calories = try DietInput.number(
-                ownCalories, in: 500...10_000, else: String(localized: "Enter calories from 500 to 10,000, or leave it blank."))
+            let now = needsWeight ? try NumberEntry.weight.number(in: weight, named: String(localized: "Weight (kg)")) : nil
+            let target = try NumberEntry.weight.number(in: goalWeight, named: String(localized: "Goal weight"))
+            let calories = try NumberEntry.calories.number(in: ownCalories, named: String(localized: "Daily calories"))
             // Together, so a refused goal does not leave a weigh-in behind.
             try db.transaction {
                 if let now { try planner.logWeight(now) }
@@ -378,20 +382,6 @@ struct GoalEditorView: View {
             }
             dismiss()
         } catch { self.error = error.localizedDescription }
-    }
-}
-
-enum DietInput {
-    /// Nil for a blank field; anything else must be a number inside `range`.
-    static func number(_ text: String, in range: ClosedRange<Double>, else message: String) throws -> Double? {
-        let typed = text.trimmingCharacters(in: .whitespaces)
-        guard !typed.isEmpty else { return nil }
-        guard let value = Double(userInput: typed), range.contains(value) else { throw EditorFailure(message: message) }
-        return value
-    }
-
-    static func weight(_ text: String) throws -> Double? {
-        try number(text, in: 25...350, else: String(localized: "Enter your weight in kilograms, from 25 to 350."))
     }
 }
 
@@ -407,18 +397,16 @@ struct OwnTargetsView: View {
     @State private var error: String?
 
     private static let kinds: [TargetKind] = [.carbs, .protein, .fat]
+    private static let grams = NumberEntry(0...2_000, step: 5, start: 100)
 
     var body: some View {
         NavigationStack {
             Form {
                 Section {
                     ForEach(Self.kinds) { kind in
-                        LabeledContent(kind.title) {
-                            TextField("g", text: Binding(get: { typed[kind] ?? "" }, set: { typed[kind] = $0 }))
-                                .keyboardType(.decimalPad)
-                                .multilineTextAlignment(.trailing)
-                                .accessibilityIdentifier("own-\(kind.rawValue)")
-                        }
+                        NumberField(kind.title, text: Binding(get: { typed[kind] ?? "" }, set: { typed[kind] = $0 }),
+                                    entry: Self.grams.starting(at: targets?[kind]?.value.rounded()),
+                                    id: "own-\(kind.rawValue)")
                     }
                 } footer: {
                     Text("Grams a day. A blank field goes back to the diet's number.")
@@ -432,7 +420,7 @@ struct OwnTargetsView: View {
             }
             .onAppear {
                 for kind in Self.kinds {
-                    if let own = targets?[kind], own.isOwn { typed[kind] = AlmanacNumber.compact(own.value) }
+                    if let own = targets?[kind], own.isOwn { typed[kind] = NumberEntry.text(own.value) }
                 }
             }
             .editorError($error)
@@ -443,8 +431,7 @@ struct OwnTargetsView: View {
         do {
             var own: [TargetKind: Double] = [:]
             for kind in Self.kinds {
-                own[kind] = try DietInput.number(typed[kind] ?? "", in: 0...2_000,
-                                                 else: String(localized: "Enter grams from 0 to 2,000, or leave it blank."))
+                own[kind] = try Self.grams.number(in: typed[kind] ?? "", named: kind.title)
             }
             try TargetPlanner(db: db).setOwnTargets(own)
             dismiss()

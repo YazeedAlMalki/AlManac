@@ -14,9 +14,10 @@ import AlmanacCore
 /// each is a closed set that the column already enforces, and a text field is a
 /// way to write a value the column does not accept.
 ///
-/// `displayName`, date of birth, height and sports stay free text: they are
-/// genuinely open, and a picker over "sports" would be a taxonomy nobody has
-/// specified yet.
+/// Date of birth and sports are lists and height has limits and − / + for the
+/// same reason (owner, 2026-12-30): a birthday typed "12/03/1990" was saved, and
+/// quietly switched the calorie target off. Only the name and the e-mail
+/// address are typed.
 ///
 /// ## What is not here
 ///
@@ -31,13 +32,16 @@ struct ProfileView: View {
     @State private var firstName = ""
     @State private var lastName = ""
     @State private var email = ""
-    @State private var dateOfBirth = ""
+    @State private var birthday = DateParts()
+    /// A birthday saved before it was chosen from lists, when it cannot be
+    /// read. Shown, and kept until another is chosen.
+    @State private var unreadableBirthday: String?
     /// The parsed value, not the raw string. A typed value that does not parse
     /// becomes `.notSet` here rather than being saved and re-parsed somewhere
     /// else — the parse happens once, on the way in.
     @State private var biologicalSex: BiologicalSex = .notSet
     @State private var height = ""
-    @State private var sports = ""
+    @State private var sports: [String] = []
     @State private var unitBasis: UnitBasis = .kilograms
     @State private var trainingExperience: TrainingExperience = .notSet
     /// `nil` means "not recorded", which is different from `.unknown` — "I don't
@@ -64,12 +68,21 @@ struct ProfileView: View {
             Section("Profile") {
                 TextField("Display name", text: $displayName)
                     .textContentType(.name)
-                TextField("Date of birth (YYYY-MM-DD)", text: $dateOfBirth)
-                    .keyboardType(.numbersAndPunctuation)
-                TextField("Height (cm)", text: $height)
-                    .keyboardType(.decimalPad)
-                TextField("Sports (comma-separated)", text: $sports)
+                NumberField(String(localized: "Height (cm)"), text: $height, entry: .height, id: "profile-height")
             }
+
+            Section {
+                DatePartPickers(parts: $birthday, id: "birthday")
+            } header: {
+                Text("Date of birth")
+            } footer: {
+                if let unreadableBirthday, birthday.isEmpty {
+                    Text("The saved date of birth, “\(unreadableBirthday)”, cannot be read. Choose it again.")
+                        .accessibilityIdentifier("birthday-unreadable")
+                }
+            }
+
+            Section("Sports") { SportsPicker(sports: $sports) }
 
             Section {
                 TextField("Email", text: $email)
@@ -204,10 +217,11 @@ struct ProfileView: View {
             firstName = profile.firstName ?? ""
             lastName = profile.lastName ?? ""
             email = profile.email ?? ""
-            dateOfBirth = profile.dateOfBirth ?? ""
+            birthday = profile.dateOfBirth.flatMap(DateParts.init(text:)) ?? DateParts()
+            unreadableBirthday = birthday.isEmpty ? profile.dateOfBirth : nil
             biologicalSex = BiologicalSex.parse(profile.biologicalSex)
-            height = profile.heightCm.map { String(describing: $0) } ?? ""
-            sports = profile.sports.joined(separator: ", ")
+            height = profile.heightCm.map(NumberEntry.text) ?? ""
+            sports = SportList.tidied(profile.sports)
             unitBasis = profile.unitBasis
             trainingExperience = profile.trainingExperience
             bloodType = profile.bloodType
@@ -225,14 +239,15 @@ struct ProfileView: View {
                 throw EditorFailure(message: String(localized: "Enter a display name."))
             }
 
-            let heightValue: Double?
-            let trimmedHeight = height.trimmingCharacters(in: .whitespacesAndNewlines)
-            if trimmedHeight.isEmpty {
-                heightValue = nil
-            } else if let value = Double(userInput: trimmedHeight), value > 0, value < 300 {
-                heightValue = value
-            } else {
-                throw EditorFailure(message: String(localized: "Height must be a number between 0 and 300 cm."))
+            let heightValue = try NumberEntry.height.number(in: height, named: String(localized: "Height (cm)"))
+
+            let today = TimeModel(timeZone: .current).logicalDay(Date()).value
+            switch birthday.birthdayProblem(today: today) {
+            case .incomplete:
+                throw EditorFailure(message: String(localized: "Choose the year, month and day of birth, or none of them."))
+            case .afterToday:
+                throw EditorFailure(message: String(localized: "The date of birth is in the future."))
+            case nil: break
             }
 
             let trimmedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -242,20 +257,14 @@ struct ProfileView: View {
 
             let store = ProfileStore(db: db)
             try store.updateDisplayName(name)
-            // ASCII digits whatever keyboard typed them, so the stored date reads
-            // the same in either language (#4, decision 2).
-            try store.updateDateOfBirth(optionalText(NumberInput.ascii(dateOfBirth)))
+            try store.updateDateOfBirth(birthday.text(.day) ?? unreadableBirthday)
             // Written through `parse`, never the raw text. `.notSet` round-trips
             // to `nil` — the column stores an absence as NULL, and writing the
             // literal string "not_set" would be a value the parser and the column
             // both have to special-case.
             try store.updateBiologicalSex(biologicalSex.isSet ? biologicalSex.rawValue : nil)
             try store.updateHeight(heightValue)
-            try store.updateSports(
-                sports.split(separator: ",")
-                    .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-                    .filter { !$0.isEmpty }
-            )
+            try store.updateSports(sports)
             try store.updateFirstName(optionalText(firstName.trimmingCharacters(in: .whitespacesAndNewlines)))
             try store.updateLastName(optionalText(lastName.trimmingCharacters(in: .whitespacesAndNewlines)))
             try store.updateEmail(trimmedEmail)

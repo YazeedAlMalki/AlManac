@@ -67,7 +67,9 @@ struct ResultEditor: View {
                     }
                     TextField("Specimen exactly as printed", text: $specimenText)
                 }
-                Section("Collection date") { PartialDateFields(text: $date, precision: $precision) }
+                Section("Collection date") {
+                    PartialDateFields(text: $date, precision: $precision, stored: result?.collectedAt ?? .unknown)
+                }
                 Section("Additional report details") {
                     Picker("Status", selection: $content.lifecycle) {
                         ForEach(LabLifecycle.allCases, id: \.self) { Text(readable($0.rawValue)).tag($0) }

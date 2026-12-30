@@ -36,17 +36,14 @@ struct SupplementPlanEditor: View {
             Form {
                 Section("Supplement") {
                     TextField("Name", text: $name)
-                    HStack {
-                        TextField("Dose", text: $doseAmount)
-                            .keyboardType(.decimalPad)
-                        Picker("Unit", selection: $doseUnit) {
-                            ForEach(SupplementDoseUnit.allCases) { unit in
-                                Text(unit.title).tag(unit.rawValue)
-                            }
+                    NumberField(String(localized: "Dose"), text: $doseAmount, entry: .dose(unit: doseUnit),
+                                id: "supplement-dose")
+                    Picker("Unit", selection: $doseUnit) {
+                        ForEach(SupplementDoseUnit.allCases) { unit in
+                            Text(unit.title).tag(unit.rawValue)
                         }
-                        .labelsHidden()
-                        .accessibilityIdentifier("supplement-dose-unit")
                     }
+                    .accessibilityIdentifier("supplement-dose-unit")
                     Picker("Frequency", selection: $frequency) {
                         ForEach(SupplementFrequency.allCases) { option in
                             Text(option.title).tag(option.rawValue)
@@ -114,7 +111,7 @@ struct SupplementPlanEditor: View {
     private func load() {
         guard let plan else { return }
         name = plan.name
-        doseAmount = AlmanacNumber.compact(plan.doseAmount)
+        doseAmount = NumberEntry.text(plan.doseAmount)
         doseUnit = plan.doseUnit
         frequency = plan.frequency
         timingNotes = plan.timingNotes ?? ""
@@ -137,14 +134,10 @@ struct SupplementPlanEditor: View {
             error = String(localized: "Give the supplement a name.")
             return
         }
-        guard let amount = Double(userInput: doseAmount),
-              amount.isFinite, amount > 0 else {
-            error = String(localized: "Enter a dose greater than zero.")
-            return
-        }
-        let draft = SupplementPlanDraft(name: cleanName, doseAmount: amount, doseUnit: doseUnit,
-                                        frequency: frequency, timingNotes: cleanNotes)
         do {
+            let amount = try NumberEntry.dose(unit: doseUnit).required(doseAmount, named: String(localized: "Dose"))
+            let draft = SupplementPlanDraft(name: cleanName, doseAmount: amount, doseUnit: doseUnit,
+                                            frequency: frequency, timingNotes: cleanNotes)
             let store = SupplementPlanStore(db: db)
             let id: Int64
             if let plan {

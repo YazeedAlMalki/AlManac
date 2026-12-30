@@ -278,6 +278,7 @@ private struct VitalsEntryEditor: View {
     @Environment(\.dismiss) private var dismiss
     @State private var metric = VitalsMetric.restingHeartRate
     @State private var value = ""
+    @State private var last: Double?
     @State private var measuredAt = Date()
     @State private var error: String?
     @State private var confirmUnusual = false
@@ -314,9 +315,9 @@ private struct VitalsEntryEditor: View {
                     DatePicker("Measured at", selection: $measuredAt)
                         .accessibilityIdentifier("vitals-measured-at")
                 }
-                TextField("\(metricBeingEdited.displayName) (\(metricBeingEdited.unit))", text: $value)
-                    .keyboardType(.decimalPad)
-                    .accessibilityIdentifier("vitals-value")
+                NumberField(String(localized: "\(metricBeingEdited.displayName) (\(metricBeingEdited.unit))"),
+                            text: $value, entry: metricBeingEdited.entry.starting(at: last), limits: .usual,
+                            id: "vitals-value")
             }
             .navigationTitle(isCorrection ? String(localized: "Correct reading") : String(localized: "Log a reading"))
             .toolbar {
@@ -328,9 +329,12 @@ private struct VitalsEntryEditor: View {
             .task {
                 guard !loaded else { return }
                 if let record {
-                    value = record.value.formatted(.number.grouping(.never))
+                    value = NumberEntry.text(record.value)
                 }
                 loaded = true
+            }
+            .task(id: metric) {
+                last = (try? VitalsRecordStore(db: db).latestValue(for: metric, since: .distantPast))?.value
             }
             .alert("That looks unusually low or high", isPresented: $confirmUnusual) {
                 // The bound is a typo guard, not a clinical range — so the alert
@@ -347,9 +351,7 @@ private struct VitalsEntryEditor: View {
     }
 
     private func save(allowUnusual: Bool = false) {
-        let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let number = Double(userInput: trimmed)
-                ?? (try? Double(trimmed, format: .number, lenient: false)) else {
+        guard let number = NumberEntry.parse(value) else {
             error = VitalsEntryError.invalidValue(metricBeingEdited).localizedDescription
             return
         }

@@ -112,14 +112,14 @@ struct NutritionQuickEntryView: View {
             NutritionSavedMealsView(model: model) { ref, name, defaultGrams in
                 selectedRef = ref
                 selectedName = name
-                if let defaultGrams { gramsText = String(Int(saturating: defaultGrams.rounded())) }
+                if let defaultGrams { gramsText = NumberEntry.text(defaultGrams.rounded()) }
             }
         }
         .sheet(isPresented: $showingRecipes) {
             KitchenRecipesView(model: model) { ref, name, defaultGrams in
                 selectedRef = ref
                 selectedName = name
-                if let defaultGrams { gramsText = String(Int(saturating: defaultGrams.rounded())) }
+                if let defaultGrams { gramsText = NumberEntry.text(defaultGrams.rounded()) }
             }
         }
         .editorError($error)
@@ -215,14 +215,7 @@ struct NutritionQuickEntryView: View {
             guard let ref = selectedRef else {
                 throw EditorFailure(message: String(localized: "Select a food first."))
             }
-            let grams: Double?
-            if gramsText.isEmpty {
-                grams = nil
-            } else if let value = Double(userInput: gramsText), value > 0 {
-                grams = value
-            } else {
-                throw EditorFailure(message: String(localized: "Enter a gram amount greater than zero, or leave it blank."))
-            }
+            let grams = try NumberEntry.grams.number(in: gramsText, named: String(localized: "Amount, in grams"))
             try model.log(foodRef: ref, foodName: selectedName, grams: grams,
                           quantityText: optionalText(quantityText), mealType: mealType)
             onSaved()

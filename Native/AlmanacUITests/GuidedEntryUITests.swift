@@ -1,0 +1,189 @@
+import XCTest
+
+/// Values a person could get wrong by typing are chosen, or typed with − / +
+/// and limits (owner, 2026-12-30): the birthday, height and sports in Profile,
+/// a report's date, and the numbers of a drink of their own.
+final class GuidedEntryUITests: XCTestCase {
+    private var app: XCUIApplication!
+
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+        app = XCUIApplication()
+    }
+
+    /// The simulator's profile is shared with the other suites, so what was
+    /// there is put back at the end.
+    func testBirthdayHeightAndSportsAreChosenAndKept() {
+        launch()
+        app.openProfile()
+        let height = number("profile-height")
+        let before = ["year", "month", "day"].map { chosen("birthday-\($0)") }
+        let heightBefore = height.value as? String ?? ""
+        if app.reveal(app.staticTexts["sport-Padel"], maxSwipes: 4) { app.buttons["sport-remove-Padel"].tap() }
+
+        pick("birthday-year", "2024")
+        pick("birthday-month", "January")
+        pick("birthday-day", "31")
+        // February has no 31st: the day is asked for again, never moved.
+        pick("birthday-month", "February")
+        XCTAssertEqual(chosen("birthday-day"), "Choose", "31 February was kept, or moved to another day")
+        app.buttons["Save"].tap()
+        dismissAlert(containing: "Choose the year, month and day of birth")
+        pick("birthday-day", "29")
+
+        replace("profile-height", with: "1750")
+        XCTAssertTrue(app.staticTexts["Enter a number from 50 to 250."].waitForExistence(timeout: 5),
+                      "a height of 1750 cm is not questioned while it is typed")
+        app.buttons["Save"].tap()
+        dismissAlert(containing: "Height (cm)")
+        replace("profile-height", with: "175")
+        press("profile-height", "Increment")
+        XCTAssertEqual(number("profile-height").value as? String, "176", "+ did not add a centimeter")
+        press("profile-height", "Decrement")
+        press("profile-height", "Decrement")
+        XCTAssertEqual(number("profile-height").value as? String, "174", "− did not take a centimeter off")
+
+        pick("sport-add", "Padel")
+        XCTAssertTrue(app.reveal(app.staticTexts["sport-Padel"]), "the chosen sport is not listed")
+
+        app.buttons["Save"].tap()
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        app.openProfile()
+        XCTAssertEqual(["year", "month", "day"].map { chosen("birthday-\($0)") }, ["2024", "February", "29"])
+        XCTAssertEqual(number("profile-height").value as? String, "174")
+        XCTAssertTrue(app.reveal(app.staticTexts["sport-Padel"]), "the sport was not saved")
+
+        app.buttons["sport-remove-Padel"].tap()
+        XCTAssertTrue(app.waitUntil(timeout: 5) { !self.app.staticTexts["sport-Padel"].exists }, "the sport was not removed")
+        for (part, value) in zip(["year", "month", "day"], before) { pick("birthday-\(part)", value) }
+        replace("profile-height", with: heightBefore == "—" ? "" : heightBefore)
+        app.buttons["Save"].tap()
+        XCTAssertFalse(app.alerts.firstMatch.waitForExistence(timeout: 2), "the profile could not be put back")
+    }
+
+    func testTheProfileControlsInArabic() {
+        launch(language: "ar", locale: "ar_SA")
+        openProfileInArabic()
+        XCTAssertTrue(app.reveal(app.buttons["birthday-year"]))
+        pick("birthday-year", "٢٠٢٤")
+        pick("birthday-month", "فبراير")
+        pick("birthday-day", "٢٩")
+        replace("profile-height", with: "175")
+        press("profile-height", "Increment")
+        XCTAssertEqual(number("profile-height").value as? String, "١٧٦")
+        XCTAssertTrue(app.reveal(app.buttons["sport-add"]))
+        app.buttons["sport-add"].tap()
+        XCTAssertTrue(app.buttons["البادل"].waitForExistence(timeout: 5), "the list of sports is not in Arabic")
+        app.buttons["اختر"].firstMatch.tap()
+        // Nothing is saved.
+    }
+
+    /// Only the parts the precision needs are asked for, and a half-chosen
+    /// date is refused.
+    func testAReportDateIsChosenPartByPart() {
+        launch()
+        open("Laboratory")
+        app.buttons["New report"].tap()
+        pick("lab-date-precision", "Month")
+        XCTAssertTrue(app.buttons["lab-date-month"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["lab-date-day"].exists, "a day is asked for when only the month is known")
+        pick("lab-date-year", "2026")
+        app.buttons["Save"].tap()
+        dismissAlert(containing: "Choose every part of the date")
+        app.buttons["Cancel"].tap()
+    }
+
+    /// It used to be saved as a drink with no calories.
+    func testAMistypedNumberIsRefusedNotSavedAsZero() {
+        launch()
+        open("Hydration")
+        let log = app.buttons["Log a drink"]
+        XCTAssertTrue(app.reveal(log))
+        log.tap()
+        let add = app.buttons["Add your own drink"]
+        XCTAssertTrue(app.reveal(add))
+        add.tap()
+        press("custom-drink-serving", "Increment")
+        XCTAssertEqual(number("custom-drink-serving").value as? String, "250", "an empty field does not start at a glass")
+        replace("custom-drink-calories", with: "1o0")
+        app.navigationBars["New drink"].buttons["Save"].tap()
+        dismissAlert(containing: "Calories (kcal)")
+        XCTAssertTrue(app.navigationBars["New drink"].exists, "the drink was saved")
+        app.navigationBars["New drink"].buttons["Cancel"].tap()
+    }
+
+    // MARK: - Helpers
+
+    private func launch(language: String = "en", locale: String = "en_US") {
+        app.launchArguments = ["-AppleLanguages", "(\(language))", "-AppleLocale", locale]
+        app.launch()
+    }
+
+    private func open(_ journalRow: String) {
+        app.openJournalTab()
+        let row = app.buttons[journalRow]
+        XCTAssertTrue(app.reveal(row), "\(journalRow) is not in the Journal")
+        row.tap()
+    }
+
+    private func openProfileInArabic() {
+        app.buttons["tab-settings"].tap()
+        let row = app.buttons["settings-profile"]
+        XCTAssertTrue(app.reveal(row), "no Profile row in Settings")
+        row.tap()
+        XCTAssertTrue(app.navigationBars["الملف الشخصي"].waitForExistence(timeout: 10), "Profile did not open in Arabic")
+    }
+
+    private func number(_ id: String) -> XCUIElement {
+        let field = app.textFields[id]
+        XCTAssertTrue(app.reveal(field), "no \(id)")
+        return field
+    }
+
+    /// What a drop-down shows.
+    private func chosen(_ picker: String) -> String {
+        let button = app.buttons[picker]
+        XCTAssertTrue(app.reveal(button), "no \(picker)")
+        // Labelled "Year, 2024".
+        return (button.label.components(separatedBy: CharacterSet(charactersIn: ",،")).last ?? "")
+            .trimmingCharacters(in: .whitespaces)
+    }
+
+    private func pick(_ picker: String, _ choice: String) {
+        if chosen(picker) == choice { return }
+        app.buttons[picker].tap()
+        let option = app.buttons[choice].firstMatch
+        // A long list holds only the rows in view: look down it, then back up.
+        _ = option.waitForExistence(timeout: 2)
+        for drag in 0..<15 where !(option.exists && option.isHittable) {
+            let low = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
+            let high = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45))
+            let (from, to) = drag < 5 ? (low, high) : (high, low)
+            from.press(forDuration: 0.05, thenDragTo: to, withVelocity: .default, thenHoldForDuration: 0.2)
+        }
+        XCTAssertTrue(option.exists, "no \(choice) in \(picker)")
+        option.tap()
+        XCTAssertTrue(app.waitUntil(timeout: 5) { !option.exists }, "\(picker) stayed open")
+    }
+
+    private func replace(_ id: String, with text: String) {
+        let field = number(id)
+        let old = field.value as? String ?? ""
+        field.tap()
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count + 1) + text)
+    }
+
+    private func press(_ id: String, _ button: String) {
+        let stepper = app.steppers[id + "-stepper"]
+        XCTAssertTrue(app.reveal(stepper), "no − / + for \(id)")
+        stepper.buttons["\(id)-stepper-\(button)"].tap()
+    }
+
+    private func dismissAlert(containing text: String) {
+        let alert = app.alerts.firstMatch
+        XCTAssertTrue(alert.waitForExistence(timeout: 5), "nothing said what is wrong")
+        XCTAssertTrue(alert.staticTexts.allElementsBoundByIndex.contains { $0.label.contains(text) },
+                      "the message does not name it: \(alert.staticTexts.allElementsBoundByIndex.map(\.label))")
+        alert.buttons.firstMatch.tap()
+    }
+}

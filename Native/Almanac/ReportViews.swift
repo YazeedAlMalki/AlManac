@@ -90,7 +90,9 @@ struct ReportEditor: View {
         NavigationStack {
             Form {
                 Section("Laboratory") { TextField("Name, if known", text: $name) }
-                Section("Report date") { PartialDateFields(text: $date, precision: $precision) }
+                Section("Report date") {
+                    PartialDateFields(text: $date, precision: $precision, stored: report?.reportedAt ?? .unknown)
+                }
                 if report != nil {
                     Section("Correction") { TextField("Reason for this change", text: $reason, axis: .vertical) }
                 }

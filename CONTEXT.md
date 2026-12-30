@@ -1798,3 +1798,46 @@ restored, and written just after, puts its newer cursor on the restored record, 
 what lies between the two cursors is not read again. It was so before this change.
 *Overrule by:* checking in `HealthSyncService.syncOnce`, inside the transaction,
 that the cursor is still the one the page was read from.
+
+### Values that are chosen, not typed freely (2026-12-30)
+
+**Owner's request:** the birthday from drop-down lists for year, month and day,
+height with − and +, sports from a drop-down list, and the same principle
+wherever else in the app a value can be mistyped. **The choices below have not
+been confirmed.**
+
+- **Every number field is one control** (`NumberField`): its name stays in view,
+  − and + move it, and a number outside its limits is questioned while it is
+  typed. It can still be typed, because 82.4 is quicker typed than stepped to.
+  The limits and steps are `NumberEntry`'s, in one file. *Overrule by:*
+  `Sources/AlmanacCore/Entry/NumberEntry.swift`.
+- **An empty field starts at the last reading** where there is one (weight, body
+  fat, a circumference, resting heart rate, what was planned for a set), else at
+  an ordinary value (height 170 cm, a glass of 250 mL). Nothing is filled in until
+  − or + is pressed. The Nutrition ring starts at 0, since any other start would be
+  a proposal. *Overrule by:* `NumberEntry.start`, and `percent` in
+  `NutritionRingLimitsView`.
+- **A number outside the limits is refused**, except vitals and body
+  circumferences, which keep "Save anyway". Height 50–250 cm, weight 25–350 kg,
+  body fat 1–80 %. *Overrule by:* `NumberEntry`, `BodyMetric.entry`.
+- **"1,000" is refused, "72,5" is 72.5.** A comma means thousands to one reader and
+  a decimal to another, so only the unmistakable form is read. *Overrule by:*
+  `NumberEntry.parse`.
+- **A day the new month does not have must be chosen again**, not moved to the 28th
+  or 30th. *Overrule by:* `DateParts.dropImpossibleDay`.
+- **A birthday saved earlier that cannot be read is shown and kept** until another is
+  chosen, rather than deleted by the next Save. *Overrule by:* `ProfileView.save`.
+- **The sports are Apple Health's names for activities that are sports, plus padel,
+  CrossFit, judo, karate and taekwondo.** A sport typed before the list is kept as
+  it was typed and can be removed. There is no "other". *Overrule by:* `SportList`.
+- **Laboratory dates are lists too**, one for each part the chosen precision needs,
+  with the time zone "Not stated" unless the person picks one. What the report prints,
+  its numbers included, is still typed: a result can be anything, and − and + from a
+  made-up start would invite a wrong one. A number that cannot be read is refused by
+  name. *Overrule by:* `PartialDateFields`, `ResultEditor.decimal`.
+- **Names, notes and searches are still typed.** They have no wrong value.
+
+**Found on the way and fixed:** a mistyped calorie, sodium or caffeine figure for a
+drink of the person's own was saved as 0; a mistyped distance, duration or number of
+rounds was dropped; a mistyped run length went back to the default; a template
+refused Arabic digits; an editor opened on 22.25 kg or 0.25 g and saved 22.3 or 0.3.

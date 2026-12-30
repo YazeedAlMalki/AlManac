@@ -352,14 +352,13 @@ private struct ActivityRingHydrationEditor: View {
         self.db = db
         self.entry = entry
         self.onSaved = onSaved
-        _amountText = State(initialValue: String(format: "%g", entry.amount.value))
+        _amountText = State(initialValue: NumberEntry.text(entry.amount.value))
         _date = State(initialValue: entry.loggedAt.span?.start ?? Date())
     }
 
     var body: some View {
         Form {
-            TextField("Amount (mL)", text: $amountText)
-                .keyboardType(.decimalPad)
+            NumberField(String(localized: "Amount (mL)"), text: $amountText, entry: .milliliters)
             DatePicker("Occurred", selection: $date)
             Button("Save correction") { save() }
         }
@@ -368,14 +367,9 @@ private struct ActivityRingHydrationEditor: View {
     }
 
     private func save() {
-        guard let db,
-              let amount = Double(userInput: amountText),
-              amount.isFinite,
-              amount > 0 else {
-            error = String(localized: "Enter an amount greater than zero.")
-            return
-        }
+        guard let db else { return }
         do {
+            let amount = try NumberEntry.milliliters.required(amountText, named: String(localized: "Amount (mL)"))
             let store = HydrationStore(db: db)
             try store.editAmount(id: entry.id, to: Milliliters(amount))
             try store.editLoggedAt(id: entry.id, to: date)
@@ -405,14 +399,13 @@ private struct ActivityRingNutritionEditor: View {
         self.entry = entry
         self.onSaved = onSaved
         canEditDate = entry.eatenAt.precision == .instant
-        _gramsText = State(initialValue: entry.grams.map { String(format: "%g", $0) } ?? "")
+        _gramsText = State(initialValue: entry.grams.map(NumberEntry.text) ?? "")
         _date = State(initialValue: entry.eatenAt.span?.start ?? Date())
     }
 
     var body: some View {
         Form {
-            TextField("Amount (g, leave blank if unknown)", text: $gramsText)
-                .keyboardType(.decimalPad)
+            NumberField(String(localized: "Amount (g, leave blank if unknown)"), text: $gramsText, entry: .grams)
             if canEditDate {
                 DatePicker("Eaten", selection: $date)
             } else {
@@ -433,12 +426,11 @@ private struct ActivityRingNutritionEditor: View {
             return
         }
         var edit = NutritionLogEdit()
-        if gramsText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            edit.grams = .clear
-        } else if let grams = Double(userInput: gramsText), grams.isFinite, grams > 0 {
-            edit.grams = .set(grams)
-        } else {
-            error = String(localized: "Enter a positive amount or leave it blank.")
+        do {
+            let grams = try NumberEntry.grams.number(in: gramsText, named: String(localized: "Amount, in grams"))
+            edit.grams = grams.map { .set($0) } ?? .clear
+        } catch {
+            self.error = String(describing: error)
             return
         }
         if canEditDate {

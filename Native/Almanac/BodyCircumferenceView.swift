@@ -141,6 +141,7 @@ struct CircumferenceEditor: View {
     @State private var side = BodyMeasurementSide.left
     @State private var trackSides = false
     @State private var value = ""
+    @State private var last: Double?
     @State private var note = ""
     @State private var measuredAt = Date()
     @State private var error: String?
@@ -180,7 +181,8 @@ struct CircumferenceEditor: View {
                     }
                     DatePicker("Measured at", selection: $measuredAt)
                 }
-                TextField("Circumference (cm)", text: $value).keyboardType(.decimalPad)
+                NumberField(String(localized: "Circumference (cm)"), text: $value,
+                            entry: numberEntry.starting(at: last), limits: hasTypoGuard ? .usual : .strict)
                 TextField("Note", text: $note, axis: .vertical)
             }
             .navigationTitle(entry == nil ? String(localized: "Log circumference") : String(localized: "Correct circumference"))
@@ -199,12 +201,13 @@ struct CircumferenceEditor: View {
                     if case let .builtIn(builtIn) = point { type = builtIn }
                     if let entry {
                         type = entry.measurementType
-                        value = entry.valueCm.formatted(.number.grouping(.never))
+                        value = NumberEntry.text(entry.valueCm)
                         note = entry.note ?? ""
                     }
                     loaded = true
                 } catch { self.error = error.localizedDescription }
             }
+            .task(id: point) { readLast() }
             .alert("That looks unusually low or high", isPresented: $confirmUnusual) {
                 Button("Save anyway") { save(allowUnusual: true) }
                 Button("Cancel", role: .cancel) {}
@@ -213,14 +216,32 @@ struct CircumferenceEditor: View {
         }
     }
 
+    /// The built-in points ask "save anyway?" about an unusual size. A point
+    /// the owner named has no usual size, only one no body part can exceed.
+    private var hasTypoGuard: Bool { entry != nil || point.isBuiltIn }
+
+    private var numberEntry: NumberEntry {
+        hasTypoGuard ? type.entry : NumberEntry(1...300, step: 0.5, start: 30)
+    }
+
+    /// The point's last size, where − and + start.
+    private func readLast() {
+        guard entry == nil else { return }
+        let year = Calendar.current.date(byAdding: .year, value: -1, to: Date()) ?? .distantPast
+        last = (try? CircumferencePointCatalog(db: db).series(for: point, from: year, to: Date()))?
+            .flatMap(\.values).max { $0.date < $1.date }?.value
+    }
+
     private func save(allowUnusual: Bool = false) {
         // Belt to the disabled Save: a new reading needs a point that is on
         // the owner's list.
         guard entry != nil || points.contains(point) else { return }
-        let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let number = Double(userInput: trimmed)
-                ?? (try? Double(trimmed, format: .number, lenient: false)) else {
+        guard let number = NumberEntry.parse(value) else {
             error = String(localized: "Enter a number in centimeters.")
+            return
+        }
+        if !hasTypoGuard, let problem = numberEntry.problem(with: value) {
+            error = numberEntry.message(for: problem)
             return
         }
         do {
