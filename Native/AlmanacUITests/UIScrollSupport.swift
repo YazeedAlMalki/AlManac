@@ -278,7 +278,7 @@ extension XCUIApplication {
 
     /// A press-then-drag across the middle of `list`, which scrolls it a long
     /// way in one gesture. Falls back to a swipe if the drag does not land.
-    private func drag(_ list: XCUIElement, direction: RevealDirection) {
+    func drag(_ list: XCUIElement, direction: RevealDirection) {
         let start = direction == .up ? CGVector(dx: 0.5, dy: 0.75) : CGVector(dx: 0.5, dy: 0.25)
         let end = direction == .up ? CGVector(dx: 0.5, dy: 0.2) : CGVector(dx: 0.5, dy: 0.75)
         list.coordinate(withNormalizedOffset: start)
