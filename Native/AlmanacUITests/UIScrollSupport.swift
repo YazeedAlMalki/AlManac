@@ -438,6 +438,16 @@ extension XCUIElement {
     func tapSwitchControl() {
         coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).press(forDuration: 0.2)
     }
+
+    /// One tap, held as long as a finger holds it.
+    ///
+    /// Twice on GitHub a `tap()` landed on the right control and iOS ignored
+    /// it: "Cut" in Diet Profile's goal menu, and a row on Profile. `tap()`
+    /// sends 50 ms, which can reach a busy app squeezed to 13–31 ms, short
+    /// enough for iOS's switch to ignore (`tapSwitchControl`). That the same
+    /// happened here is likely, not shown: it was never reproduced
+    /// (2026-12-30). Still one tap: a control that needs two fails the test.
+    func tapLikeAFinger() { press(forDuration: 0.2) }
 }
 
 extension XCUIApplication {
@@ -583,7 +593,7 @@ extension XCUIApplication {
                       "\(profile) did not open", file: file, line: line)
         let link = buttons[row]
         XCTAssertTrue(reveal(link), "\(row) has no row on \(profile)", file: file, line: line)
-        link.tap()
+        link.tapLikeAFinger()
         XCTAssertTrue(navigationBars[title ?? row].firstMatch.waitForExistence(timeout: 10),
                       "tapping \(row) on \(profile) did not open it; navigation bars: "
                       + "\(navigationBars.allElementsBoundByIndex.map(\.identifier))",
