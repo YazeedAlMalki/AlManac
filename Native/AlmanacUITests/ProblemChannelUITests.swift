@@ -50,8 +50,8 @@ final class ProblemChannelUITests: XCTestCase {
 
         // The sheet stays open when the service returns warnings (it does here,
         // on any re-run), so close it rather than assuming a dismissal.
-        let cancel = app.buttons["Cancel"]
-        if cancel.waitForExistence(timeout: 3) { cancel.tap() }
+        let done = app.navigationBars["Log a drink"].buttons["Done"]
+        if done.waitForExistence(timeout: 3) { done.tap() }
         XCTAssertTrue(app.navigationBars["Log a drink"].waitForNonExistence(timeout: 10))
 
         assertNoProblemReported("Could not read today's hydration log.")
