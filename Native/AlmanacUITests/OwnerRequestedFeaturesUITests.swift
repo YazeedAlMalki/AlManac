@@ -607,6 +607,37 @@ final class OwnerRequestedFeaturesUITests: XCTestCase {
         XCTAssertEqual(hydrationTotal(), before + 355, "two presses of Log did not save one 355 mL drink")
     }
 
+    /// The same drink again within five minutes is saved with the question "Did
+    /// you mean to log this drink?". No is an answer: the note can delete it.
+    func testADrinkLoggedAgainCanBeDeletedFromItsNote() {
+        openModule("Hydration")
+        XCTAssertTrue(app.navigationBars["Hydration"].waitForExistence(timeout: 10))
+        let bar = app.navigationBars["Log a drink"]
+        func logPepsi() {
+            app.buttons["Log a drink"].tap()
+            let drink = app.element("drink-row-catalog_pepsi")
+            XCTAssertTrue(app.reveal(drink), "the drink catalogue did not offer Pepsi")
+            drink.tap()
+            bar.buttons["Log"].tap()
+            assertTheSavedNoteIsInSight()
+        }
+
+        logPepsi()
+        bar.buttons["Done"].tap()
+        XCTAssertTrue(bar.waitForNonExistence(timeout: 10))
+        let once = hydrationTotal()
+
+        logPepsi()
+        XCTAssertTrue(app.staticText(beginningWith: "Similar drink logged").exists,
+                      "the second Pepsi in a minute is not questioned")
+        let delete = app.buttons["drink-delete-duplicate"]
+        XCTAssertTrue(delete.exists && delete.isHittable, "the question has no way to say no")
+        delete.tap()
+        XCTAssertTrue(app.confirmDeletion(), "deleting the drink did not ask first")
+        XCTAssertTrue(bar.waitForNonExistence(timeout: 10), "the sheet stayed open on a deleted drink")
+        XCTAssertEqual(hydrationTotal(), once, "the second Pepsi is still counted")
+    }
+
     func testLoggingADrinkShowsItOnTheDashboardWithCalories() {
         openModule("Hydration")
         XCTAssertTrue(app.navigationBars["Hydration"].waitForExistence(timeout: 10))

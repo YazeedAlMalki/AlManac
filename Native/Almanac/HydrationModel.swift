@@ -178,12 +178,13 @@ final class HydrationModel: ObservableObject {
         (try? loggingService().allDrinks()) ?? CatalogDrinks.all
     }
 
-    /// Logs a catalog or custom drink, returning the service's warnings so the
-    /// caller can show them. The warnings are the service's decision, not the
-    /// UI's — a duplicate tap or a 40g sugar load is a fact about the entry,
-    /// and re-deriving it here would let the two drift.
+    /// Logs a catalog or custom drink, returning the entry's id and the
+    /// service's warnings so the caller can show them. The warnings are the
+    /// service's decision, not the UI's — a duplicate tap or a 40g sugar load
+    /// is a fact about the entry, and re-deriving it here would let the two
+    /// drift.
     @discardableResult
-    func logDrink(_ drink: Drink, volume: Milliliters?, note: String?) throws -> [DrinkLoggingWarning] {
+    func logDrink(_ drink: Drink, volume: Milliliters?, note: String?) throws -> DrinkLoggingResult {
         let result = try loggingService().logDrink(drink, volume: volume, at: Date(), note: note)
         // The same rules as a plain water entry, plus one: a drink with
         // calories ends an intermittent fast. Applied to the row the service
@@ -193,7 +194,7 @@ final class HydrationModel: ObservableObject {
         }
         refresh()
         syncAfterChange()
-        return result.warnings
+        return result
     }
 
     /// The person's own caffeine figure for a catalog drink, or nil for the

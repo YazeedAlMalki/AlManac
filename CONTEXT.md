@@ -1825,6 +1825,11 @@ rest was read into that and **has not been confirmed.**
 A drink with nothing to note is as before: the sheet closes by itself, and a second
 press while it closed saved nothing on the old screen either (one try, water).
 
-**Found, not changed:** for the same drink twice, the note asks "Did you mean to log
-this drink?" and offers no way to say no; the entry has to be deleted on Hydration.
-*Overrule by:* a delete button in that note.
+**The same drink twice can be deleted from its note.** The note asks "Did you mean
+to log this drink?" and had no way to say no. A Delete button now stands under that
+question, and only that one: a sugary drink was still drunk. It asks first, in the
+words Hydration already uses, and does what deleting there does (the same call): the
+caffeine goes with the drink, and a copy already in Apple Health stays. The owner
+said to keep going when told of the gap; the button is this reading of that and
+**has not been confirmed.** *Overrule by:* the button in
+`HydrationLoggingView.savedSection`.
