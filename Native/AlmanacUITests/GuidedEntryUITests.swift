@@ -174,6 +174,24 @@ final class GuidedEntryUITests: XCTestCase {
         app.navigationBars["New drink"].buttons["Cancel"].tap()
     }
 
+    /// The note on a saved drink reads the amount as the field does. It once
+    /// stated the drink's usual 355 mL for an amount with a decimal comma.
+    func testTheNoteOnASavedDrinkStatesTheAmountTyped() {
+        launch()
+        open("Hydration")
+        app.buttons["Log a drink"].tap()
+        let drink = app.descendants(matching: .any)["drink-row-catalog_pepsi"].firstMatch
+        XCTAssertTrue(app.reveal(drink), "the drink catalogue did not offer Pepsi")
+        drink.tap()
+        replace("Custom amount, in mL", with: "400,4")
+        let bar = app.navigationBars["Log a drink"]
+        bar.buttons["Log"].tap()
+        XCTAssertTrue(bar.buttons["Done"].waitForExistence(timeout: 10), "46 g of sugar is not noted")
+        XCTAssertEqual(app.staticTexts.matching(identifier: "drink-saved-amount").allElementsBoundByIndex.map(\.label),
+                       ["Pepsi", "400 mL"], "the note does not state the amount that was saved")
+        bar.buttons["Done"].tap()
+    }
+
     // MARK: - Helpers
 
     private func launch(language: String = "en", locale: String = "en_US") {

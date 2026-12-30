@@ -121,6 +121,7 @@ struct HydrationLoggingView: View {
             if let drink = selected {
                 let amount = NumberEntry.milliliters.value(of: amountText) ?? drink.volumeMilliliters
                 figure(drink.displayName, String(localized: "\(Int(saturating: amount.rounded())) mL"))
+                    .accessibilityIdentifier("drink-saved-amount")
             }
             ForEach(warnings, id: \.type) { warning in
                 AlmanacStatusMark(text: warning.message, tone: .warning)

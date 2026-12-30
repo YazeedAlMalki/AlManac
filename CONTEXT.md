@@ -1814,6 +1814,11 @@ been confirmed.**
 - **A choice from a menu is checked where it is made**, so the next failure names the
   menu instead of a screen further on. *Overrule by:* `pick` in `DietProfileUITests`
   and `BodyFigureUITests`.
+- **A fourth, found on 2026-12-30, has a cause:** `testTheFigureInArabic` read the
+  neck's row after scrolling only as far as the waist's, three rows above it, so a
+  short swipe left nothing to read. It now scrolls to the row it reads, and so does
+  the comparing test for the chest's (branch `claude/guided-entry`). *Overrule by:*
+  those two `reveal` lines in `BodyFigureUITests`.
 
 ### After a drink with a note is saved (2026-12-30)
 
