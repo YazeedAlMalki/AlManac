@@ -1798,3 +1798,19 @@ restored, and written just after, puts its newer cursor on the restored record, 
 what lies between the two cursors is not read again. It was so before this change.
 *Overrule by:* checking in `HealthSyncService.syncOnce`, inside the transaction,
 that the cursor is still the one the page was read from.
+
+### Three screen tests that failed now and then (2026-12-30)
+
+**Owner's request:** fix the three flaky screen tests. **The choices below have not
+been confirmed.**
+
+- **One press as long as a finger's (0.2 s) for a goal's menu and a Profile row, not a
+  second tap.** In both failures the touch landed on the right control and iOS ignored
+  it. A squeezed touch explains the figure's switch (2026-12-29) and fits both
+  recordings, but it was never reproduced here, so this is a likely cause, not a shown
+  one. A second tap would hide a control that really needs two, and the owner removed
+  the recovery-day test's own on 2026-12-28. *Overrule by:* `tapLikeAFinger` in
+  `UIScrollSupport.swift`.
+- **A choice from a menu is checked where it is made**, so the next failure names the
+  menu instead of a screen further on. *Overrule by:* `pick` in `DietProfileUITests`
+  and `BodyFigureUITests`.
