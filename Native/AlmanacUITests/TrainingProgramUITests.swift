@@ -99,6 +99,16 @@ final class TrainingProgramUITests: XCTestCase {
                        "the empty-state Add program button is hiding while programs exist")
     }
 
+    /// A day added to a list long enough to scroll is there when its editor
+    /// closes. The bottom bar once went away under the editor while its keyboard
+    /// was open, so the list came back a bar's height lower, with the new day
+    /// below the fold (CI 2026-12-30).
+    func testADayAddedToALongListIsInSight() {
+        openPrograms()
+        createProgramIfNeeded(named: unique("Long split"))
+        for number in 1...6 { addDay(named: unique("Long day \(number)")) }
+    }
+
     /// Deleting a program or a day asks first, Cancel keeps it, and confirming
     /// is what removes it.
     ///

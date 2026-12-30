@@ -120,6 +120,18 @@ struct AlmanacApp: App {
         }
     }
 
+    /// Whether a sheet covers the shell. Its keyboard is not the shell's: with
+    /// the bar taken away under it, a scrolled list came back a bar's height
+    /// lower, and the training day just added was out of sight. An alert is no
+    /// sheet: the keyboard returns to the field under it while it is closing.
+    private var isUnderSheet: Bool {
+        let windows = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }
+        return windows.contains { window in
+            guard let top = window.rootViewController?.presentedViewController else { return false }
+            return !(top is UIAlertController)
+        }
+    }
+
     private var appShell: some View {
         // The bar is laid out in flow rather than attached with
         // `safeAreaInset`: a navigation stack swallows that inset, so every
@@ -135,7 +147,7 @@ struct AlmanacApp: App {
             }
         }
             .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
-                isKeyboardUp = true
+                isKeyboardUp = !isUnderSheet
             }
             .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
                 isKeyboardUp = false

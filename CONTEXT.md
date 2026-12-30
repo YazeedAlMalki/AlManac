@@ -1816,7 +1816,9 @@ been confirmed.**
   below. *Overrule by:* `NumberField.field(alignment:)`.
 - **The bottom bar goes away while a keyboard is open.** It used to ride up on top of
   the keyboard; with Done there too, the height being typed was hidden behind it.
-  *Overrule by:* `isKeyboardUp` in `AlmanacApp.appShell`.
+  Only for a keyboard on the bar's own screen: under a sheet it stays, or a scrolled
+  list comes back lower and hides the training day just added (GitHub, 2026-12-30).
+  *Overrule by:* `isKeyboardUp` and `isUnderSheet` in `AlmanacApp`.
 - **An empty field starts at the last reading** where there is one (weight, body
   fat, a circumference, resting heart rate, what was planned for a set), else at
   an ordinary value (height 170 cm, a glass of 250 mL). Nothing is filled in until
