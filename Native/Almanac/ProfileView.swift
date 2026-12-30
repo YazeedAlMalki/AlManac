@@ -32,10 +32,11 @@ struct ProfileView: View {
     @State private var firstName = ""
     @State private var lastName = ""
     @State private var email = ""
+    @State private var storedHeight: Double?
     @State private var birthday = DateParts()
-    /// A birthday saved before it was chosen from lists, when it cannot be
-    /// read. Shown, and kept until another is chosen.
-    @State private var unreadableBirthday: String?
+    /// The birthday as saved. Kept until another is chosen: before there were
+    /// lists it could be typed as "1990", or as nothing that can be read.
+    @State private var storedBirthday: String?
     /// The parsed value, not the raw string. A typed value that does not parse
     /// becomes `.notSet` here rather than being saved and re-parsed somewhere
     /// else — the parse happens once, on the way in.
@@ -76,8 +77,8 @@ struct ProfileView: View {
             } header: {
                 Text("Date of birth")
             } footer: {
-                if let unreadableBirthday, birthday.isEmpty {
-                    Text("The saved date of birth, “\(unreadableBirthday)”, cannot be read. Choose it again.")
+                if let storedBirthday, birthday.isEmpty, birthday.isUnchanged(from: storedBirthday) {
+                    Text("The saved date of birth, “\(storedBirthday)”, cannot be read. Choose it again.")
                         .accessibilityIdentifier("birthday-unreadable")
                 }
             }
@@ -218,8 +219,9 @@ struct ProfileView: View {
             lastName = profile.lastName ?? ""
             email = profile.email ?? ""
             birthday = profile.dateOfBirth.flatMap(DateParts.init(text:)) ?? DateParts()
-            unreadableBirthday = birthday.isEmpty ? profile.dateOfBirth : nil
+            storedBirthday = profile.dateOfBirth
             biologicalSex = BiologicalSex.parse(profile.biologicalSex)
+            storedHeight = profile.heightCm
             height = profile.heightCm.map(NumberEntry.text) ?? ""
             sports = SportList.tidied(profile.sports)
             unitBasis = profile.unitBasis
@@ -239,10 +241,14 @@ struct ProfileView: View {
                 throw EditorFailure(message: String(localized: "Enter a display name."))
             }
 
-            let heightValue = try NumberEntry.height.number(in: height, named: String(localized: "Height (cm)"))
+            // What was saved and is left alone stays as it is, so an old value the
+            // new limits refuse does not stop the rest of Profile being saved.
+            let heightValue = height == storedHeight.map(NumberEntry.text) ? storedHeight
+                : try NumberEntry.height.number(in: height, named: String(localized: "Height (cm)"))
 
             let today = TimeModel(timeZone: .current).logicalDay(Date()).value
-            switch birthday.birthdayProblem(today: today) {
+            let sameBirthday = birthday.isUnchanged(from: storedBirthday)
+            switch sameBirthday ? nil : birthday.birthdayProblem(today: today) {
             case .incomplete:
                 throw EditorFailure(message: String(localized: "Choose the year, month and day of birth, or none of them."))
             case .afterToday:
@@ -257,7 +263,8 @@ struct ProfileView: View {
 
             let store = ProfileStore(db: db)
             try store.updateDisplayName(name)
-            try store.updateDateOfBirth(birthday.text(.day) ?? unreadableBirthday)
+            let dateOfBirth = sameBirthday ? storedBirthday : birthday.text(.day)
+            try store.updateDateOfBirth(dateOfBirth)
             // Written through `parse`, never the raw text. `.notSet` round-trips
             // to `nil` — the column stores an absence as NULL, and writing the
             // literal string "not_set" would be a value the parser and the column
@@ -272,6 +279,7 @@ struct ProfileView: View {
             try store.updateTrainingExperience(trainingExperience)
             try store.updateBloodType(bloodType)
             try store.setAllergens(allergens)
+            (storedBirthday, storedHeight) = (dateOfBirth, heightValue)
             readinessModel.refresh()
             saved = true
         } catch {

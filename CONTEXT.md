@@ -1825,8 +1825,10 @@ been confirmed.**
   `NumberEntry.parse`.
 - **A day the new month does not have must be chosen again**, not moved to the 28th
   or 30th. *Overrule by:* `DateParts.dropImpossibleDay`.
-- **A birthday saved earlier that cannot be read is shown and kept** until another is
-  chosen, rather than deleted by the next Save. *Overrule by:* `ProfileView.save`.
+- **A birthday or height saved earlier is kept until it is changed**, even one the new
+  form would refuse ("1990", "12/03/1990", 260 cm), so it does not stop the rest of
+  Profile being saved. A birthday that cannot be read is shown. *Overrule by:*
+  `DateParts.isUnchanged(from:)`, `ProfileView.save`.
 - **The sports are Apple Health's names for activities that are sports, plus padel,
   CrossFit, judo, karate and taekwondo.** A sport typed before the list is kept as
   it was typed and can be removed. There is no "other". *Overrule by:* `SportList`.
@@ -1839,5 +1841,6 @@ been confirmed.**
 
 **Found on the way and fixed:** a mistyped calorie, sodium or caffeine figure for a
 drink of the person's own was saved as 0; a mistyped distance, duration or number of
-rounds was dropped; a mistyped run length went back to the default; a template
-refused Arabic digits; an editor opened on 22.25 kg or 0.25 g and saved 22.3 or 0.3.
+rounds was dropped; a mistyped run length went back to the default; a template and
+the laboratory's number boxes refused Arabic digits; an editor opened on 22.25 kg or
+0.25 g and saved 22.3 or 0.3.

@@ -70,6 +70,18 @@ struct DatePartsTests {
         #expect(parts(2026, 12, 30).birthdayProblem(today: "2026-12-30") == nil)
     }
 
+    @Test("Lists left as they opened keep what was stored, however it was typed")
+    func unchanged() throws {
+        for stored in ["1990-03-07", "1990-03", "1990"] {
+            #expect(try #require(DateParts(text: stored)).isUnchanged(from: stored), "\(stored)")
+        }
+        #expect(parts(nil, nil, nil).isUnchanged(from: "12/03/1990"), "it cannot be read, so the lists open empty")
+        #expect(parts(nil, nil, nil).isUnchanged(from: nil))
+        #expect(!parts(nil, nil, nil).isUnchanged(from: "1990"), "clearing the year is a change")
+        #expect(!parts(1990, 3, nil).isUnchanged(from: "1990"))
+        #expect(!parts(1990, 3, 7).isUnchanged(from: nil))
+    }
+
     @Test("The years run from this one back, and always hold the one stored")
     func years() {
         #expect(DateParts.years(today: "2026-12-30", back: 3) == [2026, 2025, 2024, 2023])

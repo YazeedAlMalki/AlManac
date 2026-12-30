@@ -70,6 +70,13 @@ public struct DateParts: Sendable, Hashable {
         return precision.rank >= TimePrecision.hour.rank ? text + offset : text
     }
 
+    /// Whether the lists still say what they opened with for `stored`. Then it
+    /// is kept as it is: a birthday typed as "1990" before there were lists, or
+    /// one that cannot be read, must not stop the rest of a form being saved.
+    public func isUnchanged(from stored: String?) -> Bool {
+        self == (stored.flatMap { DateParts(text: $0) } ?? DateParts())
+    }
+
     // MARK: - Birthdays
 
     /// `today` as "2026-12-30".

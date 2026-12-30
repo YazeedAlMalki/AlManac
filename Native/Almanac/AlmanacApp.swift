@@ -679,7 +679,7 @@ struct PartialDateFields: View {
     }
 
     private func write() {
-        let unchanged = precision == stored.precision && parts == (DateParts(text: stored.text) ?? DateParts())
+        let unchanged = precision == stored.precision && parts.isUnchanged(from: stored.text)
         text = unchanged ? stored.text : parts.text(precision) ?? ""
     }
 }

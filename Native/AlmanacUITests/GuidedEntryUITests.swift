@@ -93,6 +93,35 @@ final class GuidedEntryUITests: XCTestCase {
         app.buttons["Cancel"].tap()
     }
 
+    /// The boxes a report's numbers go in are still typed, and refused Arabic
+    /// digits. The value is good and the bound is not, so only the bound is
+    /// questioned. No result is saved, only a report without a name.
+    func testALaboratoryNumberIsReadInArabicDigits() {
+        launch()
+        open("Laboratory")
+        app.buttons["New report"].tap()
+        let editor = app.navigationBars["New report"]
+        XCTAssertTrue(editor.waitForExistence(timeout: 5))
+        editor.buttons["Save"].tap()
+        XCTAssertTrue(app.waitUntil(timeout: 5) { !editor.exists }, "the report was not saved")
+        let report = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "0 results")).firstMatch
+        XCTAssertTrue(app.reveal(report), "the new report is not listed")
+        report.tap()
+        let add = app.buttons["Add result"]
+        XCTAssertTrue(app.reveal(add))
+        add.tap()
+        for (field, text) in [("Test name on report", "Glucose"), ("Value (e.g. 16.27)", "١٦٫٢٧"),
+                              ("Lower bound, if stated", "x")] {
+            let box = app.textFields[field]
+            XCTAssertTrue(app.reveal(box), "no \(field)")
+            box.tap()
+            box.typeText(text)
+        }
+        app.navigationBars["Add result"].buttons["Save"].tap()
+        dismissAlert(containing: "lower reference bound")
+        app.navigationBars["Add result"].buttons["Cancel"].tap()
+    }
+
     /// It used to be saved as a drink with no calories.
     func testAMistypedNumberIsRefusedNotSavedAsZero() {
         launch()
@@ -154,11 +183,13 @@ final class GuidedEntryUITests: XCTestCase {
         app.buttons[picker].tap()
         let option = app.buttons[choice].firstMatch
         // A long list holds only the rows in view: look down it, then back up.
+        // The drags stay in the middle, since an open keyboard covers the rest
+        // of the screen and the list ends above it.
         _ = option.waitForExistence(timeout: 2)
-        for drag in 0..<15 where !(option.exists && option.isHittable) {
-            let low = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
-            let high = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45))
-            let (from, to) = drag < 5 ? (low, high) : (high, low)
+        for drag in 0..<30 where !(option.exists && option.isHittable) {
+            let low = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            let high = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
+            let (from, to) = drag < 15 ? (low, high) : (high, low)
             from.press(forDuration: 0.05, thenDragTo: to, withVelocity: .default, thenHoldForDuration: 0.2)
         }
         XCTAssertTrue(option.exists, "no \(choice) in \(picker)")

@@ -165,7 +165,7 @@ struct ResultEditor: View {
     }
     private func decimal(_ value: String, field: String, required: Bool = false) throws -> Double? {
         if value.isEmpty && !required { return nil }
-        guard let number = Double(value), number.isFinite else {
+        guard let number = Double(userInput: value) else {
             throw EditorFailure(message: String(localized: "Enter a finite number for \(field), using a decimal point."))
         }
         return number
@@ -208,7 +208,7 @@ struct ResultEditor: View {
                 saved.ratioDenominator = try decimal(denominator, field: "denominator", required: true)
                 guard saved.ratioDenominator != 0 else { throw EditorFailure(message: String(localized: "The denominator cannot be zero.")) }
             case .titer:
-                guard let n = Int(numerator), let d = Int(denominator), n > 0, d > 0 else {
+                guard let n = Int(userInput: numerator), let d = Int(userInput: denominator), n > 0, d > 0 else {
                     throw EditorFailure(message: String(localized: "A titer needs two positive whole numbers, such as 1 and 160."))
                 }
                 saved.titerNumerator = n; saved.titerDenominator = d
