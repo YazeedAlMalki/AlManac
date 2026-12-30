@@ -139,7 +139,10 @@ final class DietProfileUITests: XCTestCase {
         app.buttons[picker].tap()
         let option = app.buttons[choice]
         XCTAssertTrue(option.waitForExistence(timeout: 5), "no \(choice) in \(picker)")
-        option.tap()
+        option.tapLikeAFinger()
+        // Checked here, where the tap was, and not a screen later.
+        XCTAssertTrue(app.waitUntil(timeout: 5) { self.app.buttons[picker].label.contains(choice) },
+                      "\(choice) was tapped and \(picker) reads \(app.buttons[picker].label)")
     }
 
     /// Replaces what the field holds: an earlier run may have filled it.
