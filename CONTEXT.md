@@ -1798,3 +1798,33 @@ restored, and written just after, puts its newer cursor on the restored record, 
 what lies between the two cursors is not read again. It was so before this change.
 *Overrule by:* checking in `HealthSyncService.syncOnce`, inside the transaction,
 that the cursor is still the one the page was read from.
+
+### After a drink with a note is saved (2026-12-30)
+
+A drink over 35 g of sugar or 300 mg of sodium, or the same drink twice in five
+minutes, is saved and the sheet stays open to say so. The note was drawn under the
+whole drink list, about four screens down, so nothing seemed to happen: Log could be
+pressed again, which saved the drink again, and the way out in view said "Cancel"
+for a drink already saved. Seen in the recording of a failed screen test
+(run 52438982179). The owner asked for the note at the top and one Done button; the
+rest was read into that and **has not been confirmed.**
+
+- **The note takes the place of the form**, with the drink and the amount saved,
+  rather than going above it. Nothing left in the form could change a saved drink,
+  and a note put above a list that is scrolled down is still out of sight.
+  *Overrule by:* `HydrationLoggingView.body`.
+- **Done sits where Cancel was, not where Log was**, as in the digestion sheet. A
+  quick second press on Log would otherwise land on Done and close the note unread.
+  *Overrule by:* the toolbar in `HydrationLoggingView`.
+- **The sheet cannot be swiped away while the note shows.** Done is also what tells
+  the screen behind to read the day again. *Overrule by:* removing
+  `interactiveDismissDisabled` there.
+- **"Log it anyway" is gone.** The drink was already saved, so it did what Done does.
+  *Overrule by:* `HydrationLoggingView.savedSection`.
+
+A drink with nothing to note is as before: the sheet closes by itself, and a second
+press while it closed saved nothing on the old screen either (one try, water).
+
+**Found, not changed:** for the same drink twice, the note asks "Did you mean to log
+this drink?" and offers no way to say no; the entry has to be deleted on Hydration.
+*Overrule by:* a delete button in that note.

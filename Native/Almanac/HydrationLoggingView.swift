@@ -23,6 +23,8 @@ struct HydrationLoggingView: View {
     @State private var amountText = ""
     @State private var note = ""
     @State private var error: String?
+    /// What the service noted about the drink just saved. While there are any,
+    /// the drink is written and the sheet can only be read and closed.
     @State private var warnings: [DrinkLoggingWarning] = []
     @State private var addingDrink = false
     @State private var editingCaffeine = false
@@ -41,22 +43,42 @@ struct HydrationLoggingView: View {
     var body: some View {
         NavigationStack {
             Form {
-                drinkSection
-                if selected != nil { amountSection }
-                nutritionSection
-                warningSection
-                Section("Note") {
-                    TextField("Optional", text: $note, axis: .vertical)
+                // The note takes the form's place rather than joining it. Under
+                // the drink list it was out of sight, so a saved drink looked
+                // as if nothing had happened; and nothing left in the form
+                // could change the drink any more.
+                if warnings.isEmpty {
+                    drinkSection
+                    if selected != nil { amountSection }
+                    nutritionSection
+                    Section("Note") {
+                        TextField("Optional", text: $note, axis: .vertical)
+                    }
+                } else {
+                    savedSection
                 }
             }
             .navigationTitle("Log a drink")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Log", action: save).disabled(selected == nil)
+                // Done takes Cancel's place, not Log's, as in the digestion
+                // sheet: a quick second press on Log would land on it and close
+                // the note unread.
+                ToolbarItem(placement: .cancellationAction) {
+                    if warnings.isEmpty {
+                        Button("Cancel") { dismiss() }
+                    } else {
+                        Button("Done", action: finish)
+                    }
+                }
+                if warnings.isEmpty {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Log", action: save).disabled(selected == nil)
+                    }
                 }
             }
+            // Done also tells the screen behind to read the day again.
+            .interactiveDismissDisabled(!warnings.isEmpty)
             .sheet(isPresented: $addingDrink) {
                 CustomDrinkView(model: model) { drink in
                     drinks = model.allDrinks()
@@ -85,19 +107,19 @@ struct HydrationLoggingView: View {
     /// The service's own warnings, shown rather than swallowed. A possible
     /// double tap in particular should not pass unseen, and re-deriving these
     /// in the UI would let the two drift from the service's thresholds.
-    @ViewBuilder
-    private var warningSection: some View {
-        if !warnings.isEmpty {
-            Section {
-                ForEach(warnings, id: \.type) { warning in
-                    AlmanacStatusMark(text: warning.message, tone: .warning)
-                }
-                Button("Log it anyway") { finish() }
-            } header: {
-                Text("Logged, with notes")
-            } footer: {
-                Text("The drink is saved. These are things worth knowing, not reasons it was rejected.")
+    private var savedSection: some View {
+        Section {
+            if let drink = selected {
+                let amount = Double(userInput: amountText) ?? drink.volumeMilliliters
+                figure(drink.displayName, String(localized: "\(Int(saturating: amount.rounded())) mL"))
             }
+            ForEach(warnings, id: \.type) { warning in
+                AlmanacStatusMark(text: warning.message, tone: .warning)
+            }
+        } header: {
+            Text("Logged, with notes")
+        } footer: {
+            Text("The drink is saved. These are things worth knowing, not reasons it was rejected.")
         }
     }
 
@@ -262,7 +284,9 @@ struct HydrationLoggingView: View {
     // MARK: - Save
 
     private func save() {
-        guard let drink = selected else { return }
+        // With a note up the drink is already written: a second press on Log
+        // must not save it again.
+        guard let drink = selected, warnings.isEmpty else { return }
         let amount = Double(userInput: amountText).map { Milliliters($0) }
         do {
             warnings = try model.logDrink(drink, volume: amount, note: optionalText(note))
