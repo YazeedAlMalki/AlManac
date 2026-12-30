@@ -6193,16 +6193,6 @@
         }
       }
     },
-    "Log it anyway": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "سجّله على أي حال"
-          }
-        }
-      }
-    },
     "Log this exercise": {
       "localizations": {
         "ar": {

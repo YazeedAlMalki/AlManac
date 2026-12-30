@@ -587,6 +587,57 @@ final class OwnerRequestedFeaturesUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Log a drink"].waitForNonExistence(timeout: 10))
     }
 
+    /// Two quick presses of Log are one drink. The sheet stays open for a drink
+    /// with a note, so a second press used to save the drink again.
+    func testPressingLogTwiceSavesTheDrinkOnce() {
+        openModule("Hydration")
+        XCTAssertTrue(app.navigationBars["Hydration"].waitForExistence(timeout: 10))
+        let before = hydrationTotal()
+
+        app.buttons["Log a drink"].tap()
+        let drink = app.element("drink-row-catalog_pepsi")
+        XCTAssertTrue(app.reveal(drink), "the drink catalogue did not offer Pepsi")
+        drink.tap()
+        app.navigationBars["Log a drink"].buttons["Log"].doubleTap()
+
+        // The second press must not close the note unread either.
+        assertTheSavedNoteIsInSight()
+        app.navigationBars["Log a drink"].buttons["Done"].tap()
+        XCTAssertTrue(app.navigationBars["Log a drink"].waitForNonExistence(timeout: 10))
+        XCTAssertEqual(hydrationTotal(), before + 355, "two presses of Log did not save one 355 mL drink")
+    }
+
+    /// The same drink again within five minutes is saved with the question "Did
+    /// you mean to log this drink?". No is an answer: the note can delete it.
+    func testADrinkLoggedAgainCanBeDeletedFromItsNote() {
+        openModule("Hydration")
+        XCTAssertTrue(app.navigationBars["Hydration"].waitForExistence(timeout: 10))
+        let bar = app.navigationBars["Log a drink"]
+        func logPepsi() {
+            app.buttons["Log a drink"].tap()
+            let drink = app.element("drink-row-catalog_pepsi")
+            XCTAssertTrue(app.reveal(drink), "the drink catalogue did not offer Pepsi")
+            drink.tap()
+            bar.buttons["Log"].tap()
+            assertTheSavedNoteIsInSight()
+        }
+
+        logPepsi()
+        bar.buttons["Done"].tap()
+        XCTAssertTrue(bar.waitForNonExistence(timeout: 10))
+        let once = hydrationTotal()
+
+        logPepsi()
+        XCTAssertTrue(app.staticText(beginningWith: "Similar drink logged").exists,
+                      "the second Pepsi in a minute is not questioned")
+        let delete = app.buttons["drink-delete-duplicate"]
+        XCTAssertTrue(delete.exists && delete.isHittable, "the question has no way to say no")
+        delete.tap()
+        XCTAssertTrue(app.confirmDeletion(), "deleting the drink did not ask first")
+        XCTAssertTrue(bar.waitForNonExistence(timeout: 10), "the sheet stayed open on a deleted drink")
+        XCTAssertEqual(hydrationTotal(), once, "the second Pepsi is still counted")
+    }
+
     func testLoggingADrinkShowsItOnTheDashboardWithCalories() {
         openModule("Hydration")
         XCTAssertTrue(app.navigationBars["Hydration"].waitForExistence(timeout: 10))
@@ -609,13 +660,12 @@ final class OwnerRequestedFeaturesUITests: XCTestCase {
         XCTAssertTrue(app.reveal(logButton), "the Log button must appear once a drink is chosen")
         logButton.tap()
 
-        // The sheet dismisses itself *only* when the service returned no
-        // warnings (`HydrationLoggingView`, line 212) — and on a re-run it will
-        // warn "Similar drink logged Ns ago", so it deliberately stays open to
-        // be read. Asserting a dismissal that may not happen was a test that
-        // passed on a fresh simulator and failed on the second run.
-        let cancel = app.buttons["Cancel"]
-        if cancel.waitForExistence(timeout: 3) { cancel.tap() }
+        // Pepsi has 41 g of sugar, so the service always returns a note and the
+        // sheet stays open to show it. It must show it *there*: the note used to
+        // be drawn under the whole drink list, so nothing seemed to happen, Log
+        // could be pressed again, and the only way out in view said Cancel.
+        assertTheSavedNoteIsInSight()
+        app.navigationBars["Log a drink"].buttons["Done"].tap()
         XCTAssertTrue(app.navigationBars["Log a drink"].waitForNonExistence(timeout: 10),
                       "the drink logger did not close, so the dashboard cannot be read")
 
@@ -969,6 +1019,26 @@ final class OwnerRequestedFeaturesUITests: XCTestCase {
                 XCTAssertTrue(app.buttons[id].waitForNonExistence(timeout: 5), "today's \(name) was not deleted")
             }
         }
+    }
+
+    /// What the drink sheet shows once a drink with a note is saved: that it is
+    /// saved, without scrolling, and Done as the only way on.
+    private func assertTheSavedNoteIsInSight(file: StaticString = #filePath, line: UInt = #line) {
+        let bar = app.navigationBars["Log a drink"]
+        XCTAssertTrue(bar.buttons["Done"].waitForExistence(timeout: 10),
+                      "the drink is saved, but the sheet offers no Done", file: file, line: line)
+        let saved = app.staticText(beginningWith: "The drink is saved.")
+        XCTAssertTrue(saved.exists && saved.isHittable,
+                      "nothing in sight says the drink is saved", file: file, line: line)
+        XCTAssertFalse(bar.buttons["Log"].exists, "a saved drink can be logged again", file: file, line: line)
+        XCTAssertFalse(bar.buttons["Cancel"].exists, "Cancel is offered for a drink already saved", file: file, line: line)
+    }
+
+    /// The day's total in mL, as the Hydration screen states it.
+    private func hydrationTotal(file: StaticString = #filePath, line: UInt = #line) -> Int {
+        let total = app.staticTexts["hydration-today-total"]
+        XCTAssertTrue(total.waitForExistence(timeout: 10), "Hydration states no total", file: file, line: line)
+        return Int(total.label.filter(\.isNumber)) ?? -1
     }
 
     private func openModule(_ name: String) {

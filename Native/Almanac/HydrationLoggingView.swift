@@ -23,7 +23,10 @@ struct HydrationLoggingView: View {
     @State private var amountText = ""
     @State private var note = ""
     @State private var error: String?
-    @State private var warnings: [DrinkLoggingWarning] = []
+    /// The drink just saved, when the service had something to note about it.
+    /// From then on the sheet can only be read and closed, or the drink deleted.
+    @State private var saved: DrinkLoggingResult?
+    @State private var confirmingDelete = false
     @State private var addingDrink = false
     @State private var editingCaffeine = false
     /// Loaded once on appear. `allDrinks()` reads `hydration_drink`, so
@@ -40,22 +43,49 @@ struct HydrationLoggingView: View {
     var body: some View {
         NavigationStack {
             Form {
-                drinkSection
-                if selected != nil { amountSection }
-                nutritionSection
-                warningSection
-                Section("Note") {
-                    TextField("Optional", text: $note, axis: .vertical)
+                // The note takes the form's place rather than joining it. Under
+                // the drink list it was out of sight, so a saved drink looked
+                // as if nothing had happened; and nothing left in the form
+                // could change the drink any more.
+                if let saved {
+                    savedSection(saved.warnings)
+                } else {
+                    drinkSection
+                    if selected != nil { amountSection }
+                    nutritionSection
+                    Section("Note") {
+                        TextField("Optional", text: $note, axis: .vertical)
+                    }
                 }
             }
             .navigationTitle("Log a drink")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Log", action: save).disabled(selected == nil)
+                // Done takes Cancel's place, not Log's, as in the digestion
+                // sheet: a quick second press on Log would land on it and close
+                // the note unread.
+                ToolbarItem(placement: .cancellationAction) {
+                    if saved == nil {
+                        Button("Cancel") { dismiss() }
+                    } else {
+                        Button("Done", action: finish)
+                    }
+                }
+                if saved == nil {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Log", action: save).disabled(selected == nil)
+                    }
                 }
             }
+            // Done also tells the screen behind to read the day again.
+            .interactiveDismissDisabled(saved != nil)
+            .almanacDestructiveConfirmation(
+                String(localized: "Delete this entry?"),
+                message: String(localized: "It is removed from today's water total. A copy already sent to Apple Health is left as it was."),
+                isPresented: $confirmingDelete,
+                confirmTitle: String(localized: "Delete"),
+                perform: deleteSaved
+            )
             .sheet(isPresented: $addingDrink) {
                 CustomDrinkView(model: model) { drink in
                     drinks = model.allDrinks()
@@ -86,19 +116,24 @@ struct HydrationLoggingView: View {
     /// The service's own warnings, shown rather than swallowed. A possible
     /// double tap in particular should not pass unseen, and re-deriving these
     /// in the UI would let the two drift from the service's thresholds.
-    @ViewBuilder
-    private var warningSection: some View {
-        if !warnings.isEmpty {
-            Section {
-                ForEach(warnings, id: \.type) { warning in
-                    AlmanacStatusMark(text: warning.message, tone: .warning)
-                }
-                Button("Log it anyway") { finish() }
-            } header: {
-                Text("Logged, with notes")
-            } footer: {
-                Text("The drink is saved. These are things worth knowing, not reasons it was rejected.")
+    private func savedSection(_ warnings: [DrinkLoggingWarning]) -> some View {
+        Section {
+            if let drink = selected {
+                let amount = NumberEntry.milliliters.value(of: amountText) ?? drink.volumeMilliliters
+                figure(drink.displayName, String(localized: "\(Int(saturating: amount.rounded())) mL"))
             }
+            ForEach(warnings, id: \.type) { warning in
+                AlmanacStatusMark(text: warning.message, tone: .warning)
+                // It asks whether the drink was meant, so no has to be possible.
+                if warning.type == .possibleDoubleTrack {
+                    Button("Delete", role: .destructive) { confirmingDelete = true }
+                        .accessibilityIdentifier("drink-delete-duplicate")
+                }
+            }
+        } header: {
+            Text("Logged, with notes")
+        } footer: {
+            Text("The drink is saved. These are things worth knowing, not reasons it was rejected.")
         }
     }
 
@@ -245,16 +280,30 @@ struct HydrationLoggingView: View {
     // MARK: - Save
 
     private func save() {
-        guard let drink = selected else { return }
+        // With a note up the drink is already written: a second press on Log
+        // must not save it again.
+        guard let drink = selected, saved == nil else { return }
         do {
             let amount = try NumberEntry.milliliters.required(amountText, named: String(localized: "Custom amount, in mL"))
-            warnings = try model.logDrink(drink, volume: Milliliters(amount), note: optionalText(note))
-            if warnings.isEmpty {
+            let result = try model.logDrink(drink, volume: Milliliters(amount), note: optionalText(note))
+            if result.hasWarnings {
+                saved = result
+            } else {
                 finish()
             }
             // Warnings are the service's call (duplicate tap, high sugar, high
             // sodium). They are shown rather than swallowed; a possible double
             // tap in particular should not pass without being seen.
+        } catch {
+            self.error = String(describing: error)
+        }
+    }
+
+    private func deleteSaved() {
+        guard let saved else { return }
+        do {
+            try model.delete(id: saved.hydrationLogID)
+            finish()
         } catch {
             self.error = String(describing: error)
         }
