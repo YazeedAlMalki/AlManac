@@ -72,7 +72,19 @@ final class AttributionsUITests: XCTestCase {
             "workout-guide exercise illustrations and exercise list — exercise authors"
         ]
         XCTAssertTrue(app.reveal(authorSection, maxSwipes: 40), "the per-exercise author section is missing")
-        XCTAssertTrue(app.staticTexts["Bryl Lim"].exists)
+        assertFirstAuthor(isListedUnder: authorSection)
+    }
+
+    /// The heading can stop at the bottom edge, where the list has not built
+    /// the names under it yet: 7 of 66 tries on GitHub (2026-12-27 to 29). A
+    /// drag moves about half the list, so it brings them in and the heading
+    /// stays. Compared with the heading because the same name is also credited
+    /// further up, as the source's own author.
+    private func assertFirstAuthor(isListedUnder heading: XCUIElement) {
+        let name = app.staticTexts["Bryl Lim"]
+        if !name.exists { app.drag(app.collectionViews.firstMatch, direction: .up) }
+        XCTAssertTrue(name.waitForExistence(timeout: 5), "the first author is not listed")
+        XCTAssertGreaterThan(name.frame.minY, heading.frame.maxY, "the name is not in the authors' section")
     }
 
     // MARK: - Graphics
