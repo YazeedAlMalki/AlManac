@@ -308,6 +308,40 @@ final class TrainingHistoryUITests: XCTestCase {
         XCTAssertFalse(hidden.exists, "the old exercise is still in the template")
     }
 
+    /// A number typed for the old exercise does not block the save once the new
+    /// one has no such field: it could no longer be seen, let alone corrected.
+    func testASwapDropsAMistypedNumberTheNewExerciseDoesNotRecord() {
+        XCTAssertTrue(app.seedHiddenExercise("plant"), "the app refused to open with a hidden exercise")
+        defer { app.seedHiddenExercise("clear") }
+        openTraining()
+        let link = app.buttons["training-templates-link"]
+        XCTAssertTrue(app.reveal(link), "Templates is missing from the Training screen")
+        app.waitUntilSettled(link)
+        link.tap()
+        openHiddenTemplate()
+
+        let hidden = app.buttons.matching(NSPredicate(
+            format: "identifier BEGINSWITH 'template-item-' AND label CONTAINS 'Hidden test exercise'")).firstMatch
+        XCTAssertTrue(app.reveal(hidden), "the template does not name the exercise")
+        hidden.tap()
+        let load = app.textFields["template-item-load"]
+        type("9999999", into: load)
+        app.buttons["keyboard-done"].firstMatch.tap()
+        XCTAssertTrue(app.waitUntil(timeout: 5) { self.app.keyboards.count == 0 }, "the keyboard stayed open")
+        let choose = app.buttons["choose-another-exercise"]
+        XCTAssertTrue(app.reveal(choose), "there is no way to swap the exercise")
+        choose.tap()
+        self.choose(exercise: 69)
+        XCTAssertTrue(app.waitUntil(timeout: 5) { !choose.exists }, "the swap was not taken")
+        XCTAssertFalse(load.exists, "a bodyweight exercise still asks for a load")
+
+        let save = app.element("template-item-save")
+        save.tap()
+        XCTAssertTrue(app.waitUntil(timeout: 5) { !save.exists }, "a number no longer on screen blocked the save: "
+                      + "\(app.alerts.firstMatch.staticTexts.allElementsBoundByIndex.map(\.label))")
+        app.navigationBars["Edit template"].buttons["Cancel"].tap()
+    }
+
     private func openHiddenTemplate() {
         let template = app.staticTexts["Hidden test template"]
         XCTAssertTrue(app.reveal(template), "the planted template is not listed")
@@ -316,12 +350,14 @@ final class TrainingHistoryUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Edit template"].waitForExistence(timeout: 5), "the template did not open")
     }
 
-    /// Exercise 1 in the open picker.
-    private func chooseBenchPress() {
+    private func chooseBenchPress() { choose(exercise: 1) }
+
+    /// Taps `id` in the open picker.
+    private func choose(exercise id: Int64) {
         XCTAssertTrue(app.navigationBars["Choose Exercise"].waitForExistence(timeout: 5), "the exercise picker did not open")
-        app.narrowCatalog(to: 1)
-        let row = app.buttons["exercise-row-1"]
-        XCTAssertTrue(app.reveal(row), "exercise 1 is missing from the picker")
+        app.narrowCatalog(to: id)
+        let row = app.buttons["exercise-row-\(id)"]
+        XCTAssertTrue(app.reveal(row), "exercise \(id) is missing from the picker")
         row.tap()
     }
 

@@ -395,7 +395,7 @@ private struct TemplateItemEditor: View {
             .onAppear(perform: load)
             .sheet(isPresented: $choosingReplacement) {
                 ExercisePickerView(model: model,
-                                   onSelect: { replacement = $0 },
+                                   onSelect: take,
                                    onClose: { choosingReplacement = false })
             }
         }
@@ -411,6 +411,18 @@ private struct TemplateItemEditor: View {
         durationSeconds = text(draft.prescribedDurationSeconds)
         distanceMeters = text(draft.prescribedDistanceMeters)
         rounds = text(draft.prescribedRounds)
+    }
+
+    /// Empties what the new exercise does not record, as `swapped(to:)` drops
+    /// it: a mistyped number in a field no longer shown would block the save.
+    private func take(_ exercise: ExerciseCatalogEntry) {
+        replacement = exercise
+        let kind = PrescriptionKind(rawValue: exercise.prescriptionType)
+        if kind?.recordsReps != true { sets = ""; reps = "" }
+        if kind?.recordsLoad != true { loadKg = "" }
+        if kind?.recordsDuration != true { durationSeconds = "" }
+        if kind?.recordsDistance != true { distanceMeters = "" }
+        if kind?.recordsRounds != true { rounds = "" }
     }
 
     private func save() {
