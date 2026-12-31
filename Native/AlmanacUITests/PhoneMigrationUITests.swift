@@ -106,7 +106,9 @@ final class PhoneMigrationUITests: XCTestCase {
         XCTAssertTrue(alert.staticTexts.allElementsBoundByIndex.contains { $0.label.contains("valid email address") },
                       "the refusal does not say what is wrong: \(alert.staticTexts.allElementsBoundByIndex.map(\.label))")
         alert.buttons["OK"].tap()
-        back(from: "Profile")
+        // It is still in the field, so Back asks about it.
+        app.navigationBars["Profile"].buttons.element(boundBy: 0).tap()
+        app.alerts["Save your changes?"].buttons["Discard changes"].tap()
 
         openProfile()
         XCTAssertEqual(email(), "", "a malformed email was saved")

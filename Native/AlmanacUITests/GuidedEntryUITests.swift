@@ -61,6 +61,73 @@ final class GuidedEntryUITests: XCTestCase {
         XCTAssertFalse(app.alerts.firstMatch.waitForExistence(timeout: 2), "the profile could not be put back")
     }
 
+    /// A birthday and a height entered and left without Save were gone without a
+    /// word (owner, 2026-12-31). Now Back and the tabs ask, and looking at one
+    /// of Profile's own rows keeps what was typed.
+    func testProfileAsksBeforeDroppingWhatWasTyped() {
+        launch()
+        app.openProfile()
+        let before = number("profile-height").value as? String ?? ""
+        let typed = before == "181" ? "182" : "181"
+        let back = app.navigationBars["Profile"].buttons.element(boundBy: 0)
+        replace("profile-height", with: typed)
+        putKeyboardAway()
+
+        back.tap()
+        answerUnsaved("Keep editing")
+        XCTAssertEqual(number("profile-height").value as? String, typed, "Keep editing lost the height")
+
+        // Save from the question refuses what Save refuses, and stays.
+        replace("profile-height", with: "1750")
+        putKeyboardAway()
+        back.tap()
+        answerUnsaved("Save")
+        dismissAlert(containing: "Height (cm)")
+        XCTAssertTrue(app.navigationBars["Profile"].exists, "left Profile with a height that was not saved")
+        replace("profile-height", with: typed)
+        putKeyboardAway()
+
+        let row = app.buttons["Shifts & rhythm"]
+        XCTAssertTrue(app.reveal(row, direction: .down))
+        row.tapLikeAFinger()
+        XCTAssertTrue(app.navigationBars["Shifts & rhythm"].waitForExistence(timeout: 10))
+        // Leaving from there would drop it too.
+        app.buttons["tab-today"].tap()
+        answerUnsaved("Keep editing")
+        app.navigationBars["Shifts & rhythm"].buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.navigationBars["Profile"].waitForExistence(timeout: 10))
+        XCTAssertEqual(number("profile-height").value as? String, typed, "looking at the shifts lost the height")
+
+        app.buttons["tab-today"].tap()
+        answerUnsaved("Discard changes")
+        XCTAssertTrue(app.navigationBars["Profile"].waitForNonExistence(timeout: 10), "the tab did not open")
+        // Settings is as it was left, with Profile open.
+        app.buttons["tab-settings"].tap()
+        XCTAssertTrue(app.navigationBars["Profile"].waitForExistence(timeout: 10))
+        XCTAssertEqual(number("profile-height").value as? String, before, "Discard changes saved the height")
+
+        replace("profile-height", with: typed)
+        putKeyboardAway()
+        back.tap()
+        answerUnsaved("Save")
+        XCTAssertTrue(app.navigationBars["Profile"].waitForNonExistence(timeout: 10), "Save did not go back")
+        app.openProfile()
+        XCTAssertEqual(number("profile-height").value as? String, typed, "Save did not keep the height")
+
+        replace("profile-height", with: before == "—" ? "" : before)
+        app.buttons["Save"].tap()
+        XCTAssertTrue(app.buttons["Saved"].waitForExistence(timeout: 10), "nothing says it was saved")
+        back.tap()
+        XCTAssertTrue(app.navigationBars["Profile"].waitForNonExistence(timeout: 10), "asked with nothing to save")
+    }
+
+    private func answerUnsaved(_ answer: String) {
+        let alert = app.alerts["Save your changes?"]
+        XCTAssertTrue(alert.waitForExistence(timeout: 10), "Profile was left without asking about the unsaved height")
+        alert.buttons[answer].tap()
+        XCTAssertTrue(alert.waitForNonExistence(timeout: 5), "the question stayed open")
+    }
+
     func testTheProfileControlsInArabic() {
         launch(language: "ar", locale: "ar_SA")
         openProfileInArabic()
@@ -127,11 +194,14 @@ final class GuidedEntryUITests: XCTestCase {
     func testTheNumberKeyboardIsPutAwayWithDone() {
         launch()
         app.openProfile()
-        replace("profile-height", with: "175")
+        // Not the height already saved, or there is nothing to ask about.
+        let typed = number("profile-height").value as? String == "175" ? "176" : "175"
+        replace("profile-height", with: typed)
         putKeyboardAway()
-        XCTAssertEqual(number("profile-height").value as? String, "175", "Done changed the number")
+        XCTAssertEqual(number("profile-height").value as? String, typed, "Done changed the number")
         // Nothing is saved. The same in a sheet, with five number fields.
         app.navigationBars.buttons.element(boundBy: 0).tap()
+        answerUnsaved("Discard changes")
         open("Hydration")
         let log = app.buttons["Log a drink"]
         XCTAssertTrue(app.reveal(log))
