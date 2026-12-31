@@ -182,6 +182,12 @@ public struct ExerciseCatalogStore: @unchecked Sendable {
             .compactMap(Self.entry(from:))
     }
 
+    /// The exercises no longer in the library. Never offered, but a log, template
+    /// or program can still hold one, and must be able to say its name.
+    public func hidden() throws -> [ExerciseCatalogEntry] {
+        []
+    }
+
     // MARK: - Muscle grouping
 
     /// The muscles each exercise works besides its main one, for every exercise

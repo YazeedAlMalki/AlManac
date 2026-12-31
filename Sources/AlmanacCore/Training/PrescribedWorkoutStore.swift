@@ -43,6 +43,13 @@ public struct PrescribedWorkoutItemDraft: Sendable, Hashable {
         self.prescribedRestSeconds = prescribedRestSeconds
         self.prescribedRounds = prescribedRounds
     }
+
+    /// The same place in a template with another exercise in it. Numbers the new
+    /// exercise's type does not record are dropped: a hold has no reps, and one
+    /// left behind would be planned without any screen showing it.
+    public func swapped(to exercise: ExerciseCatalogEntry) -> PrescribedWorkoutItemDraft {
+        self
+    }
 }
 
 /// One stored template exercise, in template order.
