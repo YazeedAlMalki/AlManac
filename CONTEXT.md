@@ -1814,6 +1814,11 @@ been confirmed.**
 - **A choice from a menu is checked where it is made**, so the next failure names the
   menu instead of a screen further on. *Overrule by:* `pick` in `DietProfileUITests`
   and `BodyFigureUITests`.
+- **A fourth, found on 2026-12-30, has a cause:** `testTheFigureInArabic` read the
+  neck's row after scrolling only as far as the waist's, three rows above it, so a
+  short swipe left nothing to read. It now scrolls to the row it reads, and so does
+  the comparing test for the chest's (branch `claude/guided-entry`). *Overrule by:*
+  those two `reveal` lines in `BodyFigureUITests`.
 
 ### After a drink with a note is saved (2026-12-30)
 
@@ -1849,3 +1854,57 @@ caffeine goes with the drink, and a copy already in Apple Health stays. The owne
 said to keep going when told of the gap; the button is this reading of that and
 **has not been confirmed.** *Overrule by:* the button in
 `HydrationLoggingView.savedSection`.
+
+### Values that are chosen, not typed freely (2026-12-30)
+
+**Owner's request:** the birthday from drop-down lists for year, month and day,
+height with − and +, sports from a drop-down list, and the same principle
+wherever else in the app a value can be mistyped. **The choices below have not
+been confirmed.**
+
+- **Every number field is one control** (`NumberField`): its name stays in view,
+  − and + move it, and a number outside its limits is questioned while it is
+  typed. It can still be typed, because 82.4 is quicker typed than stepped to.
+  The limits and steps are `NumberEntry`'s, in one file. *Overrule by:*
+  `Sources/AlmanacCore/Entry/NumberEntry.swift`.
+- **Done above the number keyboard, on every number field.** Confirmed by the owner
+  (2026-12-30): a number pad has no key that puts it away, so it stayed over the lists
+  below. *Overrule by:* `NumberField.field(alignment:)`.
+- **The bottom bar goes away while a keyboard is open.** It used to ride up on top of
+  the keyboard; with Done there too, the height being typed was hidden behind it.
+  Only for a keyboard on the bar's own screen: under a sheet it stays, or a scrolled
+  list comes back lower and hides the training day just added (GitHub, 2026-12-30).
+  *Overrule by:* `isKeyboardUp` and `isUnderSheet` in `AlmanacApp`.
+- **An empty field starts at the last reading** where there is one (weight, body
+  fat, a circumference, resting heart rate, what was planned for a set), else at
+  an ordinary value (height 170 cm, a glass of 250 mL). Nothing is filled in until
+  − or + is pressed. The Nutrition ring starts at 0, since any other start would be
+  a proposal. *Overrule by:* `NumberEntry.start`, and `percent` in
+  `NutritionRingLimitsView`.
+- **A number outside the limits is refused**, except vitals and body
+  circumferences, which keep "Save anyway". Height 50–250 cm, weight 25–350 kg,
+  body fat 1–80 %. *Overrule by:* `NumberEntry`, `BodyMetric.entry`.
+- **"1,000" is refused, "72,5" is 72.5.** A comma means thousands to one reader and
+  a decimal to another, so only the unmistakable form is read. *Overrule by:*
+  `NumberEntry.parse`.
+- **A day the new month does not have must be chosen again**, not moved to the 28th
+  or 30th. *Overrule by:* `DateParts.dropImpossibleDay`.
+- **A birthday or height saved earlier is kept until it is changed**, even one the new
+  form would refuse ("1990", "12/03/1990", 260 cm), so it does not stop the rest of
+  Profile being saved. A birthday that cannot be read is shown. *Overrule by:*
+  `DateParts.isUnchanged(from:)`, `ProfileView.save`.
+- **The sports are Apple Health's names for activities that are sports, plus padel,
+  CrossFit, judo, karate and taekwondo.** A sport typed before the list is kept as
+  it was typed and can be removed. There is no "other". *Overrule by:* `SportList`.
+- **Laboratory dates are lists too**, one for each part the chosen precision needs,
+  with the time zone "Not stated" unless the person picks one. What the report prints,
+  its numbers included, is still typed: a result can be anything, and − and + from a
+  made-up start would invite a wrong one. A number that cannot be read is refused by
+  name. *Overrule by:* `PartialDateFields`, `ResultEditor.decimal`.
+- **Names, notes and searches are still typed.** They have no wrong value.
+
+**Found on the way and fixed:** a mistyped calorie, sodium or caffeine figure for a
+drink of the person's own was saved as 0; a mistyped distance, duration or number of
+rounds was dropped; a mistyped run length went back to the default; a template and
+the laboratory's number boxes refused Arabic digits; an editor opened on 22.25 kg or
+0.25 g and saved 22.3 or 0.3.

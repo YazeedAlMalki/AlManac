@@ -36,7 +36,6 @@ struct CircadianView: View {
     @State private var capPercent = NightRunStore.defaultCapPercent
     @State private var choosing: SavedShiftPattern?
     @State private var editingRunLength: SavedShiftPattern?
-    @State private var runLengthText = ""
     @State private var addingShifts = false
     @State private var error: String?
 
@@ -101,23 +100,21 @@ struct CircadianView: View {
                 }
             }
             Button("Set run length") {
-                runLengthText = pattern.runLengthNights.map(String.init) ?? ""
                 editingRunLength = pattern
             }
             Button("Cancel", role: .cancel) {}
         }
-        .alert("Run length", isPresented: Binding(
-            get: { editingRunLength != nil }, set: { if !$0 { editingRunLength = nil } }
-        ), presenting: editingRunLength) { pattern in
-            TextField("Nights", text: $runLengthText)
-                .keyboardType(.numberPad)
-            Button("Save") {
-                act { try $0.setRunLength(Int(NumberInput.ascii(runLengthText)), for: pattern.id) }
-            }
-            Button("Use the default") { act { try $0.setRunLength(nil, for: pattern.id) } }
-            Button("Cancel", role: .cancel) {}
-        } message: { _ in
-            Text("A run of night shifts longer than this is warned about. With none set, it is 3 nights.")
+        .sheet(item: $editingRunLength) { pattern in
+            NumberSheet(
+                title: String(localized: "Run length"), field: String(localized: "Nights"),
+                note: String(localized: "A run of night shifts longer than this is warned about. With none set, it is 3 nights."),
+                entry: NumberEntry(1...31, step: 1, start: 3, whole: true),
+                reset: String(localized: "Use the default"),
+                onSave: { nights in
+                    try SavedShiftPatternStore(db: db, timeModel: timeModel).setRunLength(nights.map { Int($0) }, for: pattern.id)
+                    reload()
+                },
+                text: pattern.runLengthNights.map { NumberEntry.text(Double($0)) } ?? "")
         }
         .editorError($error)
     }

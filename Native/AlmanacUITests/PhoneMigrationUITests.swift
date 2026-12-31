@@ -4,10 +4,10 @@ import XCTest
 /// drive it: a backup made from the app is restored by the app, the records go
 /// back to what the backup held, and a change made after the backup is gone.
 ///
-/// The marker is the Profile's free-text Sports field, set to a value unique to
-/// this run, because the simulator's database is shared and never reset: a
-/// drink or a meal could already be there from an earlier run, a fresh UUID
-/// cannot. The field is put back as it was at the end.
+/// The marker is the Profile's display name, set to a value unique to this run,
+/// because the simulator's database is shared and never reset: a drink or a
+/// meal could already be there from an earlier run, a fresh UUID cannot. The
+/// field is put back as it was at the end.
 ///
 /// What this cannot do, and where it is covered instead
 /// (`docs/acceptance-checklist.md`, section 9):
@@ -20,7 +20,7 @@ import XCTest
 ///   `RestoreHealthReconcileTests`.
 final class PhoneMigrationUITests: XCTestCase {
     private var app: XCUIApplication!
-    private let sportsField = "Sports (comma-separated)"
+    private let nameField = "Display name"
 
     override func setUpWithError() throws {
         continueAfterFailure = false
@@ -35,8 +35,8 @@ final class PhoneMigrationUITests: XCTestCase {
         let after = "a4-after-\(run)"
 
         openProfile()
-        let original = sports()
-        setSports(before)
+        let original = displayName()
+        setName(before)
         // A backup needs a valid email on the profile (owner, 2026-10-20).
         openProfile()
         if email().isEmpty { saveEmail("a4@example.com") }
@@ -58,7 +58,7 @@ final class PhoneMigrationUITests: XCTestCase {
 
         // A change the backup does not hold.
         openProfile()
-        setSports(after)
+        setName(after)
 
         // Restore: a summary of what happens is shown before anything is replaced.
         openBackups()
@@ -75,10 +75,10 @@ final class PhoneMigrationUITests: XCTestCase {
         // The restored install: the backup's records, not the later change.
         launch()
         openProfile()
-        XCTAssertEqual(sports(), before,
+        XCTAssertEqual(displayName(), before,
                        "after the restore the profile should read as it did when the backup was made")
 
-        setSports(original)
+        setName(original)
     }
 
     /// The owner's rule (2026-10-20): creating a backup needs a valid email on
@@ -181,11 +181,11 @@ final class PhoneMigrationUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Backup & restore"].waitForExistence(timeout: 5))
     }
 
-    private func sports() -> String {
-        let field = app.textFields[sportsField]
-        XCTAssertTrue(field.waitForExistence(timeout: 10), "Profile has no Sports field")
+    private func displayName() -> String {
+        let field = app.textFields[nameField]
+        XCTAssertTrue(app.reveal(field), "Profile has no Display name field")
         let value = field.value as? String ?? ""
-        return value == sportsField ? "" : value  // an empty field reads back its placeholder
+        return value == nameField ? "" : value  // an empty field reads back its placeholder
     }
 
     private func email() -> String {
@@ -215,10 +215,10 @@ final class PhoneMigrationUITests: XCTestCase {
 
     /// Replaces the field's text, saves, and reopens Profile to prove the write:
     /// the field reads back what was typed whether or not anything was saved.
-    private func setSports(_ text: String) {
-        let field = app.textFields[sportsField]
-        XCTAssertTrue(app.reveal(field), "Profile has no Sports field")
-        let current = sports()
+    private func setName(_ text: String) {
+        let field = app.textFields[nameField]
+        XCTAssertTrue(app.reveal(field), "Profile has no Display name field")
+        let current = displayName()
         // The far end of the field puts the cursor after the text, so every
         // delete removes a character; spare deletes at the start do nothing.
         field.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
@@ -226,7 +226,7 @@ final class PhoneMigrationUITests: XCTestCase {
         app.buttons["Save"].tap()
         back(from: "Profile")
         openProfile()
-        XCTAssertEqual(sports(), text, "the profile did not save \(text)")
+        XCTAssertEqual(displayName(), text, "the profile did not save \(text)")
         back(from: "Profile")
     }
 

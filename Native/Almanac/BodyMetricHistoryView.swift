@@ -145,9 +145,7 @@ private struct BodyReadingCorrectionEditor: View {
                 Text(metric.title)
                 Text(reading.timestamp.almanacFormatted(date: .abbreviated, time: .shortened))
                     .foregroundStyle(.secondary)
-                TextField("Value", text: $value)
-                    .keyboardType(.decimalPad)
-                    .accessibilityIdentifier("body-correction-value")
+                NumberField(metric.valueLabel, text: $value, entry: metric.entry, id: "body-correction-value")
                 Picker("Conditions", selection: $conditions) {
                     Text("Unknown").tag("unknown")
                     Text("Fasted").tag("fasted")
@@ -164,7 +162,7 @@ private struct BodyReadingCorrectionEditor: View {
                 ToolbarItem(placement: .confirmationAction) { Button("Save", action: save) }
             }
             .onAppear {
-                value = AlmanacNumber.compact(reading.value)
+                value = NumberEntry.text(reading.value)
                 conditions = reading.conditions
             }
             .editorError($error)
@@ -172,18 +170,31 @@ private struct BodyReadingCorrectionEditor: View {
     }
 
     private func save() {
-        guard let db, let number = Double(userInput: value) else {
-            error = String(localized: "Enter a positive measurement value.")
-            return
-        }
+        guard let db else { return }
         do {
+            let number = try metric.entry.required(value, named: metric.valueLabel)
             try BodyCompositionMeasurementStore(db: db).correct(id: reading.id, value: number, conditions: conditions)
             onSaved()
             dismiss()
         } catch BodyCompositionMeasurementStoreError.invalidValue {
             error = String(localized: "Enter a positive measurement value.")
         } catch {
-            self.error = String(describing: error)
+            self.error = error.localizedDescription
         }
+    }
+}
+
+extension BodyMetric {
+    /// The field's name with the unit it is stored in, so pounds are not typed
+    /// where kilograms are kept.
+    var valueLabel: String {
+        displayUnit.isEmpty ? String(localized: "Value")
+            : String(localized: "Value (\(UnitDisplay.localized(displayUnit)))")
+    }
+
+    /// Where − and + start: the last reading.
+    func entry(in db: Database?) -> NumberEntry {
+        let last = db.flatMap { try? BodyCompositionMeasurementStore(db: $0).latestValue(for: rawValue) }
+        return entry.starting(at: last?.value)
     }
 }

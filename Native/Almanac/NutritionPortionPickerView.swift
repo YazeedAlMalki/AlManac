@@ -25,10 +25,9 @@ struct NutritionPortionPickerView: View {
                     Text(label(for: portion)).foregroundStyle(.primary)
                 }
             }
-            TextField("Amount, in grams", text: $gramsText)
-                .keyboardType(.decimalPad)
+            NumberField(String(localized: "Amount, in grams"), text: $gramsText, entry: .grams)
             TextField("Quantity as you'd say it (e.g. \"2 cups\")", text: $quantityText)
-            if let grams = Double(userInput: gramsText), grams > 0,
+            if let grams = NumberEntry.grams.value(of: gramsText),
                let preview = model.macroPreview(for: foodRef, grams: grams) {
                 previewRow(preview)
             }

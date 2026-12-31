@@ -221,26 +221,6 @@
         }
       }
     },
-    "%@ must be a number.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يجب أن يكون %@ رقمًا."
-          }
-        }
-      }
-    },
-    "%@ must be a whole number.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يجب أن يكون %@ عددًا صحيحًا."
-          }
-        }
-      }
-    },
     "%@ of %@ mL": {
       "localizations": {
         "ar": {
@@ -3823,16 +3803,6 @@
         }
       }
     },
-    "Date of birth (YYYY-MM-DD)": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تاريخ الميلاد (YYYY-MM-DD)"
-          }
-        }
-      }
-    },
     "Date unknown": {
       "localizations": {
         "ar": {
@@ -4503,16 +4473,6 @@
         }
       }
     },
-    "Enter a dose greater than zero.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "أدخل جرعة أكبر من صفر."
-          }
-        }
-      }
-    },
     "Enter a finite number for %@, using a decimal point.": {
       "localizations": {
         "ar": {
@@ -4523,42 +4483,12 @@
         }
       }
     },
-    "Enter a gram amount greater than zero, or leave it blank.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "أدخل كمية بالغرام أكبر من صفر، أو اتركها فارغة."
-          }
-        }
-      }
-    },
-    "Enter a name, unit and positive value.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "أدخل اسمًا ووحدة وقيمة موجبة."
-          }
-        }
-      }
-    },
     "Enter a number in centimeters.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
             "value": "أدخل رقمًا بالسنتيمتر."
-          }
-        }
-      }
-    },
-    "Enter a positive amount or leave it blank.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "أدخل كمية موجبة أو اتركها فارغة."
           }
         }
       }
@@ -4589,56 +4519,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "أدخل سببًا لهذا التصحيح."
-          }
-        }
-      }
-    },
-    "Enter a serving size greater than zero.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "أدخل حجم حصة أكبر من صفر."
-          }
-        }
-      }
-    },
-    "Enter a valid date matching the selected precision, or choose Unknown.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "أدخل تاريخًا صالحًا يطابق الدقة المختارة، أو اختر «غير معروف»."
-          }
-        }
-      }
-    },
-    "Enter an amount greater than zero.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "أدخل كمية أكبر من صفر."
-          }
-        }
-      }
-    },
-    "Enter caffeine in mg, 0 or more.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "أدخل الكافيين بالملغ، صفرًا أو أكثر."
-          }
-        }
-      }
-    },
-    "Enter only what is known. Add Z or +03:00 to a time only if the source states an offset.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "أدخل المعروف فقط. أضف Z أو ‎+03:00 إلى الوقت فقط إن ذكر المصدر فرق التوقيت."
           }
         }
       }
@@ -5429,16 +5309,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "الطول (سم)"
-          }
-        }
-      }
-    },
-    "Height must be a number between 0 and 300 cm.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يجب أن يكون الطول رقمًا بين ٠ و٣٠٠ سم."
           }
         }
       }
@@ -8833,16 +8703,6 @@
         }
       }
     },
-    "RPE runs from 1 to 10.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يتراوح الجهد المُدرَك (RPE) من ١ إلى ١٠."
-          }
-        }
-      }
-    },
     "Raise target to %lld mL": {
       "localizations": {
         "ar": {
@@ -10409,16 +10269,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "مناوبة مقسّمة"
-          }
-        }
-      }
-    },
-    "Sports (comma-separated)": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "الرياضات (مفصولة بفواصل)"
           }
         }
       }
@@ -12671,16 +12521,6 @@
         }
       }
     },
-    "mg": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ملغ"
-          }
-        }
-      }
-    },
     "mood": {
       "localizations": {
         "ar": {
@@ -14851,36 +14691,6 @@
         }
       }
     },
-    "Enter calories from 500 to 10,000, or leave it blank.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "أدخل سعرات من ٥٠٠ إلى ١٠٬٠٠٠، أو اترك الحقل فارغًا."
-          }
-        }
-      }
-    },
-    "Enter grams from 0 to 2,000, or leave it blank.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "أدخل غرامات من ٠ إلى ٢٬٠٠٠، أو اترك الحقل فارغًا."
-          }
-        }
-      }
-    },
-    "Enter minutes from 0 to 1,440.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "أدخل دقائق من ٠ إلى ١٬٤٤٠."
-          }
-        }
-      }
-    },
     "From %@": {
       "localizations": {
         "ar": {
@@ -15401,16 +15211,6 @@
         }
       }
     },
-    "g": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "غ"
-          }
-        }
-      }
-    },
     "Nutrition ring": {
       "localizations": {
         "ar": {
@@ -15537,16 +15337,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ إلى %@"
-          }
-        }
-      }
-    },
-    "0": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "0"
           }
         }
       }
@@ -15767,6 +15557,236 @@
           "stringUnit": {
             "state": "translated",
             "value": "يُحذف هذا التمرين وحده، ويُعاد حساب حمل اليوم من دونه."
+          }
+        }
+      }
+    },
+    "Add a sport": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إضافة رياضة"
+          }
+        }
+      }
+    },
+    "Caffeine (mg)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الكافيين (ملغ)"
+          }
+        }
+      }
+    },
+    "Choose a time zone only if the report states one.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر المنطقة الزمنية فقط إذا ذكرها التقرير."
+          }
+        }
+      }
+    },
+    "Choose every part of the date, or set the precision to Unknown.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر كل أجزاء التاريخ، أو اجعل الدقة «غير معروف»."
+          }
+        }
+      }
+    },
+    "Choose the year, month and day of birth, or none of them.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر سنة الميلاد وشهره ويومه، أو اتركها كلها فارغة."
+          }
+        }
+      }
+    },
+    "Date of birth": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تاريخ الميلاد"
+          }
+        }
+      }
+    },
+    "Enter a name and a unit.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أدخل اسمًا ووحدة."
+          }
+        }
+      }
+    },
+    "Enter a number from %@ to %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أدخل رقمًا من %1$@ إلى %2$@."
+          }
+        }
+      }
+    },
+    "Enter a number.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أدخل رقمًا."
+          }
+        }
+      }
+    },
+    "Enter a whole number.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أدخل رقمًا صحيحًا بلا كسور."
+          }
+        }
+      }
+    },
+    "Hour": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الساعة"
+          }
+        }
+      }
+    },
+    "Minute": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الدقيقة"
+          }
+        }
+      }
+    },
+    "Second": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الثانية"
+          }
+        }
+      }
+    },
+    "Month": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الشهر"
+          }
+        }
+      }
+    },
+    "Year": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السنة"
+          }
+        }
+      }
+    },
+    "New measurement": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قياس جديد"
+          }
+        }
+      }
+    },
+    "Remove %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إزالة %@"
+          }
+        }
+      }
+    },
+    "Sports": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الرياضات"
+          }
+        }
+      }
+    },
+    "The date of birth is in the future.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تاريخ الميلاد في المستقبل."
+          }
+        }
+      }
+    },
+    "The saved date of birth, “%@”, cannot be read. Choose it again.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّرت قراءة تاريخ الميلاد المحفوظ «%@». اختره من جديد."
+          }
+        }
+      }
+    },
+    "Time zone on the report": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المنطقة الزمنية في التقرير"
+          }
+        }
+      }
+    },
+    "Value (%@)": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "القيمة (%@)"
+          }
+        }
+      }
+    },
+    "%@ already uses %@, not %@.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "القياس %1$@ يستخدم الوحدة %2$@ وليس %3$@."
           }
         }
       }
