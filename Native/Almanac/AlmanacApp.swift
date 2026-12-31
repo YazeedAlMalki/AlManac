@@ -153,6 +153,7 @@ struct AlmanacApp: App {
                 isKeyboardUp = false
             }
             .environment(\.tabCoordinator, tabs)
+            .modifier(UnsavedChangesQuestion(tabs: tabs))
             .sheet(isPresented: $quickLogging, onDismiss: {
                 // Anything logged there can have broken a fast or changed what
                 // the reminders should mute.
@@ -599,6 +600,38 @@ final class LaboratoryModel: ObservableObject {
             // put an alert in front of someone about their own laboratory data.
             return 0
         }
+    }
+}
+
+/// Asks before a tab tap or Back drops what was typed in the open form.
+///
+/// On the shell and not on the form: a tab can be tapped from a screen the form
+/// pushed, where the form itself can show nothing.
+private struct UnsavedChangesQuestion: ViewModifier {
+    @ObservedObject var tabs: TabCoordinator
+    @State private var error: String?
+
+    func body(content: Content) -> some View {
+        content
+            .alert("Save your changes?", isPresented: Binding(
+                get: { tabs.heldMove != nil },
+                set: { if !$0 { tabs.heldMove = nil } }
+            ), presenting: tabs.heldMove) { move in
+                Button("Save") {
+                    do {
+                        try tabs.form?.save()
+                        move()
+                    } catch { self.error = String(describing: error) }
+                }
+                Button("Discard changes", role: .destructive) {
+                    tabs.form?.discard()
+                    move()
+                }
+                Button("Keep editing", role: .cancel) {}
+            } message: { _ in
+                Text("What you changed in Profile is not saved yet.")
+            }
+            .background { Color.clear.editorError($error) }
     }
 }
 

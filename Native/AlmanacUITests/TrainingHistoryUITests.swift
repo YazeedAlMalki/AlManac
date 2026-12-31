@@ -193,7 +193,9 @@ final class TrainingHistoryUITests: XCTestCase {
         let planned = NSPredicate(format: "identifier BEGINSWITH 'today-bout-' AND label CONTAINS %@ AND label CONTAINS 'Planned'",
                                   "Bench Press")
         let bench = app.buttons.matching(planned).firstMatch
-        XCTAssertTrue(app.waitUntil(timeout: 10) { bench.exists },
+        // Today lists the oldest session first, so with records from other tests
+        // above them the new rows can be outside the part of the list on screen.
+        XCTAssertTrue(app.waitUntil(timeout: 10) { bench.exists } || app.reveal(bench, direction: .down),
                       "today does not show the template's Bench Press as planned: "
                       + "\(app.buttons.allElementsBoundByIndex.map(\.label))")
         XCTAssertTrue(bench.label.contains("3 x 8"), "the planned sets and reps were not copied: \(bench.label)")

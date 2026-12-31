@@ -1,6 +1,15 @@
 import SwiftUI
 import AlmanacCore
 
+/// A form that writes nothing until Save, so that leaving it can be asked about.
+@MainActor
+protocol UnsavedForm: AnyObject {
+    var hasUnsavedChanges: Bool { get }
+    /// Throws what is wrong, in words for the person.
+    func save() throws
+    func discard()
+}
+
 /// The single owner of which tab is selected and how deep each tab's stack is.
 ///
 /// **Why this is above the bar.** Each tab owns a local `NavigationStack`, so a
@@ -34,6 +43,14 @@ final class TabCoordinator: ObservableObject {
     /// path cannot pop.
     @Published private var rootResets: [AppTab: Int] = [:]
 
+    /// The form on the Settings stack, for as long as it is open. Under a screen
+    /// it pushed as well: a tab tap drops the whole stack's state.
+    weak var form: (any UnsavedForm)?
+
+    /// Where the person was going when unsaved changes held them back. The shell
+    /// asks, then goes there or does not.
+    @Published var heldMove: (() -> Void)?
+
     init(initial: AppTab = .today) {
         self.state = TabRouting.Plan(selection: initial, paths: [:])
     }
@@ -45,10 +62,18 @@ final class TabCoordinator: ObservableObject {
     /// A tap on the bar. Tapping the tab already showing pops it to its root;
     /// tapping another switches to it with its stack as it was left.
     func tap(_ tab: AppTab) {
-        if tab == state.selection {
-            rootResets[tab, default: 0] += 1
+        leave { [self] in
+            if tab == state.selection {
+                rootResets[tab, default: 0] += 1
+            }
+            apply(TabRouting.plan(selection: state.selection, paths: state.paths, reselecting: tab))
         }
-        apply(TabRouting.plan(selection: state.selection, paths: state.paths, reselecting: tab))
+    }
+
+    /// Do `move`, which closes the open form, or hold it until the person has
+    /// said what happens to the changes in it.
+    func leave(_ move: @escaping () -> Void) {
+        if form?.hasUnsavedChanges == true { heldMove = move } else { move() }
     }
 
     /// The identity of a tab's root view. Changes only when the tab is tapped

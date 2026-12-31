@@ -1913,6 +1913,35 @@ rounds was dropped; a mistyped run length went back to the default; a template a
 the laboratory's number boxes refused Arabic digits; an editor opened on 22.25 kg or
 0.25 g and saved 22.3 or 0.3.
 
+### Unsaved changes in Profile, and opening the app faster (2026-12-31)
+
+**Owner's request:** "Fix both". A birthday and a height entered on the iPhone and
+left without Save were gone without a word, and the app and Profile were slow to
+open. **The choices below have not been confirmed.**
+
+- **Back and the bottom bar ask** when something in Profile is not saved: Save,
+  Discard changes, or Keep editing. From a screen Profile opened too, such as
+  Shifts & rhythm, since a tab tap there drops the same form. Saving each change as
+  it is made was the other way; the owner agreed to a warning. *Overrule by:*
+  `UnsavedChangesQuestion` in `AlmanacApp`, `TabCoordinator.leave`.
+- **While something is unsaved, the swipe from the left edge does nothing.** iOS lets
+  no app ask in the middle of it. *Overrule by:* `navigationBarBackButtonHidden` in
+  `ProfileView`.
+- **What was typed is still there after looking at one of Profile's rows**, and what
+  that screen saved itself (the body figure asks for the height) is taken in. If both
+  changed one value, the one typed in Profile stays, unsaved. *Overrule by:*
+  `ProfileDraft.keepingEdits(since:over:)`.
+- **Save is grey until something is changed, and reads "Saved" afterwards.** The row
+  "Profile saved" was at the very end of the form, out of sight. *Overrule by:* the
+  toolbar in `ProfileView`.
+- **Closing the app is not asked about**, because iOS gives no app the chance. What
+  was typed and not saved is lost then. *Overrule by:* keep the draft on disk.
+- **The food file is still checked in full at every opening**, with the system's
+  SHA-256 instead of the app's own. Skipping it when the file's date had not changed
+  would be quicker still and would trust the date. *Overrule by:* `SHA256File`,
+  `NutritionReferenceBundle.installIfNeeded`.
+- **The four new Arabic strings are drafts**, not reviewed by a native speaker.
+
 ### Exercise pictures: free drawings replace the photos (2026-12-31)
 
 The owner's rule: a picture ships only under CC0 / public domain, CC BY, CC BY-SA or

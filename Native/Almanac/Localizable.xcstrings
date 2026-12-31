@@ -8493,16 +8493,6 @@
         }
       }
     },
-    "Profile saved": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "حفظ الملف الشخصي"
-          }
-        }
-      }
-    },
     "Program": {
       "localizations": {
         "ar": {
@@ -15791,6 +15781,16 @@
         }
       }
     },
+    "Choose another exercise": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر تمرينًا آخر"
+          }
+        }
+      }
+    },
     "No longer in the library": {
       "localizations": {
         "ar": {
@@ -15801,12 +15801,42 @@
         }
       }
     },
-    "Choose another exercise": {
+    "Save your changes?": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "اختر تمرينًا آخر"
+            "value": "هل تريد حفظ التغييرات؟"
+          }
+        }
+      }
+    },
+    "Discard changes": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تجاهل التغييرات"
+          }
+        }
+      }
+    },
+    "Keep editing": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متابعة التعديل"
+          }
+        }
+      }
+    },
+    "What you changed in Profile is not saved yet.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما غيّرته في الملف الشخصي لم يُحفظ بعد."
           }
         }
       }

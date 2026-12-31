@@ -1,32 +1,51 @@
 import Foundation
+#if canImport(CryptoKit)
+import CryptoKit
+#endif
 
-/// Pure-Swift SHA-256 over a file, streamed in chunks.
+/// SHA-256 over a file, streamed in chunks.
 ///
-/// No CryptoKit (iOS-only) and no external dependency, so backup digests are
-/// computed identically on Linux and on device. The data lake already treats
-/// SHA-256 as the integrity primitive; backups use the same one.
+/// The system's own where there is CryptoKit, and pure Swift elsewhere, so a
+/// backup's digest is the same on Linux and on device. The data lake already
+/// treats SHA-256 as the integrity primitive; backups use the same one.
+///
+/// It was pure Swift everywhere until 2026-12-31: the food file, 27 MB, is
+/// checked each time the app opens, and that took longer than anything else.
 public enum SHA256File {
     public static func hex(ofFileAt path: String) throws -> String {
         guard let handle = FileHandle(forReadingAtPath: path) else {
             throw CocoaError(.fileNoSuchFile)
         }
         defer { try? handle.close() }
-        var hasher = SHA256()
+        var hasher = PlatformSHA256()
         while true {
             let chunk = try handle.read(upToCount: 1 << 20) ?? Data()
             if chunk.isEmpty { break }
-            hasher.update(Array(chunk))
+            hasher.update(chunk)
         }
         return hasher.finalize().map { String(format: "%02x", $0) }.joined()
     }
 
     public static func hex(of bytes: [UInt8]) -> String {
-        var hasher = SHA256()
-        hasher.update(bytes)
+        var hasher = PlatformSHA256()
+        hasher.update(Data(bytes))
         return hasher.finalize().map { String(format: "%02x", $0) }.joined()
     }
 }
 
+private struct PlatformSHA256 {
+    #if canImport(CryptoKit)
+    private var hasher = CryptoKit.SHA256()
+    mutating func update(_ data: Data) { hasher.update(data: data) }
+    func finalize() -> [UInt8] { Array(hasher.finalize()) }
+    #else
+    private var hasher = SHA256()
+    mutating func update(_ data: Data) { hasher.update(Array(data)) }
+    mutating func finalize() -> [UInt8] { hasher.finalize() }
+    #endif
+}
+
+/// For the platforms with no CryptoKit. Tested on both.
 struct SHA256 {
     private static let k: [UInt32] = [
         0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
