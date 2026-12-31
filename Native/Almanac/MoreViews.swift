@@ -300,6 +300,7 @@ private struct BodyMeasurementEditor: View {
     /// is a `TEXT` column and `BodyCompositionMeasurementDraft` takes the string.
     @State private var metric = BodyMetric.weight.rawValue
     @State private var value = ""
+    @State private var entry = BodyMetric.weight.entry
     @State private var conditions = "unknown"
     @State private var error: String?
 
@@ -316,8 +317,7 @@ private struct BodyMeasurementEditor: View {
                         Text(option.title).tag(option.rawValue)
                     }
                 }
-                TextField("Value", text: $value)
-                    .keyboardType(.decimalPad)
+                NumberField(chosen.valueLabel, text: $value, entry: entry, id: "body-value")
                 Picker("Conditions", selection: $conditions) {
                     Text("Unknown").tag("unknown")
                     Text("Fasted").tag("fasted")
@@ -335,22 +335,20 @@ private struct BodyMeasurementEditor: View {
                 }
             }
             .editorError($error)
+            .task(id: metric) { entry = chosen.entry(in: db) }
         }
     }
 
+    /// A metric the picker cannot produce falls back to weight rather than
+    /// being written through: a row whose metric is not in the vocabulary
+    /// is a card that can never be drawn, and this is the last point
+    /// before the write.
+    private var chosen: BodyMetric { BodyMetric(rawValue: metric) ?? .weight }
+
     private func save() {
-        guard let db,
-              let number = Double(userInput: value),
-              number.isFinite, number > 0 else {
-            error = String(localized: "Enter a positive measurement value.")
-            return
-        }
+        guard let db else { return }
         do {
-            // A metric the picker cannot produce falls back to weight rather than
-            // being written through: a row whose metric is not in the vocabulary
-            // is a card that can never be drawn, and this is the last point
-            // before the write.
-            let chosen = BodyMetric(rawValue: metric) ?? .weight
+            let number = try chosen.entry.required(value, named: chosen.valueLabel)
             let now = Date()
             let day = TimeModel(timeZone: .current).logicalDay(now).value
             _ = try BodyCompositionMeasurementStore(db: db).log(
@@ -372,7 +370,7 @@ private struct BodyMeasurementEditor: View {
             onSaved()
             dismiss()
         } catch {
-            self.error = String(describing: error)
+            self.error = error.localizedDescription
         }
     }
 }
@@ -384,8 +382,12 @@ private struct CustomMeasurementEditor: View {
     let onSaved: () -> Void
 
     @Environment(\.dismiss) private var dismiss
+    /// Nil is a new one.
+    @State private var existing: CustomMeasurementDefinition?
     @State private var name = ""
     @State private var unit = "cm"
+    /// Chosen as "Other": the unit is typed.
+    @State private var typesUnit = false
     @State private var value = ""
     @State private var notes = ""
     @State private var error: String?
@@ -394,10 +396,27 @@ private struct CustomMeasurementEditor: View {
         NavigationStack {
             Form {
                 Section("Measurement") {
-                    TextField("Name (for example, waist)", text: $name)
-                    TextField("Unit", text: $unit)
-                    TextField("Value", text: $value)
-                        .keyboardType(.decimalPad)
+                    if !definitions.isEmpty {
+                        Picker("Measurement", selection: $existing) {
+                            Text("New measurement").tag(CustomMeasurementDefinition?.none)
+                            ForEach(definitions, id: \.id) { definition in
+                                Text(definition.name).tag(CustomMeasurementDefinition?.some(definition))
+                            }
+                        }
+                        .accessibilityIdentifier("custom-measurement")
+                    }
+                    if existing == nil {
+                        TextField("Name (for example, waist)", text: $name)
+                        Picker("Unit", selection: Binding(
+                            get: { typesUnit ? "" : unit }, set: { typesUnit = $0.isEmpty; unit = $0 }
+                        )) {
+                            ForEach(Self.units, id: \.self) { Text(verbatim: UnitDisplay.localized($0)).tag($0) }
+                            Text("Other").tag("")
+                        }
+                        .accessibilityIdentifier("custom-measurement-unit")
+                        if typesUnit { TextField("Unit", text: $unit) }
+                    }
+                    NumberField(valueLabel, text: $value, entry: Self.value, id: "custom-measurement-value")
                     TextField("Notes", text: $notes, axis: .vertical)
                 }
             }
@@ -415,22 +434,31 @@ private struct CustomMeasurementEditor: View {
         }
     }
 
+    private static let units = ["cm", "mm", "kg", "g", "%", "mL", "bpm", "mmHg", "mg/dL", "mmol/L", "°C", "min"]
+    /// Anything can be measured, so only the impossible is refused.
+    private static let value = NumberEntry(0.001...1_000_000, step: 1, start: 1)
+
+    private var valueLabel: String {
+        let shown = existing?.unit ?? unit
+        return shown.isEmpty ? String(localized: "Value") : String(localized: "Value (\(UnitDisplay.localized(shown)))")
+    }
+
     private func save() {
         guard let db else { return }
-        let cleanName = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        let cleanUnit = unit.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !cleanName.isEmpty, !cleanUnit.isEmpty,
-              let number = Double(userInput: value),
-              number.isFinite, number > 0 else {
-            error = String(localized: "Enter a name, unit and positive value.")
+        let cleanName = existing?.name ?? name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let cleanUnit = existing?.unit ?? unit.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !cleanName.isEmpty, !cleanUnit.isEmpty else {
+            error = String(localized: "Enter a name and a unit.")
             return
         }
         do {
+            let number = try Self.value.required(value, named: valueLabel)
             let store = CustomMeasurementStore(db: db)
             let definitionID: Int64
-            if let existing = definitions.first(where: { $0.name == cleanName }) {
+            // "Wrist" and "wrist" are one measurement, not two histories.
+            if let existing = definitions.first(where: { $0.name.lowercased() == cleanName.lowercased() }) {
                 guard existing.unit == cleanUnit else {
-                    throw EditorFailure(message: "\(cleanName) already uses \(existing.unit), not \(cleanUnit).")
+                    throw EditorFailure(message: String(localized: "\(existing.name) already uses \(existing.unit), not \(cleanUnit)."))
                 }
                 definitionID = existing.id
             } else {

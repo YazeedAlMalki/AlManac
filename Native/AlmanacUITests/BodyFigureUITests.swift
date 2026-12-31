@@ -39,6 +39,7 @@ final class BodyFigureUITests: XCTestCase {
         XCTAssertEqual(outline.value as? String, "0", "the outline must start off")
         XCTAssertTrue(app.reveal(row("waist")))
         XCTAssertTrue(row("waist").label.contains("-16 cm"), row("waist").label)
+        XCTAssertTrue(app.reveal(row("chest")))
         XCTAssertTrue(row("chest").label.contains("Not measured on both dates"), row("chest").label)
     }
 
@@ -59,7 +60,8 @@ final class BodyFigureUITests: XCTestCase {
         type("figure-setup-height", "168")
         type("figure-setup-weight", "64")
         pick("figure-setup-type", "Average")
-        app.buttons["Done"].tap()
+        // The form's own, not the one above the keyboard.
+        app.navigationBars.buttons["Done"].tap()
 
         XCTAssertTrue(app.reveal(row("waist")), "no figure after setup")
         XCTAssertTrue(row("waist").label.contains("Estimated"), row("waist").label)
@@ -101,6 +103,8 @@ final class BodyFigureUITests: XCTestCase {
         XCTAssertTrue(app.reveal(app.staticTexts["هذا المجسّم تقديري، وليس صورة دقيقة لجسمك."]))
         XCTAssertTrue(app.reveal(row("waist")))
         XCTAssertTrue(row("waist").label.contains("الخصر"), row("waist").label)
+        // Three rows below the waist: a short swipe leaves it off the screen.
+        XCTAssertTrue(app.reveal(row("neck")))
         XCTAssertTrue(row("neck").label.contains("تقديري"), row("neck").label)
     }
 

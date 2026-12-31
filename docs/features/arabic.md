@@ -98,15 +98,16 @@ sentences use it.
 
 Numbers written into a translation itself ("من ١٠", "٠٤:٠٠", "٢٥٠ مل") are in
 Arabic-Indic digits too, so a sentence never mixes the two kinds
-(`%lld من 10` showed as "٧ من 10"). The one exception is "+03:00" in the
-lab-entry hint, which is what a person types.
+(`%lld من 10` showed as "٧ من 10"). The one exception is the list of time
+zones for a laboratory date, which reads "UTC+03:00" as a report prints it.
 
 **Typed numbers are read in either language's digits.** The number pad types
 ٧٢٫٥ in Arabic, which `Double(_:)` refuses. Every numeric field parses through
-`Double(userInput:)` / `Int(userInput:)` (`NumberInput`). They read
-Arabic-Indic and Persian digits, the Arabic decimal separator and direction
-marks, so whatever `NumberDisplay` writes reads back. The date of birth is
-stored in ASCII digits whichever keyboard typed it.
+`NumberEntry`, or `Double(userInput:)` / `Int(userInput:)` (`NumberInput`)
+beneath it. They read Arabic-Indic and Persian digits, the Arabic decimal
+separator and direction marks, so whatever `NumberDisplay` writes reads back.
+A date chosen from lists (`DateParts`) shows the language's digits and is
+stored in ASCII ones.
 
 **Direction.** Chevrons are `chevron.forward`, which mirrors. Insights' trend
 arrows are `arrow.up.forward` and `arrow.down.forward`, which mirror too: a

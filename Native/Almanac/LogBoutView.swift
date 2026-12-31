@@ -140,13 +140,13 @@ struct LogBoutView: View {
             setPicker
             repStepper
         case "distance":
-            TextField("Distance (m)", text: $distanceText).keyboardType(.decimalPad)
+            NumberField(String(localized: "Distance (m)"), text: $distanceText, entry: .meters)
             optionalSetsField
         case "duration", "time_under_load", "hold_stretch":
-            TextField("Duration (seconds)", text: $durationText).keyboardType(.decimalPad)
+            NumberField(String(localized: "Duration (seconds)"), text: $durationText, entry: .seconds)
             optionalSetsField
         case "work_in_time", "rounds_for_time":
-            TextField("Rounds completed", text: $roundsText).keyboardType(.numberPad)
+            NumberField(String(localized: "Rounds completed"), text: $roundsText, entry: .rounds)
         default:
             Text("Logged as notes and RPE only — \(prescriptionTypeName(prescriptionType)) has no numeric fields yet.")
                 .font(.caption).foregroundStyle(.secondary)
@@ -244,13 +244,20 @@ struct LogBoutView: View {
         let isRepsType = selectedExercise.prescriptionType == "reps_load"
             || selectedExercise.prescriptionType == "reps_bodyweight"
         // Fields hidden by a change of exercise keep their text, so only the
-        // ones shown for this exercise are saved.
-        let actuals = BoutActuals(
-            sets: isRepsType ? sets : repeatSets, reps: reps, loadKg: load > 0 ? load : nil,
-            durationSeconds: Double(userInput: durationText), distanceMeters: Double(userInput: distanceText),
-            rounds: Int(userInput: roundsText)
-        ).shown(for: selectedExercise.prescriptionType)
+        // ones shown for this exercise are read and saved.
+        let shown = BoutActuals(sets: nil, reps: nil, loadKg: nil, durationSeconds: 1, distanceMeters: 1, rounds: 1)
+            .shown(for: selectedExercise.prescriptionType)
         do {
+            let duration = shown.durationSeconds == nil ? nil
+                : try NumberEntry.seconds.number(in: durationText, named: String(localized: "Duration"))
+            let distance = shown.distanceMeters == nil ? nil
+                : try NumberEntry.meters.number(in: distanceText, named: String(localized: "Distance"))
+            let rounds = shown.rounds == nil ? nil
+                : try NumberEntry.rounds.number(in: roundsText, named: String(localized: "Rounds"))
+            let actuals = BoutActuals(
+                sets: isRepsType ? sets : repeatSets, reps: reps, loadKg: load > 0 ? load : nil,
+                durationSeconds: duration, distanceMeters: distance, rounds: rounds.map { Int($0) }
+            ).shown(for: selectedExercise.prescriptionType)
             try model.logBout(
                 exercise: selectedExercise,
                 sets: actuals.sets, reps: actuals.reps, loadKg: actuals.loadKg,

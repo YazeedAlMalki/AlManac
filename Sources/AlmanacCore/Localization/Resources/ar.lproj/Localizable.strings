@@ -545,6 +545,13 @@
 "Transition" = "الانتقال";
 "Underwater Diving" = "الغوص";
 
+/* Sports a person can choose in Profile that Apple Health has no activity for */
+"CrossFit" = "كروس فت";
+"Judo" = "الجودو";
+"Karate" = "الكاراتيه";
+"Padel" = "البادل";
+"Taekwondo" = "التايكوندو";
+
 // Diet Profile (2026-12-27). Arabic drafts, not reviewed by a native speaker or a clinician.
 "Calories" = "السعرات";
 "Carbohydrates" = "الكربوهيدرات";

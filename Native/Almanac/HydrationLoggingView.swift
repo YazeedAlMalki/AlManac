@@ -29,7 +29,6 @@ struct HydrationLoggingView: View {
     @State private var confirmingDelete = false
     @State private var addingDrink = false
     @State private var editingCaffeine = false
-    @State private var caffeineText = ""
     /// Loaded once on appear. `allDrinks()` reads `hydration_drink`, so
     /// computing it from two computed properties would query the database
     /// twice per render.
@@ -91,19 +90,21 @@ struct HydrationLoggingView: View {
                 CustomDrinkView(model: model) { drink in
                     drinks = model.allDrinks()
                     selected = drink
-                    amountText = String(Int(saturating: drink.volumeMilliliters.rounded()))
+                    amountText = NumberEntry.text(drink.volumeMilliliters.rounded())
                     addingDrink = false
                 }
             }
             .editorError($error)
-            .alert("Caffeine per serving", isPresented: $editingCaffeine) {
-                TextField("mg", text: $caffeineText).keyboardType(.decimalPad)
-                Button("Save") { saveCaffeine(typed: true) }
-                Button("Use the typical value") { saveCaffeine(typed: false) }
-                Button("Cancel", role: .cancel) {}
-            } message: {
-                if let drink = selected, let typical = CatalogDrinks.byID(drink.id)?.caffeineMilligrams {
-                    Text("Typical value for \(Int(saturating: drink.volumeMilliliters.rounded())) mL: \(AlmanacNumber.compact(typical)) mg.")
+            .sheet(isPresented: $editingCaffeine) {
+                if let drink = selected {
+                    NumberSheet(
+                        title: String(localized: "Caffeine per serving"), field: String(localized: "Caffeine (mg)"),
+                        note: CatalogDrinks.byID(drink.id).map {
+                            String(localized: "Typical value for \(Int(saturating: drink.volumeMilliliters.rounded())) mL: \(AlmanacNumber.compact($0.caffeineMilligrams)) mg.")
+                        },
+                        entry: .caffeine, reset: String(localized: "Use the typical value"),
+                        onSave: { try setCaffeine($0, of: drink) },
+                        text: NumberEntry.text(drink.caffeineMilligrams))
                 }
             }
             .task { drinks = model.allDrinks() }
@@ -118,8 +119,9 @@ struct HydrationLoggingView: View {
     private func savedSection(_ warnings: [DrinkLoggingWarning]) -> some View {
         Section {
             if let drink = selected {
-                let amount = Double(userInput: amountText) ?? drink.volumeMilliliters
+                let amount = NumberEntry.milliliters.value(of: amountText) ?? drink.volumeMilliliters
                 figure(drink.displayName, String(localized: "\(Int(saturating: amount.rounded())) mL"))
+                    .accessibilityIdentifier("drink-saved-amount")
             }
             ForEach(warnings, id: \.type) { warning in
                 AlmanacStatusMark(text: warning.message, tone: .warning)
@@ -163,7 +165,7 @@ struct HydrationLoggingView: View {
             selected = drink
             // Pre-fill the drink's own serving size, so the common case is one
             // tap to pick and one to log.
-            amountText = String(Int(saturating: drink.volumeMilliliters.rounded()))
+            amountText = NumberEntry.text(drink.volumeMilliliters.rounded())
         } label: {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
@@ -188,12 +190,12 @@ struct HydrationLoggingView: View {
         Section("How much") {
             HStack(spacing: 10) {
                 ForEach([250.0, 500.0, 750.0], id: \.self) { preset in
-                    Button("\(Int(preset)) mL") { amountText = String(Int(preset)) }
+                    Button("\(Int(preset)) mL") { amountText = NumberEntry.text(preset) }
                         .buttonStyle(.bordered)
                 }
             }
-            TextField("Custom amount, in mL", text: $amountText)
-                .keyboardType(.numberPad)
+            NumberField(String(localized: "Custom amount, in mL"), text: $amountText,
+                        entry: .milliliters.starting(at: selected?.volumeMilliliters))
         }
     }
 
@@ -202,7 +204,7 @@ struct HydrationLoggingView: View {
     /// rather than zero, so an absent figure never reads as "none".
     @ViewBuilder
     private var nutritionSection: some View {
-        if let drink = selected, let amount = Double(userInput: amountText), amount > 0 {
+        if let drink = selected, let amount = NumberEntry.milliliters.value(of: amountText) {
             let scale = drink.volumeMilliliters > 0 ? amount / drink.volumeMilliliters : 1
             Section {
                 if drink.caloriesKcal > 0 {
@@ -221,10 +223,7 @@ struct HydrationLoggingView: View {
                 // A catalog drink's caffeine is a typical figure; the person may
                 // know theirs (a stronger brew, a double shot). Only caffeine.
                 if !drink.isCustom, (CatalogDrinks.byID(drink.id)?.caffeineMilligrams ?? 0) > 0 {
-                    Button("Change caffeine") {
-                        caffeineText = AlmanacNumber.compact(drink.caffeineMilligrams)
-                        editingCaffeine = true
-                    }
+                    Button("Change caffeine") { editingCaffeine = true }
                     .accessibilityIdentifier("drink-change-caffeine")
                 }
             } header: {
@@ -250,27 +249,12 @@ struct HydrationLoggingView: View {
         return typical.caffeineMilligrams != drink.caffeineMilligrams
     }
 
-    /// Saves the typed figure, or with `typed: false` puts the typical one
-    /// back, then re-reads the list so the selected drink carries it.
-    private func saveCaffeine(typed: Bool) {
-        guard let drink = selected else { return }
-        let milligrams: Double?
-        if typed {
-            guard let value = Double(userInput: caffeineText), value >= 0 else {
-                error = String(localized: "Enter caffeine in mg, 0 or more.")
-                return
-            }
-            milligrams = value
-        } else {
-            milligrams = nil
-        }
-        do {
-            try model.setCaffeinePreset(drinkID: drink.id, milligrams: milligrams)
-            drinks = model.allDrinks()
-            selected = drinks.first { $0.id == drink.id }
-        } catch {
-            self.error = String(describing: error)
-        }
+    /// Saves the person's figure, or with nil puts the typical one back, then
+    /// re-reads the list so the selected drink carries it.
+    private func setCaffeine(_ milligrams: Double?, of drink: Drink) throws {
+        try model.setCaffeinePreset(drinkID: drink.id, milligrams: milligrams)
+        drinks = model.allDrinks()
+        selected = drinks.first { $0.id == drink.id }
     }
 
     // MARK: - Data
@@ -300,9 +284,9 @@ struct HydrationLoggingView: View {
         // With a note up the drink is already written: a second press on Log
         // must not save it again.
         guard let drink = selected, saved == nil else { return }
-        let amount = Double(userInput: amountText).map { Milliliters($0) }
         do {
-            let result = try model.logDrink(drink, volume: amount, note: optionalText(note))
+            let amount = try NumberEntry.milliliters.required(amountText, named: String(localized: "Custom amount, in mL"))
+            let result = try model.logDrink(drink, volume: Milliliters(amount), note: optionalText(note))
             if result.hasWarnings {
                 saved = result
             } else {
@@ -358,14 +342,18 @@ struct CustomDrinkView: View {
                             Text(readable($0.rawValue)).tag($0)
                         }
                     }
-                    TextField("Serving size (mL)", text: $volumeText).keyboardType(.numberPad)
+                    NumberField(String(localized: "Serving size (mL)"), text: $volumeText, entry: .milliliters,
+                                id: "custom-drink-serving")
                 }
                 Section {
-                    TextField("Calories (kcal)", text: $caloriesText).keyboardType(.numberPad)
-                    TextField("Sodium (mg)", text: $sodiumText).keyboardType(.numberPad)
-                    TextField("Sugar (g, optional)", text: $sugarText).keyboardType(.decimalPad)
-                    TextField("Caffeine (mg, optional)", text: $caffeineText).keyboardType(.decimalPad)
-                        .accessibilityIdentifier("custom-drink-caffeine")
+                    NumberField(String(localized: "Calories (kcal)"), text: $caloriesText, entry: Self.calories,
+                                id: "custom-drink-calories")
+                    NumberField(String(localized: "Sodium (mg)"), text: $sodiumText, entry: Self.sodium,
+                                id: "custom-drink-sodium")
+                    NumberField(String(localized: "Sugar (g, optional)"), text: $sugarText, entry: Self.sugar,
+                                id: "custom-drink-sugar")
+                    NumberField(String(localized: "Caffeine (mg, optional)"), text: $caffeineText, entry: .caffeine,
+                                id: "custom-drink-caffeine")
                 } header: {
                     Text("Nutrition")
                 } footer: {
@@ -384,12 +372,19 @@ struct CustomDrinkView: View {
         }
     }
 
+    private static let calories = NumberEntry(0...5_000, step: 10, start: 0)
+    private static let sodium = NumberEntry(0...10_000, step: 10, start: 0)
+    private static let sugar = NumberEntry(0...1_000, step: 1, start: 0)
+
     private func save() {
-        guard let volume = Double(userInput: volumeText), volume > 0 else {
-            error = String(localized: "Enter a serving size greater than zero.")
-            return
-        }
         do {
+            let volume = try NumberEntry.milliliters.required(volumeText, named: String(localized: "Serving size (mL)"))
+            // Blank counts as none. A number that cannot be read is refused: it
+            // used to be saved as zero.
+            let calories = try Self.calories.number(in: caloriesText, named: String(localized: "Calories (kcal)"))
+            let sodium = try Self.sodium.number(in: sodiumText, named: String(localized: "Sodium (mg)"))
+            let sugar = try Self.sugar.number(in: sugarText, named: String(localized: "Sugar"))
+            let caffeine = try NumberEntry.caffeine.number(in: caffeineText, named: String(localized: "Caffeine (mg)"))
             // Persisted through the service, not just constructed here: a drink
             // that is not in `hydration_drink` would vanish on next launch, and
             // the service is what stamps it `.userEntered`.
@@ -397,10 +392,10 @@ struct CustomDrinkView: View {
                 name: name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                     ? "Custom drink" : name,
                 liquidType: type, volumeMilliliters: volume,
-                caloriesKcal: Double(userInput: caloriesText) ?? 0,
-                sodiumMilligrams: Double(userInput: sodiumText) ?? 0,
-                sugarGrams: Double(userInput: sugarText),
-                caffeineMilligrams: max(0, Double(userInput: caffeineText) ?? 0))
+                caloriesKcal: calories ?? 0,
+                sodiumMilligrams: sodium ?? 0,
+                sugarGrams: sugar,
+                caffeineMilligrams: caffeine ?? 0)
             onSave(drink)
             dismiss()
         } catch {

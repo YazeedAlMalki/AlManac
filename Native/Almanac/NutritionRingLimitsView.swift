@@ -15,16 +15,19 @@ struct NutritionRingLimitsView: View {
     @State private var saved = false
     @State private var error: String?
 
+    /// − and + start at 0: any other start would be Almanac's proposal.
+    private static let percent = NumberEntry(0...100, step: 1, start: 0)
+
     private var typed: RingLimits? {
-        guard let hit = Double(userInput: hit), let off = Double(userInput: off) else { return nil }
+        guard let hit = Self.percent.value(of: hit), let off = Self.percent.value(of: off) else { return nil }
         return RingLimits(hitPercent: hit, offPercent: off)
     }
 
     var body: some View {
         Form {
             Section {
-                field("Hit: up to", text: $hit, id: "ring-hit")
-                field("Off: up to", text: $off, id: "ring-off")
+                NumberField(String(localized: "Hit: up to") + " (%)", text: $hit, entry: Self.percent, id: "ring-hit")
+                NumberField(String(localized: "Off: up to") + " (%)", text: $off, entry: Self.percent, id: "ring-off")
                 Button("Save", action: save).disabled(typed == nil).accessibilityIdentifier("ring-save")
                 if saved { Text("Saved. It counts from today on.").accessibilityIdentifier("ring-saved") }
             } header: {
@@ -54,18 +57,6 @@ struct NutritionRingLimitsView: View {
         .editorError($error)
     }
 
-    private func field(_ title: LocalizedStringKey, text: Binding<String>, id: String) -> some View {
-        LabeledContent(title) {
-            HStack(spacing: 4) {
-                TextField("0", text: text)
-                    .keyboardType(.decimalPad)
-                    .multilineTextAlignment(.trailing)
-                    .accessibilityIdentifier(id)
-                Text(verbatim: "%")
-            }
-        }
-    }
-
     /// The calories that would still count, on the sides that do.
     private func range(_ target: DayTarget, _ percent: Double) -> String {
         let slack = target.value * percent / 100
@@ -84,8 +75,8 @@ struct NutritionRingLimitsView: View {
             calories = try reader.targets(on: today)?[.calories]
             hasGoal = calories != nil
             guard hit.isEmpty, off.isEmpty, let limits = try RingLimitsStore(db: db).limits(on: today) else { return }
-            hit = AlmanacNumber.compact(limits.hitPercent)
-            off = AlmanacNumber.compact(limits.offPercent)
+            hit = NumberEntry.text(limits.hitPercent)
+            off = NumberEntry.text(limits.offPercent)
         } catch { self.error = error.localizedDescription }
     }
 

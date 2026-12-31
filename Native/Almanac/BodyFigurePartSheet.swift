@@ -32,9 +32,8 @@ struct BodyFigurePartSheet: View {
                         }
                         .accessibilityIdentifier("figure-part-side")
                     }
-                    TextField("Circumference (cm)", text: $text)
-                        .keyboardType(.decimalPad)
-                        .accessibilityIdentifier("figure-part-field")
+                    NumberField(String(localized: "Circumference (cm)"), text: $text,
+                                entry: part.type.entry.starting(at: value?.cm), limits: .usual, id: "figure-part-field")
                 } header: {
                     Text("Log today's measurement")
                 } footer: {
@@ -68,7 +67,7 @@ struct BodyFigurePartSheet: View {
     }
 
     private func save(allowUnusual: Bool = false) {
-        guard let cm = FigureInput.number(text) else {
+        guard let cm = NumberEntry.parse(text) else {
             error = String(localized: "Enter a number in centimeters.")
             return
         }
@@ -81,13 +80,5 @@ struct BodyFigurePartSheet: View {
             dismiss()
         } catch BodyMeasurementError.unusuallySized { confirmUnusual = true }
         catch { self.error = error.localizedDescription }
-    }
-}
-
-enum FigureInput {
-    /// A number as typed, in the person's own digits and decimal mark.
-    static func number(_ text: String) -> Double? {
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        return Double(userInput: trimmed) ?? (try? Double(trimmed, format: .number, lenient: false))
     }
 }

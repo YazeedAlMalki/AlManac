@@ -208,6 +208,7 @@ struct QuickBodyLogView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var metric = BodyMetric.weight.rawValue
     @State private var value = ""
+    @State private var entry = BodyMetric.weight.entry
     @State private var conditions = "unknown"
     @State private var error: String?
 
@@ -238,8 +239,7 @@ struct QuickBodyLogView: View {
                         Text(option.title).tag(option.rawValue)
                     }
                 }
-                TextField("Value", text: $value)
-                    .keyboardType(.decimalPad)
+                NumberField(option.valueLabel, text: $value, entry: entry, id: "body-value")
             }
             // Its own section, not a third field of the measurement. The
             // owner asked (2026-09-26) that fasting state stop being
@@ -267,21 +267,21 @@ struct QuickBodyLogView: View {
         }
         .editorError($error)
         .task { seedConditions(fromFasting: isFastDay) }
+        .task(id: metric) { entry = option.entry(in: db) }
     }
 
+    /// Falling back rather than failing: this is the second write path for the
+    /// same column, and a row with an unknown metric is a card that can never
+    /// be drawn. Weight is the one value always safe to record.
+    private var option: BodyMetric { BodyMetric(rawValue: metric) ?? .weight }
+
     private func save() {
-        guard let db,
-              let number = Double(userInput: value),
-              number.isFinite,
-              number > 0 else {
-            error = String(localized: "Enter a positive measurement value.")
+        guard let db else {
+            error = String(localized: "The database is unavailable.")
             return
         }
-        // Falling back rather than failing: this is the second write path for the
-        // same column, and a row with an unknown metric is a card that can never
-        // be drawn. Weight is the one value always safe to record.
-        let option = BodyMetric(rawValue: metric) ?? .weight
         do {
+            let number = try option.entry.required(value, named: option.valueLabel)
             let now = Date()
             let day = TimeModel(timeZone: .current).logicalDay(now).value
             _ = try BodyCompositionMeasurementStore(db: db).log(
@@ -300,7 +300,7 @@ struct QuickBodyLogView: View {
             trackingModel.refresh()
             dismiss()
         } catch {
-            self.error = String(describing: error)
+            self.error = error.localizedDescription
         }
     }
 }

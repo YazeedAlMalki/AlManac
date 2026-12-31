@@ -20,6 +20,7 @@ struct AlmanacApp: App {
     /// tab's stack is. Everything else in the app is per-feature.
     @StateObject private var tabs = TabCoordinator()
     @State private var quickLogging = false
+    @State private var isKeyboardUp = false
     @AppStorage("almanac.appearance") private var appearanceRaw = AlmanacAppearance.system.rawValue
     @Environment(\.scenePhase) private var scenePhase
 
@@ -119,6 +120,18 @@ struct AlmanacApp: App {
         }
     }
 
+    /// Whether a sheet covers the shell. Its keyboard is not the shell's: with
+    /// the bar taken away under it, a scrolled list came back a bar's height
+    /// lower, and the training day just added was out of sight. An alert is no
+    /// sheet: the keyboard returns to the field under it while it is closing.
+    private var isUnderSheet: Bool {
+        let windows = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }
+        return windows.contains { window in
+            guard let top = window.rootViewController?.presentedViewController else { return false }
+            return !(top is UIAlertController)
+        }
+    }
+
     private var appShell: some View {
         // The bar is laid out in flow rather than attached with
         // `safeAreaInset`: a navigation stack swallows that inset, so every
@@ -126,8 +139,19 @@ struct AlmanacApp: App {
         // trapped behind the bar — Settings could not be scrolled to.
         VStack(spacing: 0) {
             selectedDestination
-            AlmanacNavigationBar(selection: tabs.selected, select: tabs.tap, quickLog: { quickLogging = true })
+            // In flow, the bar would ride up on the keyboard: with Done above
+            // the number keyboard as well, the field being typed in was hidden
+            // behind it once a message had closed (Profile's height, 2026-12-30).
+            if !isKeyboardUp {
+                AlmanacNavigationBar(selection: tabs.selected, select: tabs.tap, quickLog: { quickLogging = true })
+            }
         }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+                isKeyboardUp = !isUnderSheet
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+                isKeyboardUp = false
+            }
             .environment(\.tabCoordinator, tabs)
             .sheet(isPresented: $quickLogging, onDismiss: {
                 // Anything logged there can have broken a fast or changed what
@@ -573,9 +597,12 @@ final class LaboratoryModel: ObservableObject {
     }
 }
 
-struct EditorFailure: Error, LocalizedError {
+struct EditorFailure: Error, LocalizedError, CustomStringConvertible {
     let message: String
     var errorDescription: String? { message }
+    /// Many editors show `String(describing: error)`, which would otherwise
+    /// read `EditorFailure(message: "…")`.
+    var description: String { message }
 }
 
 func optionalText(_ text: String) -> String? { text.isEmpty ? nil : text }
@@ -637,34 +664,47 @@ extension View {
     }
 }
 
-/// Text and precision remain explicit; no DatePicker invents a missing date.
+/// How exactly the date is known, then a list for each part that needs. Nothing
+/// is filled in: a DatePicker would invent the parts a report leaves out.
 @MainActor
 struct PartialDateFields: View {
-    @Binding var text: String
-    @Binding var precision: TimePrecision
-    var body: some View {
-        Picker("Precision", selection: $precision) {
-            ForEach(TimePrecision.allCases, id: \.self) { Text(readable($0.rawValue)).tag($0) }
-        }
-        if precision == .unknown {
-            Text("Date unknown").foregroundStyle(.secondary)
-        } else {
-            TextField(example, text: $text)
-                .textInputAutocapitalization(.never).autocorrectionDisabled()
-            Text("Enter only what is known. Add Z or +03:00 to a time only if the source states an offset.")
-                .font(.caption).foregroundStyle(.secondary)
-        }
+    @Binding private var text: String
+    @Binding private var precision: TimePrecision
+    @State private var parts: DateParts
+    /// What was stored. Put back when the person returns to it, so opening the
+    /// lists and changing nothing is not a correction.
+    private let stored: (text: String, precision: TimePrecision)
+
+    init(text: Binding<String>, precision: Binding<TimePrecision>, stored: PartialDateTime) {
+        _text = text
+        _precision = precision
+        _parts = State(initialValue: DateParts(text: stored.text) ?? DateParts())
+        self.stored = (stored.text, stored.precision)
     }
-    private var example: String {
-        switch precision {
-        case .unknown: return String(localized: "Unknown")
-        case .year: return "2026"
-        case .month: return "2026-09"
-        case .day: return "2026-09-08"
-        case .hour: return "2026-09-08T10"
-        case .minute: return "2026-09-08T10:30"
-        case .instant: return "2026-09-08T10:30:00+03:00"
+
+    var body: some View {
+        Group {
+            Picker("Precision", selection: $precision) {
+                ForEach(TimePrecision.allCases, id: \.self) { Text(readable($0.rawValue)).tag($0) }
+            }
+            .accessibilityIdentifier("lab-date-precision")
+            if precision == .unknown {
+                Text("Date unknown").foregroundStyle(.secondary)
+            } else {
+                DatePartPickers(parts: $parts, precision: precision, id: "lab-date")
+                if precision.rank >= TimePrecision.hour.rank {
+                    Text("Choose a time zone only if the report states one.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+            }
         }
+        .onChange(of: parts) { _, _ in write() }
+        .onChange(of: precision) { _, _ in write() }
+    }
+
+    private func write() {
+        let unchanged = precision == stored.precision && parts.isUnchanged(from: stored.text)
+        text = unchanged ? stored.text : parts.text(precision) ?? ""
     }
 }
 
@@ -672,7 +712,7 @@ func editedDate(text: String, precision: TimePrecision, original: PartialDateTim
     if precision == .unknown { return .unknown }
     if text == original.text && precision == original.precision { return original }
     guard let date = PartialDateTime(storedText: text, precision: precision, zone: original.zone), date.span != nil else {
-        throw EditorFailure(message: String(localized: "Enter a valid date matching the selected precision, or choose Unknown."))
+        throw EditorFailure(message: String(localized: "Choose every part of the date, or set the precision to Unknown."))
     }
     return date
 }

@@ -132,7 +132,7 @@ struct DietCommitView: View {
 
     private var isReady: Bool {
         start != nil && own.allSatisfy { choices[$0.kind] != nil } && !needs.contains(.goal)
-            && (!needs.contains(.weight) || !weight.isEmpty)
+            && (!needs.contains(.weight) || NumberEntry.weight.value(of: weight) != nil)
     }
 
     var body: some View {
@@ -146,8 +146,8 @@ struct DietCommitView: View {
                 } else {
                     if needs.contains(.weight) {
                         Section {
-                            TextField("Weight (kg)", text: $weight).keyboardType(.decimalPad)
-                                .accessibilityIdentifier("commit-weight")
+                            NumberField(String(localized: "Weight (kg)"), text: $weight, entry: .weight,
+                                        id: "commit-weight")
                         } footer: {
                             Text("This diet counts grams per kilogram, so it needs your weight.")
                         }
@@ -217,7 +217,7 @@ struct DietCommitView: View {
     private func commit() {
         do {
             guard let start else { return }
-            let kilograms = needs.contains(.weight) ? try DietInput.weight(weight) : nil
+            let kilograms = needs.contains(.weight) ? NumberEntry.weight.value(of: weight) : nil
             try db.transaction {
                 if let kilograms { try planner.logWeight(kilograms) }
                 try planner.commit(diet, start: start, choices: choices)

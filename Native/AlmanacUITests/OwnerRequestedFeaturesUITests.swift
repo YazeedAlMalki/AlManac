@@ -566,11 +566,11 @@ final class OwnerRequestedFeaturesUITests: XCTestCase {
         let change = app.buttons["drink-change-caffeine"]
         XCTAssertTrue(app.reveal(change), "a catalog coffee offers no way to change its caffeine")
         change.tap()
-        let field = app.alerts.textFields.firstMatch
-        XCTAssertTrue(field.waitForExistence(timeout: 5), "the caffeine box did not open")
+        let field = app.textFields["number-sheet-field"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "the caffeine sheet did not open")
         field.tap()
         field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 6) + "140")
-        app.alerts.buttons["Save"].tap()
+        app.buttons["number-sheet-save"].tap()
 
         XCTAssertTrue(app.reveal(app.staticTexts["Caffeine (your figure)"]),
                       "the changed figure is not marked as the person's")
@@ -578,8 +578,8 @@ final class OwnerRequestedFeaturesUITests: XCTestCase {
 
         XCTAssertTrue(app.reveal(change))
         change.tap()
-        XCTAssertTrue(app.alerts.buttons["Use the typical value"].waitForExistence(timeout: 5))
-        app.alerts.buttons["Use the typical value"].tap()
+        XCTAssertTrue(app.buttons["number-sheet-reset"].waitForExistence(timeout: 5))
+        app.buttons["number-sheet-reset"].tap()
         XCTAssertTrue(app.reveal(app.staticTexts["Caffeine"]))
         XCTAssertTrue(app.staticTexts["95 mg"].exists, "putting the typical value back did not restore 95 mg")
 

@@ -342,20 +342,26 @@ private struct TemplateItemEditor: View {
                 Section {
                     if let kind {
                         if kind.recordsReps {
-                            field("Sets", text: $sets, id: "template-item-sets")
-                            field("Reps", text: $reps, id: "template-item-reps")
+                            NumberField(String(localized: "Sets"), text: $sets, entry: .sets,
+                                        id: "template-item-sets")
+                            NumberField(String(localized: "Reps"), text: $reps, entry: .reps,
+                                        id: "template-item-reps")
                         }
                         if kind.recordsLoad {
-                            field("Load (kg)", text: $loadKg, id: "template-item-load")
+                            NumberField(String(localized: "Load (kg)"), text: $loadKg, entry: .load,
+                                        id: "template-item-load")
                         }
                         if kind.recordsDuration {
-                            field("Duration (seconds)", text: $durationSeconds, id: "template-item-duration")
+                            NumberField(String(localized: "Duration (seconds)"), text: $durationSeconds, entry: .seconds,
+                                        id: "template-item-duration")
                         }
                         if kind.recordsDistance {
-                            field("Distance (metres)", text: $distanceMeters, id: "template-item-distance")
+                            NumberField(String(localized: "Distance (metres)"), text: $distanceMeters, entry: .meters,
+                                        id: "template-item-distance")
                         }
                         if kind.recordsRounds {
-                            field("Rounds", text: $rounds, id: "template-item-rounds")
+                            NumberField(String(localized: "Rounds"), text: $rounds, entry: .rounds,
+                                        id: "template-item-rounds")
                         }
                     }
                 } header: {
@@ -379,54 +385,37 @@ private struct TemplateItemEditor: View {
         }
     }
 
-    private func field(_ title: LocalizedStringKey, text: Binding<String>, id: String) -> some View {
-        TextField(title, text: text)
-            .keyboardType(.decimalPad)
-            .accessibilityIdentifier(id)
-    }
-
     private func load() {
         let draft = item.draft
-        sets = draft.prescribedSets.map(String.init) ?? ""
-        reps = draft.prescribedReps.map(String.init) ?? ""
-        loadKg = draft.prescribedLoadKg.map { AlmanacNumber.compact($0) } ?? ""
-        durationSeconds = draft.prescribedDurationSeconds.map { AlmanacNumber.compact($0) } ?? ""
-        distanceMeters = draft.prescribedDistanceMeters.map { AlmanacNumber.compact($0) } ?? ""
-        rounds = draft.prescribedRounds.map(String.init) ?? ""
+        func text(_ value: Int?) -> String { value.map { NumberEntry.text(Double($0)) } ?? "" }
+        func text(_ value: Double?) -> String { value.map(NumberEntry.text) ?? "" }
+        sets = text(draft.prescribedSets)
+        reps = text(draft.prescribedReps)
+        loadKg = text(draft.prescribedLoadKg)
+        durationSeconds = text(draft.prescribedDurationSeconds)
+        distanceMeters = text(draft.prescribedDistanceMeters)
+        rounds = text(draft.prescribedRounds)
     }
 
     private func save() {
-        // Validated before anything changes: a mistyped number must not become
-        // a silent blank.
-        func count(_ text: String, _ name: String) throws -> Int? {
-            let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !trimmed.isEmpty else { return nil }
-            guard let value = Int(trimmed), value > 0 else {
-                throw EditorFailure(message: "\(name) must be a whole number above zero, or blank.")
-            }
-            return value
-        }
-        func measure(_ text: String, _ name: String) throws -> Double? {
-            let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !trimmed.isEmpty else { return nil }
-            guard let value = Double(trimmed), value.isFinite, value > 0 else {
-                throw EditorFailure(message: "\(name) must be a number above zero, or blank.")
-            }
-            return value
-        }
         do {
+            // Read before anything changes: a mistyped number must not become
+            // a silent blank.
+            func whole(_ entry: NumberEntry, _ text: String, _ name: String) throws -> Int? {
+                try entry.number(in: text, named: name).map { Int($0) }
+            }
             var saved = item
-            saved.draft.prescribedSets = try count(sets, "Sets")
-            saved.draft.prescribedReps = try count(reps, "Reps")
-            saved.draft.prescribedLoadKg = try measure(loadKg, "Load")
-            saved.draft.prescribedDurationSeconds = try measure(durationSeconds, "Duration")
-            saved.draft.prescribedDistanceMeters = try measure(distanceMeters, "Distance")
-            saved.draft.prescribedRounds = try count(rounds, "Rounds")
+            saved.draft.prescribedSets = try whole(.sets, sets, String(localized: "Sets"))
+            saved.draft.prescribedReps = try whole(.reps, reps, String(localized: "Reps"))
+            saved.draft.prescribedLoadKg = try NumberEntry.load.number(in: loadKg, named: String(localized: "Load"))
+            saved.draft.prescribedDurationSeconds = try NumberEntry.seconds.number(
+                in: durationSeconds, named: String(localized: "Duration"))
+            saved.draft.prescribedDistanceMeters = try NumberEntry.meters.number(
+                in: distanceMeters, named: String(localized: "Distance"))
+            saved.draft.prescribedRounds = try whole(.rounds, rounds, String(localized: "Rounds"))
             saved.isNew = false
             onSave(saved)
             dismiss()
-        } catch let failure as EditorFailure {
-            error = failure.message
         } catch {
             self.error = String(describing: error)
         }

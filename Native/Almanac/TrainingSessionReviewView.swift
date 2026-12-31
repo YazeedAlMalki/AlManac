@@ -338,7 +338,7 @@ struct BoutActualsEditor: View {
     @State private var rounds = ""
     @State private var elapsedSeconds = ""
     @State private var avgHeartRate = ""
-    @State private var rpe = ""
+    @State private var rpe: Int?
     @State private var notes = ""
     @State private var error: String?
 
@@ -358,23 +358,30 @@ struct BoutActualsEditor: View {
                 if let kind {
                     Section {
                         if kind.recordsReps || bout.prescribedSets != nil {
-                            numberField(String(localized: "Sets"), text: $sets)
+                            NumberField(String(localized: "Sets"), text: $sets,
+                                        entry: Self.sets.starting(at: bout.prescribedSets.map(Double.init)))
                         }
                         if kind.recordsReps {
-                            numberField(String(localized: "Reps"), text: $reps)
+                            NumberField(String(localized: "Reps"), text: $reps,
+                                        entry: Self.reps.starting(at: bout.prescribedReps.map(Double.init)))
                         }
                         if kind.recordsRounds {
-                            numberField(String(localized: "Rounds"), text: $rounds)
+                            NumberField(String(localized: "Rounds"), text: $rounds,
+                                        entry: Self.rounds.starting(at: bout.prescribedRounds.map(Double.init)))
                         }
                         if kind.recordsLoad {
-                            numberField(String(localized: "Load (kg)"), text: $loadKg)
-                            numberField(String(localized: "Duration (seconds)"), text: $durationSeconds)
+                            NumberField(String(localized: "Load (kg)"), text: $loadKg,
+                                        entry: Self.load.starting(at: bout.prescribedLoadKg))
+                            NumberField(String(localized: "Duration (seconds)"), text: $durationSeconds,
+                                        entry: Self.seconds.starting(at: bout.prescribedDurationSeconds))
                         }
                         if kind.recordsDistance {
-                            numberField(String(localized: "Distance (m)"), text: $distanceMeters)
+                            NumberField(String(localized: "Distance (m)"), text: $distanceMeters,
+                                        entry: Self.meters.starting(at: bout.prescribedDistanceMeters))
                         }
                         if kind.recordsDuration && !kind.recordsLoad {
-                            numberField(String(localized: "Duration (seconds)"), text: $durationSeconds)
+                            NumberField(String(localized: "Duration (seconds)"), text: $durationSeconds,
+                                        entry: Self.seconds.starting(at: bout.prescribedDurationSeconds))
                         }
                     } header: {
                         AlmanacSectionHeader(title: String(localized: "What you did"))
@@ -386,9 +393,13 @@ struct BoutActualsEditor: View {
                 }
 
                 Section("How it went") {
-                    numberField(String(localized: "Elapsed (seconds)"), text: $elapsedSeconds)
-                    numberField(String(localized: "Average heart rate"), text: $avgHeartRate)
-                    numberField(String(localized: "RPE (1–10)"), text: $rpe)
+                    NumberField(String(localized: "Elapsed (seconds)"), text: $elapsedSeconds, entry: Self.seconds)
+                    NumberField(String(localized: "Average heart rate"), text: $avgHeartRate, entry: .heartRate)
+                    Picker("RPE (1–10)", selection: $rpe) {
+                        Text("Not recorded").tag(Int?.none)
+                        ForEach(1...10, id: \.self) { Text($0, format: .number).tag(Int?.some($0)) }
+                    }
+                    .accessibilityIdentifier("bout-rpe")
                     TextField("Notes", text: $notes, axis: .vertical)
                         .lineLimit(1...4)
                 }
@@ -407,72 +418,56 @@ struct BoutActualsEditor: View {
         }
     }
 
-    private func numberField(_ title: String, text: Binding<String>) -> some View {
-        TextField(title, text: text)
-            .keyboardType(.decimalPad)
-    }
+    // What was done can be zero of what was planned.
+    private static let sets = NumberEntry.sets.allowingZero, reps = NumberEntry.reps.allowingZero
+    private static let rounds = NumberEntry.rounds.allowingZero, load = NumberEntry.load.allowingZero
+    private static let seconds = NumberEntry.seconds.allowingZero, meters = NumberEntry.meters.allowingZero
 
     private func load() {
-        sets = bout.actualSets.map(String.init) ?? ""
-        reps = bout.actualReps.map(String.init) ?? ""
-        loadKg = bout.actualLoadKg.map { AlmanacNumber.compact($0) } ?? ""
-        durationSeconds = bout.actualDurationSeconds.map { AlmanacNumber.compact($0) } ?? ""
-        distanceMeters = bout.actualDistanceMeters.map { AlmanacNumber.compact($0) } ?? ""
-        rounds = bout.actualRounds.map(String.init) ?? ""
-        elapsedSeconds = bout.elapsedSeconds.map { AlmanacNumber.compact($0) } ?? ""
-        avgHeartRate = bout.avgHeartRate.map(String.init) ?? ""
-        rpe = bout.rpe.map(String.init) ?? ""
+        func text(_ value: Int?) -> String { value.map { NumberEntry.text(Double($0)) } ?? "" }
+        func text(_ value: Double?) -> String { value.map(NumberEntry.text) ?? "" }
+        sets = text(bout.actualSets)
+        reps = text(bout.actualReps)
+        loadKg = text(bout.actualLoadKg)
+        durationSeconds = text(bout.actualDurationSeconds)
+        distanceMeters = text(bout.actualDistanceMeters)
+        rounds = text(bout.actualRounds)
+        elapsedSeconds = text(bout.elapsedSeconds)
+        avgHeartRate = text(bout.avgHeartRate)
+        rpe = bout.rpe
         notes = bout.notes ?? ""
     }
 
     private func save() {
         guard let db else { return }
-        // Validated up front, before anything is written. A field that fails to
-        // parse must not become a silent nil: blanking a load by mistyping it
-        // would erase a number that was there, and the only trace would be a
-        // figure that quietly became "not recorded".
-        let numbers: [(String, String, Bool)] = [
-            (String(localized: "Sets"), sets, false), (String(localized: "Reps"), reps, false),
-            (String(localized: "Rounds"), rounds, false), (String(localized: "Load"), loadKg, true),
-            (String(localized: "Duration"), durationSeconds, true),
-            (String(localized: "Distance"), distanceMeters, true), (String(localized: "Elapsed"), elapsedSeconds, true),
-            (String(localized: "Average heart rate"), avgHeartRate, false), (String(localized: "RPE"), rpe, false)
-        ]
-        for (name, text, isDecimal) in numbers where !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-            let parses = isDecimal ? Double(userInput: trimmed) != nil : Int(userInput: trimmed) != nil
-            guard parses else {
-                error = isDecimal ? String(localized: "\(name) must be a number.")
-                    : String(localized: "\(name) must be a whole number.")
-                return
-            }
-        }
-        if let rpeValue = int(rpe), !(1...10).contains(rpeValue) {
-            error = String(localized: "RPE runs from 1 to 10.")
-            return
-        }
-        // A draft carrying only the actuals, with the prescribed group left nil —
-        // `updateActuals` writes only the actual columns, so the prescription is
-        // untouched whatever this draft holds.
-        let draft = WorkoutBoutDraft(
-            sessionId: bout.sessionId,
-            exerciseCatalogId: bout.exerciseCatalogId,
-            sequenceIndex: bout.sequenceIndex,
-            prescriptionType: bout.prescriptionType,
-            containerType: bout.containerType,
-            actualSets: int(sets),
-            actualReps: int(reps),
-            actualLoadKg: double(loadKg),
-            actualDurationSeconds: double(durationSeconds),
-            actualDistanceMeters: double(distanceMeters),
-            actualRounds: int(rounds),
-            elapsedSeconds: double(elapsedSeconds),
-            avgHeartRate: int(avgHeartRate),
-            rpe: int(rpe),
-            techniqueRating: bout.techniqueRating,
-            notes: optionalText(notes.trimmingCharacters(in: .whitespacesAndNewlines))
-        )
         do {
+            // Read up front, before anything is written. A field that cannot be
+            // read is refused, never a silent nil: blanking a load by mistyping
+            // it would erase a number that was there. Blank means not recorded.
+            func whole(_ entry: NumberEntry, _ text: String, _ name: String) throws -> Int? {
+                try entry.number(in: text, named: name).map { Int($0) }
+            }
+            // A draft carrying only the actuals, with the prescribed group left nil —
+            // `updateActuals` writes only the actual columns, so the prescription is
+            // untouched whatever this draft holds.
+            let draft = WorkoutBoutDraft(
+                sessionId: bout.sessionId,
+                exerciseCatalogId: bout.exerciseCatalogId,
+                sequenceIndex: bout.sequenceIndex,
+                prescriptionType: bout.prescriptionType,
+                containerType: bout.containerType,
+                actualSets: try whole(Self.sets, sets, String(localized: "Sets")),
+                actualReps: try whole(Self.reps, reps, String(localized: "Reps")),
+                actualLoadKg: try Self.load.number(in: loadKg, named: String(localized: "Load")),
+                actualDurationSeconds: try Self.seconds.number(in: durationSeconds, named: String(localized: "Duration")),
+                actualDistanceMeters: try Self.meters.number(in: distanceMeters, named: String(localized: "Distance")),
+                actualRounds: try whole(Self.rounds, rounds, String(localized: "Rounds")),
+                elapsedSeconds: try Self.seconds.number(in: elapsedSeconds, named: String(localized: "Elapsed")),
+                avgHeartRate: try whole(.heartRate, avgHeartRate, String(localized: "Average heart rate")),
+                rpe: rpe,
+                techniqueRating: bout.techniqueRating,
+                notes: optionalText(notes.trimmingCharacters(in: .whitespacesAndNewlines))
+            )
             let changed = try WorkoutBoutStore(db: db).updateActuals(draft, id: bout.id)
             guard changed else {
                 error = String(localized: "That bout no longer exists — it may have been deleted on another screen.")
@@ -483,17 +478,5 @@ struct BoutActualsEditor: View {
         } catch {
             self.error = String(describing: error)
         }
-    }
-
-    /// Blank means not recorded. Anything non-blank was already validated in
-    /// `save()`, so a nil here can only be a genuinely empty field.
-    private func int(_ text: String) -> Int? {
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.isEmpty ? nil : Int(userInput: trimmed)
-    }
-
-    private func double(_ text: String) -> Double? {
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.isEmpty ? nil : Double(userInput: trimmed)
     }
 }

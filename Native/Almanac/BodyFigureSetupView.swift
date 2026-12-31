@@ -42,12 +42,12 @@ struct BodyFigureSetupView: View {
                 if needs.contains(.height) || needs.contains(.weight) {
                     Section("About you") {
                         if needs.contains(.height) {
-                            TextField("Height (cm)", text: $height).keyboardType(.decimalPad)
-                                .accessibilityIdentifier("figure-setup-height")
+                            NumberField(String(localized: "Height (cm)"), text: $height, entry: Self.height,
+                                        id: "figure-setup-height")
                         }
                         if needs.contains(.weight) {
-                            TextField("Weight (kg)", text: $weight).keyboardType(.decimalPad)
-                                .accessibilityIdentifier("figure-setup-weight")
+                            NumberField(String(localized: "Weight (kg)"), text: $weight, entry: .weight,
+                                        id: "figure-setup-weight")
                         }
                     }
                 }
@@ -65,12 +65,10 @@ struct BodyFigureSetupView: View {
                 if !parts.isEmpty {
                     Section {
                         ForEach(parts, id: \.self) { part in
-                            LabeledContent(part.name) {
-                                TextField("cm", text: Binding(get: { sizes[part] ?? "" }, set: { sizes[part] = $0 }))
-                                    .keyboardType(.decimalPad)
-                                    .multilineTextAlignment(.trailing)
-                                    .accessibilityIdentifier("figure-setup-\(part.type.rawValue)\(part.side.map { "-" + $0.rawValue } ?? "")")
-                            }
+                            NumberField(part.name,
+                                        text: Binding(get: { sizes[part] ?? "" }, set: { sizes[part] = $0 }),
+                                        entry: part.type.entry, limits: .usual,
+                                        id: "figure-setup-\(part.type.rawValue)\(part.side.map { "-" + $0.rawValue } ?? "")")
                         }
                     } header: {
                         Text("Your measurements (cm)")
@@ -104,18 +102,21 @@ struct BodyFigureSetupView: View {
         } catch { self.error = error.localizedDescription }
     }
 
+    /// The heights the figure can be drawn at.
+    private static let height = NumberEntry(100...230, step: 1, start: 170)
+
     /// Everything is checked before anything is saved, and saved together.
     private func save(allowUnusual: Bool = false) {
         if needs.contains(.shape), shape == nil {
             error = String(localized: "Choose which figure shape to use.")
             return
         }
-        let heightCm = FigureInput.number(height), weightKg = FigureInput.number(weight)
-        if needs.contains(.height), !(heightCm.map { (100...230).contains($0) } ?? false) {
+        let heightCm = Self.height.value(of: height), weightKg = NumberEntry.weight.value(of: weight)
+        if needs.contains(.height), heightCm == nil {
             error = String(localized: "Enter your height in centimeters, from 100 to 230.")
             return
         }
-        if needs.contains(.weight), !(weightKg.map { (25...350).contains($0) } ?? false) {
+        if needs.contains(.weight), weightKg == nil {
             error = String(localized: "Enter your weight in kilograms, from 25 to 350.")
             return
         }
@@ -127,7 +128,7 @@ struct BodyFigureSetupView: View {
         for part in parts {
             let text = (sizes[part] ?? "").trimmingCharacters(in: .whitespaces)
             if text.isEmpty { continue }
-            guard let cm = FigureInput.number(text), cm.isFinite, cm > 0 else {
+            guard let cm = NumberEntry.parse(text), cm > 0 else {
                 error = String(localized: "Check \(part.name): enter a number in centimeters, or leave it empty.")
                 return
             }
