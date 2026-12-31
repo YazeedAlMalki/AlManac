@@ -335,13 +335,14 @@ struct ValidDayFacts: @unchecked Sendable {
         self.timeModel = timeModel
     }
 
-    /// Every logical day in the record that §9.7 calls valid, ascending.
+    /// Every logical day in the record that §9.7 calls valid, ascending. A
+    /// reading Apple Health withdrew does not make a day valid.
     func validDays() throws -> [String] {
         let sleep = try Set(db.query("SELECT DISTINCT logicalDay AS d FROM sleep_episode;")
             .compactMap { $0.string("d") })
-        let rhr = try Set(db.query("SELECT DISTINCT logicalDay AS d FROM vitals_record WHERE metric = 'rhr';")
+        let rhr = try Set(db.query("SELECT DISTINCT logicalDay AS d FROM vitals_record WHERE metric = 'rhr' AND deletedAt IS NULL;")
             .compactMap { $0.string("d") })
-        let hrv = try Set(db.query("SELECT DISTINCT logicalDay AS d FROM vitals_record WHERE metric = 'hrv';")
+        let hrv = try Set(db.query("SELECT DISTINCT logicalDay AS d FROM vitals_record WHERE metric = 'hrv' AND deletedAt IS NULL;")
             .compactMap { $0.string("d") })
         // §9.7 — "Sleep data … OR both RHR and HRV". An RHR without an HRV is
         // not a valid day, which is the whole reason the rule says "both".
