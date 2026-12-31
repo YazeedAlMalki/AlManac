@@ -1937,3 +1937,23 @@ open. **The choices below have not been confirmed.**
   would be quicker still and would trust the date. *Overrule by:* `SHA256File`,
   `NutritionReferenceBundle.installIfNeeded`.
 - **The four new Arabic strings are drafts**, not reviewed by a native speaker.
+
+### Readings Apple Health withdrew (2026-12-31)
+
+**Found while making the app open faster; not asked for by the owner. The choices
+below have not been confirmed.** When Apple Health replaces or deletes a reading, the
+app keeps the row and marks it withdrawn (`deletedAt`). Most reads left those rows
+out. The readiness average, the count of valid days and the insight charts did not.
+That was an oversight, not a decision: `c89ea00` (2026-09-17) added the filter to the
+reads around `records(metric:logicalDays:)`, written the day before, and missed it.
+
+- **A withdrawn heart reading no longer counts in the readiness average, and no longer
+  makes a day valid.** So today's readiness score can change slightly, and "Day X of 21"
+  can go down by a day where the reading was all that made the day valid. *Overrule by:*
+  `deletedAt IS NULL` in `VitalsRecordStore.dayValues(metric:logicalDays:)` and in
+  `ValidDayFacts.validDays()`.
+- **Scores already saved for past days stay as they were.** The app only scores today.
+  *Overrule by:* score the past days again.
+- **Withdrawn readings leave the insight charts and a day's steps for its badges too.**
+  A day left with no reading is absent, not zero. *Overrule by:* `deletedAt IS NULL` in
+  `VitalsRecordStore.records(metric:logicalDays:)`.
