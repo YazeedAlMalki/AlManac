@@ -8,8 +8,8 @@ Counts for exercises and graphics were measured on disk in the 2026-09-02 exerci
 
 | Source | Link | Exercise types | Exercises | Graphic type | Graphics | License | Commercial use | Stars / forks | Maintenance |
 |---|---|---|---:|---|---:|---|---|---|---|
-| free-exercise-db | https://github.com/yuhonas/free-exercise-db | Gym strength, stretching, plyometrics, powerlifting, olympic lifts, strongman; only 14 cardio exercises, mostly gym machines | 876 | Photos (JPG), ~2 per exercise (start/end) | 1,721 | Unlicense (public domain claimed) | Yes, if the image provenance claim holds (unverified) | 1.9k / 489 | Active |
-| wrkout/exercises.json | https://github.com/wrkout/exercises.json | Same as free-exercise-db | 873 | Same photos (byte-identical) | 1,721 | Unlicense | Same as free-exercise-db | Not checked | Upstream of free-exercise-db |
+| free-exercise-db | https://github.com/yuhonas/free-exercise-db | Gym strength, stretching, plyometrics, powerlifting, olympic lifts, strongman; only 14 cardio exercises, mostly gym machines | 876 | Photos (JPG), ~2 per exercise (start/end) | 1,721 | Unlicense (public domain claimed) | Data only. **Not the photos:** see wrkout below | 1.9k / 489 | Active |
+| wrkout/exercises.json | https://github.com/wrkout/exercises.json | Same as free-exercise-db | 873 | Same photos (byte-identical) | 1,721 | Unlicense | Not the photos: its `CONTRIBUTING.md` has said since 22 August 2020 that they were taken from the internet and that the author does not own their copyright | Not checked | Upstream of free-exercise-db |
 | Everkinetic | https://github.com/everkinetic/data | Gym strength: dumbbell, barbell, machine, bodyweight, Bosu | 293 | Line illustrations (SVG + PNG) | 1,109 SVG · 2,196 PNG | CC BY-SA 4.0 | Yes, with attribution; modified art must be released CC BY-SA | 112 / 48 | Low activity (last update Jan 2026) |
 | workout-guide (Bryl Lim) | https://github.com/bryllim/workout-guide | Gym + bodyweight | 302 (web figure) | SVG frames, 3 per exercise (animatable) | 906 (web figure) | MIT code / CC BY-SA 4.0 art | Yes, with attribution; tinting at render time is not a modification | Not checked | Active (npm + Flutter packages) |
 | OpenTraining | https://github.com/chaosbastler/opentraining-exercises | Gym strength | 246 | SVG converted from GIF | 780 | CC BY-SA 3.0 | Yes, with attribution + share-alike | Not checked | Unmaintained |
@@ -23,7 +23,7 @@ Counts for exercises and graphics were measured on disk in the 2026-09-02 exerci
   - free-exercise-db and wrkout share one photo set.
   - OpenTraining's images are Everkinetic's.
   - 76 of workout-guide's 906 frames are traced from Everkinetic; the other 830 are new drawings by Bryl Lim.
-- **The free-exercise-db photos have unverified provenance.** They are the largest photo set, and their public-domain claim is asserted by the publisher but not traced to a source.
+- **The free-exercise-db photos carry no usable licence.** They are the largest photo set. Their first publisher, wrkout, has said since 22 August 2020 that they were taken from the internet, that they are not theirs, and has advised against commercial use. Almanac removed all of them on 2026-12-31.
 
 ## What shipped (2026-09-24)
 
@@ -66,11 +66,11 @@ Attributions page.
 
 | Source | Licence (where read) | Commercial use | Graphic | Used |
 |---|---|---|---|---|
-| free-exercise-db `f00c92c7` | Unlicense (`LICENSE.md`); "public domain" (README, and upstream `wrkout/exercises.json` README) | Yes, as licensed. **Risk:** neither repository says where the photos and text came from; the fields match Bodybuilding.com's exercise database (force, level, mechanic, strongman/powerlifting categories), which suggests, without proving, that they were copied from it. **The owner accepted the risk on 2026-10-19.** | 2 photos for 873 of 876 exercises; the 3 without are not shipped | Primary |
+| free-exercise-db `f00c92c7` | Unlicense (`LICENSE.md`); "public domain" (README, and upstream `wrkout/exercises.json` README) | Yes, as licensed. **Risk:** neither README says where the photos and text came from (*corrected 2026-12-31:* wrkout's `CONTRIBUTING.md` does say it of the photos, see "What ships now"); the fields match Bodybuilding.com's exercise database (force, level, mechanic, strongman/powerlifting categories), which suggests, without proving, that they were copied from it. **The owner accepted the risk on 2026-10-19.** | 2 photos for 873 of 876 exercises; the 3 without are not shipped | Primary |
 | wger `8f72cb2f` | Data per exercise: CC BY-SA 3.0, CC BY-SA 4.0, CC BY 4.0 or CC0 (`/api/v2/license/`, fixture `licenses.json`; README "Exercise/Ingredient Data: Creative Commons (see individual entries)"). Code AGPL-3.0, not used. | Yes, with attribution (and share-alike for the CC BY-SA rows' data) | Images are on wger.de, not in the repository; not shipped | Secondary: merged into records that have a graphic; credited per author |
 | openGym (`DuarteSantos8/openGym`; the brief's "openGymP" does not exist) | Code AGPL-3.0 (`LICENSE`). Its 5,600 exercise stills and animations are © Aliaksandr Makatserchyk, Gym visual, "licensed for use in openGym only" (README, License) | No: neither the code nor the media can be used | — | Inspiration only; nothing copied |
 
-What shipped: 783 new records from free-exercise-db, 132 workout-guide rows
+What shipped then: 783 new records from free-exercise-db, 132 workout-guide rows
 extended with matching sources, 1,085 exercises in all. Every match, conflict
 and held row: `docs/features/exercise-merge-log.md`. Build: `tools/exercises`.
 
@@ -84,3 +84,21 @@ included). Almanac already browses muscle → method → exercise and has timed
 and bodyweight prescription types. An "equipment I own" filter and Arabic
 exercise names (wger carries 48 Arabic translations) are the two ideas worth
 an owner decision.
+
+## What ships now (2026-12-31)
+
+The owner's rule: a picture ships only under CC0 / public domain, CC BY, CC BY-SA or
+CC BY-ND. free-exercise-db's 783 photos are gone; its exercise data stays.
+
+| Pictures | Count | Licence |
+|---|---|---|
+| workout-guide (Bryl Lim) | 302 | CC BY-SA 4.0 |
+| Everkinetic (Greg Priday) `446bb9a` | 113 | CC BY-SA 4.0 |
+| Open Exercise Art (Alex Mollard) `8d996e2`, made with AI and reviewed by its author | 25 | CC BY-SA 4.0 |
+
+All 440 are resized or recompressed by Almanac, which counts as a change, so the
+changed files are released under CC BY-SA 4.0 too. Each file's author, licence, link and
+changes are in `Training/Resources/exercise-pictures.json`; a test and the build tool
+refuse any other licence. 440 exercises are shown. The other 645 are hidden, not
+erased (Migration 076). Which drawing passed or failed the check by eye, and why:
+`tools/exercises/picture-matches.json`.

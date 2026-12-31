@@ -15781,6 +15781,26 @@
         }
       }
     },
+    "Choose another exercise": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر تمرينًا آخر"
+          }
+        }
+      }
+    },
+    "No longer in the library": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يعد في المكتبة"
+          }
+        }
+      }
+    },
     "Save your changes?": {
       "localizations": {
         "ar": {

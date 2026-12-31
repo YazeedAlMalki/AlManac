@@ -548,6 +548,11 @@ final class LaboratoryModel: ObservableObject {
             if let plan = FigureSeedPlan.fromLaunchArguments(ProcessInfo.processInfo.arguments) {
                 try plan.apply(into: db, now: Date(), timeModel: TimeModel(timeZone: .current))
             }
+            // Same two gates, for an exercise no longer in the library. See
+            // `HiddenExerciseSeedPlan`.
+            if let plan = HiddenExerciseSeedPlan.fromLaunchArguments(ProcessInfo.processInfo.arguments) {
+                try plan.apply(into: db, now: Date(), timeModel: TimeModel(timeZone: .current))
+            }
             // Same two gates, for a person rather than a test: months of
             // history across every module, so the app can be looked at as it
             // is after long use. See `DemoHistorySeedPlan`.

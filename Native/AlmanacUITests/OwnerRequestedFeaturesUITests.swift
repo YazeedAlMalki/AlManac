@@ -173,7 +173,7 @@ final class OwnerRequestedFeaturesUITests: XCTestCase {
     /// stopped halfway leaves one behind, the library would list it on opening,
     /// and this test would pass without the library following anything.
     func testTheLibraryFollowsWhatIsLoggedOverIt() {
-        let first = "Barbell Seated Calf Raise", second = "Calf Raise On A Dumbbell"
+        let first = "Barbell Seated Calf Raise", second = "Standing Barbell Calf Raise"
         let firstRow = libraryRow(where: "label CONTAINS '\(first)'")
         let secondRow = libraryRow(where: "label CONTAINS '\(second)'")
         deleteTodaysBouts(of: [first, second], mustExist: false)
@@ -214,7 +214,7 @@ final class OwnerRequestedFeaturesUITests: XCTestCase {
     /// The bouts are deleted at both ends, for the reasons
     /// `testTheLibraryFollowsWhatIsLoggedOverIt` gives.
     func testAnExercisesPageShowsATimedLog() {
-        let name = "Elliptical Trainer"
+        let name = "Elliptical"
         deleteTodaysBouts(of: [name], mustExist: false)
 
         openPickerFromTheLogForm()
@@ -325,9 +325,9 @@ final class OwnerRequestedFeaturesUITests: XCTestCase {
     /// back to the first exercise shows the load again.
     ///
     /// Both names are the catalogue's own: "Machine Bench Press" is
-    /// `reps_load`, "Suspended Push-Up" is `reps_bodyweight`.
+    /// `reps_load`, "Cross-Body Crunch" is `reps_bodyweight`.
     func testALoadHiddenByAChangeOfExerciseIsNotShownAsVolume() {
-        let loaded = "Machine Bench Press", bodyweight = "Suspended Push-Up"
+        let loaded = "Machine Bench Press", bodyweight = "Cross-Body Crunch"
         openPickerFromTheLogForm()
         chooseBySearch(loaded)
         let volume = app.staticTexts["Volume"]

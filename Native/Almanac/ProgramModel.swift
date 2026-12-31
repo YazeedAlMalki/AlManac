@@ -168,10 +168,6 @@ final class ProgramModel: ObservableObject {
 
     func items(programDayId: Int64) -> [PoolItemEntry] { itemsByDay[programDayId] ?? [] }
 
-    func exerciseName(for exerciseCatalogId: Int64, in catalog: [ExerciseCatalogEntry]) -> String {
-        catalog.first { $0.id == exerciseCatalogId }?.name ?? String(localized: "Unknown exercise")
-    }
-
     // MARK: - Authoring
 
     @discardableResult
@@ -238,6 +234,15 @@ final class ProgramModel: ObservableObject {
             throw EditorFailure(message: String(localized: "That exercise no longer exists in this day."))
         }
         loadItems(programDayId: draft.programDayId)
+    }
+
+    /// Puts another exercise in an item's place in the day.
+    func setExercise(id: Int64, programDayId: Int64, exerciseCatalogId: Int64) throws {
+        guard let poolStore else { throw EditorFailure(message: String(localized: "The database is unavailable.")) }
+        guard try poolStore.setExercise(id: id, exerciseCatalogId: exerciseCatalogId) else {
+            throw EditorFailure(message: String(localized: "That exercise no longer exists in this day."))
+        }
+        loadItems(programDayId: programDayId)
     }
 
     /// Moves an item within the cycle and/or to another slot — the only way

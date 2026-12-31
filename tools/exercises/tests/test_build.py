@@ -58,7 +58,7 @@ class LibraryTests(unittest.TestCase):
         guide = [row("workout-guide", "wg", "Hammer Curl", muscle="Biceps")]
         fedb = [row("free-exercise-db", "f", "Hammer Curls", muscle="Forearms")]
         wger = [row("wger", "w", "Zottman Curl", graphic=None)]
-        records, _, held, _ = build_library(guide, fedb, wger)
+        records, _, held, _, _ = build_library(guide, fedb, wger, {})
         self.assertEqual(len(records), 1)
         rec = records[0]
         self.assertNotIn("insert", rec)  # the shipped workout-guide row stays the record
@@ -68,10 +68,11 @@ class LibraryTests(unittest.TestCase):
         self.assertEqual([[r.id for r in m] for m in held], [["w"]])
 
     def test_new_record_takes_free_exercise_db_as_base(self):
-        records, _, _, _ = build_library(
-            [], [row("free-exercise-db", "f", "Spider Curl")], [row("wger", "w", "Spider Curls", graphic=None)])
+        records, _, _, _, _ = build_library(
+            [], [row("free-exercise-db", "f", "Spider Curl")], [row("wger", "w", "Spider Curls", graphic=None)],
+            {"f": {"path": "everkinetic/f.png"}})
         self.assertEqual(records[0]["sourceId"], "free-exercise-db")
-        self.assertEqual(records[0]["insert"]["graphicPath"], "free-exercise-db/f.jpg")
+        self.assertEqual(records[0]["insert"]["graphicPath"], "everkinetic/f.png")
 
 
 if __name__ == "__main__":

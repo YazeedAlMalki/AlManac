@@ -30,9 +30,9 @@ If Almanac modified the files (recoloured, cropped, redrawn), the entry must als
 
 | License | Sources | Attribution on page | Other obligation |
 |---|---|---|---|
-| CC BY-SA 4.0 | Everkinetic, workout-guide art, most wger rows | Required | Modified files must be released CC BY-SA 4.0 |
+| CC BY-SA 4.0 | Everkinetic, Open Exercise Art, workout-guide art, most wger rows | Required | Modified files must be released CC BY-SA 4.0 |
 | CC BY-SA 3.0 | OpenTraining, some wger rows | Required | Modified files must be released CC BY-SA |
-| Unlicense | free-exercise-db, wrkout | Not required | Credit anyway, pending provenance check |
+| Unlicense | free-exercise-db, wrkout | Not required | Credit anyway. Data only: their photos were taken from the internet and may not ship (2026-12-31) |
 | CC0 | 21 wger rows | Not required | None |
 | MIT (code only) | workout-guide, exercemus | Include MIT notice if their code is shipped | None if only data/art is used |
 

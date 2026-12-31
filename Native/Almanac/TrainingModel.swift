@@ -14,6 +14,9 @@ import AlmanacCore
 @MainActor
 final class TrainingModel: ObservableObject {
     @Published private(set) var exercises: [ExerciseCatalogEntry] = []
+    /// Exercises no longer in the library, by id. Never offered; a log, template
+    /// or program can still hold one.
+    @Published private var hiddenExercises: [Int64: ExerciseCatalogEntry] = [:]
     @Published private(set) var todaysBouts: [WorkoutBoutEntry] = []
     @Published private(set) var todaysSummary: WorkoutLoadSummary?
     /// Set when a read from the database failed, cleared the moment one
@@ -53,6 +56,7 @@ final class TrainingModel: ObservableObject {
         guard let catalogStore, let sessionStore, let boutStore else { return }
         do {
             exercises = try catalogStore.all()
+            hiddenExercises = Dictionary(uniqueKeysWithValues: try catalogStore.hidden().map { ($0.id, $0) })
             let today = timeModel.logicalDay(Date()).value
             let sessions = try sessionStore.sessions(date: today)
             var bouts: [WorkoutBoutEntry] = []
@@ -77,9 +81,16 @@ final class TrainingModel: ObservableObject {
         }
     }
 
-    func exerciseName(for exerciseCatalogId: Int64) -> String {
-        exercises.first { $0.id == exerciseCatalogId }?.name ?? String(localized: "Unknown exercise")
+    /// The exercise a stored row points at, whether or not it is still in the library.
+    func exercise(for exerciseCatalogId: Int64) -> ExerciseCatalogEntry? {
+        hiddenExercises[exerciseCatalogId] ?? exercises.first { $0.id == exerciseCatalogId }
     }
+
+    func exerciseName(for exerciseCatalogId: Int64) -> String {
+        exercise(for: exerciseCatalogId)?.name ?? String(localized: "Unknown exercise")
+    }
+
+    func isHidden(_ exerciseCatalogId: Int64) -> Bool { hiddenExercises[exerciseCatalogId] != nil }
 
     /// Logs one bout against today's ad-hoc session, creating that session
     /// first if this is the first bout logged today. `exercise.prescriptionType`

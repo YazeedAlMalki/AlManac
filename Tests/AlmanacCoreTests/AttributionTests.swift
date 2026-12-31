@@ -57,6 +57,26 @@ struct AttributionTests {
         }
     }
 
+    /// The pictures carry a licence record each; the page credits their sources.
+    /// The two must agree, and every shipped picture has been changed at least by
+    /// compressing it, which CC BY-SA asks us to say.
+    @Test("Every exercise picture's source is credited, with its author, licence and changes")
+    func exercisePicturesAreCredited() throws {
+        let bySource = Dictionary(grouping: ExercisePictures.all, by: \.source)
+        #expect(Set(bySource.keys) == ["workout-guide", "everkinetic", "open-exercise-art"])
+        for (source, pictures) in bySource {
+            #expect(AttributionCatalog.bundledSourceIds.contains(source))
+            let entry = try #require(AttributionCatalog.entry(for: source), "\(source)")
+            #expect(Set(pictures.map(\.author)) == [entry.author], "\(source)")
+            #expect(Set(pictures.map(\.license)).isSubset(of: Set(entry.licenses.map(\.name))), "\(source)")
+            #expect(entry.isModified && entry.modificationNote?.isEmpty == false, "\(source)")
+        }
+        let shown = AttributionCatalog.sections.first { $0.title == "Exercises" }?.entries.map(\.sourceId) ?? []
+        #expect(Set(bySource.keys).isSubset(of: shown))
+        #expect(!AttributionCatalog.entries.contains { ($0.modificationNote ?? "").contains("unmodified") })
+        #expect(AttributionCatalog.entry(for: "free-exercise-db")?.title == "Free Exercise DB exercise data")
+    }
+
     /// The body figure's shapes are adapted from MakeHuman's CC0 files, and its
     /// guesses for parts not measured were fitted to ANSUR II. The survey itself
     /// is not in the app, so its entry says so instead of naming a licence.

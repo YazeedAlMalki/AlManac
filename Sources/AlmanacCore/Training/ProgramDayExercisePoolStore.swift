@@ -216,6 +216,16 @@ public struct ProgramDayExercisePoolStore: @unchecked Sendable {
         ]) > 0
     }
 
+    /// Puts another exercise in this item's place. Its prescription, progression
+    /// rule and place in the cycle stay, which deleting and adding would lose.
+    @discardableResult
+    public func setExercise(id: Int64, exerciseCatalogId: Int64) throws -> Bool {
+        try db.run("""
+        UPDATE programDayExercisePool SET exerciseCatalogId = ?, updatedAt = ?
+        WHERE id = ? AND deletedAt IS NULL;
+        """, [.integer(exerciseCatalogId), .text(nowText), .integer(id)]) > 0
+    }
+
     /// Moves an item within the cycle and/or to another slot.
     ///
     /// The only way `rotationPosition` changes — and it changes **here**, at an

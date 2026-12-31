@@ -226,12 +226,12 @@ struct ExerciseBrowseTests {
         try ExerciseLibrarySeed.seed(into: store)
         let index = try index()
 
-        #expect(try store.all().count == 1085)
-        #expect(BodyRegion.allCases.map { index.count(in: $0) } == [95, 145, 151, 169, 392, 129, 4])
-        #expect(BodyRegion.allCases.reduce(0) { $0 + index.count(in: $1) } == 1085)
+        #expect(try store.all().count == 440)
+        #expect(BodyRegion.allCases.map { index.count(in: $0) } == [45, 54, 38, 88, 156, 55, 4])
+        #expect(BodyRegion.allCases.reduce(0) { $0 + index.count(in: $1) } == 440)
         let arms = index.muscles(in: .arms)
         #expect(arms.map(\.muscle) == ["Biceps", "Triceps", "Forearms"])
-        #expect(arms.map(\.count) == [57, 82, 30])
+        #expect(arms.map(\.count) == [37, 46, 5])
     }
 
     @Test func equipmentOptionsCoverBothListsByNameWithUnspecifiedLast() throws {

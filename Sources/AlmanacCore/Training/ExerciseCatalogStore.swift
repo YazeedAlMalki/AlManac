@@ -162,6 +162,13 @@ public struct ExerciseCatalogStore: @unchecked Sendable {
         """, [.text(sourceId), .text(exerciseId)]).first.flatMap(Self.entry(from:))
     }
 
+    /// Whether the table holds this exercise at all, deleted or not. What a seed
+    /// asks before adding one: a deleted row still takes its place in the unique key.
+    func holds(sourceId: String, exerciseId: String) throws -> Bool {
+        try db.query("SELECT 1 FROM exerciseCatalog WHERE sourceId = ? AND exerciseId = ?;",
+                     [.text(sourceId), .text(exerciseId)]).first != nil
+    }
+
     /// Live (non-deleted) exercises with the given prescription type.
     public func exercises(prescriptionType: String) throws -> [ExerciseCatalogEntry] {
         try db.query("""
@@ -172,6 +179,13 @@ public struct ExerciseCatalogStore: @unchecked Sendable {
     /// All live (non-deleted) exercises.
     public func all() throws -> [ExerciseCatalogEntry] {
         try db.query("SELECT * FROM exerciseCatalog WHERE deletedAt IS NULL ORDER BY name;")
+            .compactMap(Self.entry(from:))
+    }
+
+    /// The exercises no longer in the library. Never offered, but a log, template
+    /// or program can still hold one, and must be able to say its name.
+    public func hidden() throws -> [ExerciseCatalogEntry] {
+        try db.query("SELECT * FROM exerciseCatalog WHERE deletedAt IS NOT NULL ORDER BY name;")
             .compactMap(Self.entry(from:))
     }
 

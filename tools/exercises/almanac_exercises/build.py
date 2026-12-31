@@ -11,9 +11,10 @@ disagreement is logged for the owner to review. Nothing here picks a winner:
 the record shows its base row's values (workout-guide, else free-exercise-db,
 else wger), which is a fixed rule, not a judgement per conflict.
 
-Every shipped record needs a demonstration graphic. A merged record carries
-its base row's graphic. A record with no graphic in any member is held and
-listed in the log, not shipped.
+Every shipped record needs a demonstration graphic whose licence the owner
+allows (2026-12-31; `pictures.py`). free-exercise-db's photos have none, so a
+record based on one of its rows ships only with an approved drawing; the rest
+are hidden and listed in the log.
 """
 
 from __future__ import annotations
@@ -24,6 +25,8 @@ import subprocess
 import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
+
+from . import pictures
 
 FEDB_REPO = "https://github.com/yuhonas/free-exercise-db.git"
 FEDB_COMMIT = "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
@@ -37,7 +40,6 @@ WGER_FIXTURES = {
 REPO = Path(__file__).resolve().parents[3]
 RESOURCES = REPO / "Sources/AlmanacCore/Training/Resources"
 WORKOUT_GUIDE = RESOURCES / "workout-guide/manifest.json"
-GRAPHICS_DIR = "free-exercise-db"
 LIBRARY_JSON = RESOURCES / "exercise-library.json"
 MERGE_LOG = REPO / "docs/features/exercise-merge-log.md"
 
@@ -377,9 +379,13 @@ def conflicts(members: list[Row]) -> list[dict]:
     return out
 
 
-def build_library(guide: list[Row], fedb: list[Row], wger: list[Row]):
+def build_library(guide: list[Row], fedb: list[Row], wger: list[Row], approved: dict[str, dict]):
+    """`approved` is the drawing for each free-exercise-db row that has one
+    (`pictures.approved`). A record without one goes to `hidden`, not `records`.
+    The photo a row had still picks the base, so the ids people's logs point at
+    do not change."""
     groups, matches, kept_apart = cluster(guide + fedb + wger)
-    records, held = [], []
+    records, held, hidden = [], [], []
     for members in sorted(groups, key=lambda m: min(r.key for r in m)):
         base = base_row(members)
         if base is None:
@@ -395,27 +401,33 @@ def build_library(guide: list[Row], fedb: list[Row], wger: list[Row]):
             "conflicts": conflicts(members),
         }
         if base.source != "workout-guide":
+            if base.id not in approved:
+                hidden.append(record)
+                continue
             record["insert"] = {
                 "name": base.name, "category": base.muscle, "equipment": base.equipment,
                 "force": base.force, "secondaryMuscles": base.secondary,
                 "prescriptionType": prescription(base), "licenseGroup": base.licence_group,
                 "licenseAuthor": base.licence_author,
-                "graphicPath": f"{GRAPHICS_DIR}/{base.id}.jpg",
+                "graphicPath": approved[base.id]["path"],
             }
         records.append(record)
-    return records, matches, held, kept_apart
+    return records, matches, held, kept_apart, hidden
 
 
 # --- I/O -----------------------------------------------------------------------
 
 
 def fetch(lake: Path) -> None:
-    fedb = lake / "free-exercise-db"
-    if not fedb.exists():
-        subprocess.run(["git", "init", "-q", str(fedb)], check=True)
-        subprocess.run(["git", "-C", str(fedb), "fetch", "-q", "--depth", "1", FEDB_REPO,
-                        FEDB_COMMIT], check=True)
-        subprocess.run(["git", "-C", str(fedb), "checkout", "-q", "FETCH_HEAD"], check=True)
+    repos = {"free-exercise-db": (FEDB_REPO, FEDB_COMMIT),
+             **{name: (s["repo"], s["commit"]) for name, s in pictures.SOURCES.items()}}
+    for name, (repo, commit) in repos.items():
+        folder = lake / name
+        if folder.exists():
+            continue
+        subprocess.run(["git", "init", "-q", str(folder)], check=True)
+        subprocess.run(["git", "-C", str(folder), "fetch", "-q", "--depth", "1", repo, commit], check=True)
+        subprocess.run(["git", "-C", str(folder), "checkout", "-q", "FETCH_HEAD"], check=True)
     (lake / "wger").mkdir(parents=True, exist_ok=True)
     for name, path in WGER_FIXTURES.items():
         target = lake / "wger" / name
@@ -431,32 +443,7 @@ def load(lake: Path):
     return guide, fedb, wger
 
 
-def write_graphics(lake: Path, records: list[dict], fedb: list[Row]) -> None:
-    """free-exercise-db's first frame (the start position), scaled to 512 px wide
-    to keep the bundle small. The Unlicense permits the change; it is stated on
-    the Attributions page anyway."""
-    from PIL import Image  # build-time only
-
-    by_id = {r.id: r for r in fedb}
-    out = RESOURCES / GRAPHICS_DIR
-    out.mkdir(exist_ok=True)
-    wanted = set()
-    for rec in records:
-        if "insert" not in rec:
-            continue
-        row = by_id[rec["exerciseId"]]
-        target = out / f"{row.id}.jpg"
-        wanted.add(target.name)
-        with Image.open(lake / "free-exercise-db/exercises" / row.graphic) as im:
-            im = im.convert("RGB")
-            im.thumbnail((512, 512))
-            im.save(target, "JPEG", quality=75, optimize=True, progressive=True)
-    for stale in out.glob("*.jpg"):
-        if stale.name not in wanted:
-            stale.unlink()
-
-
-def write_log(records, matches, held, kept_apart, counts) -> None:
+def write_log(records, matches, held, kept_apart, hidden, counts) -> None:
     lines = [
         "# Exercise merge log",
         "",
@@ -507,13 +494,28 @@ def write_log(records, matches, held, kept_apart, counts) -> None:
               "(every exercise must have one). wger's own images are on wger.de, which this "
               "build does not read.", "", "| Members |", "|---|"]
     lines += ["| " + "<br>".join(f"`{r.key}` {r.name}" for r in m) + " |" for m in held]
+    reasons = {m["exerciseId"]: m for m in pictures.matches()}
+    lines += ["", "## Hidden: no allowed picture", "",
+              "free-exercise-db's photos have no licence the owner allows, and no drawing replaces these "
+              "(`tools/exercises/picture-matches.json` has every check). Migration 076 hides them on a phone "
+              "that already has them. Any of them can come back once it has an allowed picture.", "",
+              "| Exercise | Name | Why |", "|---|---|---|"]
+    for rec in hidden:
+        match = reasons.get(rec["exerciseId"])
+        name = next(s["fields"]["name"] for s in rec["sources"] if s["exerciseId"] == rec["exerciseId"])
+        why = f"{match['verdict']}: the drawing found is {match['reason']}" if match else "no drawing found"
+        lines.append(f"| `{rec['exerciseId']}` | {name} | {why} |")
     MERGE_LOG.write_text("\n".join(lines) + "\n")
 
 
 def build(lake: Path) -> dict:
     guide, fedb, wger = load(lake)
-    records, matches, held, kept_apart = build_library(guide, fedb, wger)
-    write_graphics(lake, records, fedb)
+    approved = pictures.approved(pictures.matches())
+    records, matches, held, kept_apart, hidden = build_library(guide, fedb, wger, approved)
+    unused = set(approved) - {r["exerciseId"] for r in records if "insert" in r}
+    if unused:
+        raise ValueError(f"BUILD FAILURE: approved pictures for exercises that do not ship: {sorted(unused)}")
+    picture_counts = pictures.write(lake, RESOURCES, approved, json.loads(WORKOUT_GUIDE.read_text()))
     LIBRARY_JSON.write_text(json.dumps({
         "freeExerciseDbCommit": FEDB_COMMIT, "wgerCommit": WGER_COMMIT, "records": records,
     }, indent=1, sort_keys=True, ensure_ascii=False) + "\n")
@@ -524,7 +526,9 @@ def build(lake: Path) -> dict:
         "records with more than one source": sum(len(r["sources"]) > 1 for r in records),
         "records with a conflict": sum(bool(r["conflicts"]) for r in records),
         "held (no graphic)": len(held),
+        "hidden (no allowed picture)": len(hidden),
         "workout-guide pairs kept apart": len(kept_apart),
+        **picture_counts,
     }
-    write_log(records, matches, held, kept_apart, counts)
+    write_log(records, matches, held, kept_apart, hidden, counts)
     return counts

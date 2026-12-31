@@ -100,7 +100,8 @@ public enum ExerciseLibrarySeed {
             var inserted = 0
             for record in records {
                 var row = try store.exercise(sourceId: record.sourceId, exerciseId: record.exerciseId)
-                if row == nil, let new = record.insert {
+                if row == nil, let new = record.insert,
+                   try !store.holds(sourceId: record.sourceId, exerciseId: record.exerciseId) {
                     let id = try store.insert(ExerciseCatalogDraft(
                         sourceId: record.sourceId, exerciseId: record.exerciseId, name: new.name,
                         category: new.category, equipment: new.equipment, force: new.force,
@@ -113,7 +114,7 @@ public enum ExerciseLibrarySeed {
                     inserted += 1
                     row = try store.exercise(id: id)
                 }
-                // A workout-guide row a person deleted stays deleted; its sources go with it.
+                // A deleted row stays deleted; its sources go with it.
                 guard let catalogId = row?.id else { continue }
                 for source in record.sources {
                     let fields = String(decoding: try encoder.encode(source.fields), as: UTF8.self)

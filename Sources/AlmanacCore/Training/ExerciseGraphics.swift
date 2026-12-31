@@ -4,9 +4,11 @@ import Foundation
 /// bundle. The files are copied, not processed, so the path is stable. A bare
 /// file name is workout-guide's (its rows were stored before there was a
 /// second source); any other source's path names its folder
-/// (`free-exercise-db/Air_Bike.jpg`).
+/// (`everkinetic/0284-tension.png`). All are white lines on a clear background.
 public enum ExerciseGraphics {
     public static let directory = "workout-guide"
+    /// Every folder pictures ship in.
+    public static let folders = [directory, "everkinetic", "open-exercise-art"]
 
     public static func url(named name: String) -> URL? {
         // The path comes from the database, which a restored backup can supply.

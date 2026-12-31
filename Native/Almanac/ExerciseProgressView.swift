@@ -81,6 +81,7 @@ struct ExerciseProgressView: View {
             Text(exercise.name)
                 .font(AlmanacTypography.font(.screenTitle))
                 .foregroundStyle(AlmanacPalette.textPrimary)
+            if exercise.isDeleted { HiddenExerciseNote() }
             Text("Every set recorded against this exercise, oldest first. Prescribed numbers are not shown — only what you did.")
                 .font(AlmanacTypography.font(.body))
                 .foregroundStyle(AlmanacPalette.textSecondary)
@@ -97,9 +98,12 @@ struct ExerciseProgressView: View {
                 Text("No history yet")
                     .font(AlmanacTypography.font(.sectionTitle))
                     .foregroundStyle(AlmanacPalette.textPrimary)
-                Text("Log this exercise and its load, reps and sets start charting here. Nothing is charted until you record something.")
-                    .font(AlmanacTypography.font(.body))
-                    .foregroundStyle(AlmanacPalette.textSecondary)
+                // One no longer in the library cannot be logged anew.
+                if !exercise.isDeleted {
+                    Text("Log this exercise and its load, reps and sets start charting here. Nothing is charted until you record something.")
+                        .font(AlmanacTypography.font(.body))
+                        .foregroundStyle(AlmanacPalette.textSecondary)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }

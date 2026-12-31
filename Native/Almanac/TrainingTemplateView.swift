@@ -181,6 +181,7 @@ private struct TemplateEditor: View {
                         Button { editingItem = item } label: {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(item.name).foregroundStyle(AlmanacPalette.textPrimary)
+                                if model.isHidden(item.draft.exerciseCatalogId) { HiddenExerciseNote() }
                                 Text(item.summary)
                                     .font(AlmanacTypography.font(.caption))
                                     .foregroundStyle(AlmanacPalette.textSecondary)
@@ -219,7 +220,7 @@ private struct TemplateEditor: View {
                                    onClose: { pickingExercise = false })
             }
             .sheet(item: $editingItem) { item in
-                TemplateItemEditor(item: item) { saved in
+                TemplateItemEditor(model: model, item: item) { saved in
                     if let index = items.firstIndex(where: { $0.id == saved.id }) {
                         items[index] = saved
                     } else {
@@ -293,7 +294,7 @@ private struct TemplateEditor: View {
 /// One exercise in the template editor's list, before it is saved.
 private struct TemplateItemRow: Identifiable, Hashable {
     let id = UUID()
-    let name: String
+    var name: String
     var draft: PrescribedWorkoutItemDraft
     /// True until it has been added to the list once, so the editor says
     /// "Add" rather than "Save".
@@ -322,10 +323,14 @@ private struct TemplateItemRow: Identifiable, Hashable {
 /// and a blank is stored as nothing, never as zero.
 @MainActor
 private struct TemplateItemEditor: View {
+    let model: TrainingModel
     let item: TemplateItemRow
     let onSave: (TemplateItemRow) -> Void
 
     @Environment(\.dismiss) private var dismiss
+    /// Chosen in place of one no longer in the library; nil keeps the item's.
+    @State private var replacement: ExerciseCatalogEntry?
+    @State private var choosingReplacement = false
     @State private var sets = ""
     @State private var reps = ""
     @State private var loadKg = ""
@@ -334,7 +339,7 @@ private struct TemplateItemEditor: View {
     @State private var rounds = ""
     @State private var error: String?
 
-    private var kind: PrescriptionKind? { PrescriptionKind(rawValue: item.draft.prescriptionType) }
+    private var kind: PrescriptionKind? { PrescriptionKind(rawValue: replacement?.prescriptionType ?? item.draft.prescriptionType) }
 
     var body: some View {
         NavigationStack {
@@ -365,9 +370,15 @@ private struct TemplateItemEditor: View {
                         }
                     }
                 } header: {
-                    Text(item.name)
+                    Text(replacement?.name ?? item.name)
                 } footer: {
                     Text("All optional. Leave a field blank and the session starts without that number.")
+                }
+                if replacement == nil, model.isHidden(item.draft.exerciseCatalogId) {
+                    Section {
+                        HiddenExerciseNote()
+                        ChooseAnotherExerciseButton { choosingReplacement = true }
+                    }
                 }
             }
             .almanacModuleSurface()
@@ -382,6 +393,11 @@ private struct TemplateItemEditor: View {
             }
             .editorError($error)
             .onAppear(perform: load)
+            .sheet(isPresented: $choosingReplacement) {
+                ExercisePickerView(model: model,
+                                   onSelect: take,
+                                   onClose: { choosingReplacement = false })
+            }
         }
     }
 
@@ -395,6 +411,18 @@ private struct TemplateItemEditor: View {
         durationSeconds = text(draft.prescribedDurationSeconds)
         distanceMeters = text(draft.prescribedDistanceMeters)
         rounds = text(draft.prescribedRounds)
+    }
+
+    /// Empties what the new exercise does not record, as `swapped(to:)` drops
+    /// it: a mistyped number in a field no longer shown would block the save.
+    private func take(_ exercise: ExerciseCatalogEntry) {
+        replacement = exercise
+        let kind = PrescriptionKind(rawValue: exercise.prescriptionType)
+        if kind?.recordsReps != true { sets = ""; reps = "" }
+        if kind?.recordsLoad != true { loadKg = "" }
+        if kind?.recordsDuration != true { durationSeconds = "" }
+        if kind?.recordsDistance != true { distanceMeters = "" }
+        if kind?.recordsRounds != true { rounds = "" }
     }
 
     private func save() {
@@ -413,6 +441,10 @@ private struct TemplateItemEditor: View {
             saved.draft.prescribedDistanceMeters = try NumberEntry.meters.number(
                 in: distanceMeters, named: String(localized: "Distance"))
             saved.draft.prescribedRounds = try whole(.rounds, rounds, String(localized: "Rounds"))
+            if let replacement {
+                saved.name = replacement.name
+                saved.draft = saved.draft.swapped(to: replacement)
+            }
             saved.isNew = false
             onSave(saved)
             dismiss()
