@@ -202,8 +202,10 @@ final class TrainingHistoryUITests: XCTestCase {
         let benchID = bench.identifier
 
         // Record what was actually done.
-        XCTAssertTrue(app.reveal(bench))
-        bench.tap()
+        // This row by its own id: `bench` is whichever planned one is first on
+        // screen, and scrolling can bring up one another run left.
+        XCTAssertTrue(app.reveal(app.buttons[benchID]))
+        app.buttons[benchID].tap()
         XCTAssertTrue(app.navigationBars["Bout"].waitForExistence(timeout: 5), "the bout did not open for editing")
         type("3", into: app.textFields["Sets"])
         type("6", into: app.textFields["Reps"])
