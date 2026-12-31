@@ -80,10 +80,13 @@ jobs:
         run: python3 -m unittest discover -s tests -t .
 
       # The exercise library and Open Food Facts builders. Synthetic rows only;
-      # neither needs its source data or a third-party package to test.
+      # neither needs its source data to test. The exercise one checks pictures,
+      # so it needs Pillow.
       - name: Exercise and Open Food Facts tool tests
         run: |
-          (cd tools/exercises && python3 -m unittest discover -s tests -t .)
+          python3 -m venv "$RUNNER_TEMP/exercises"
+          "$RUNNER_TEMP/exercises/bin/pip" install --quiet --require-hashes -r tools/exercises/requirements-ci.txt
+          (cd tools/exercises && "$RUNNER_TEMP/exercises/bin/python" -m unittest discover -s tests -t .)
           (cd tools/openfoodfacts && python3 -m unittest discover -s tests -t .)
 
       # The nutrition pipeline (tools/nutrition), native regional dishes included.
