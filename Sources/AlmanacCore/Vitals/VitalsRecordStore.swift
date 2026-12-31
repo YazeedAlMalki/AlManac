@@ -283,14 +283,15 @@ public struct VitalsRecordStore: @unchecked Sendable {
         """, [.text(metric.rawValue), .text(iso(since))]).first.flatMap(rowToRecord)
     }
 
-    /// Fetch vitals for a range of logical days by metric.
+    /// Fetch vitals for a range of logical days by metric. Excludes soft-deleted
+    /// (e.g. HealthKit-retracted) entries.
     public func records(metric: String, logicalDays: [String]) throws -> [VitalsRecord] {
         guard !logicalDays.isEmpty else { return [] }
         let placeholders = Array(repeating: "?", count: logicalDays.count).joined(separator: ",")
         let values: [SQLValue] = [.text(metric)] + logicalDays.map { SQLValue.text($0) }
         return try db.query("""
         SELECT id, metric, value, unit, timestamp, logicalDay, source, healthKitUUID, createdAt
-        FROM vitals_record WHERE metric = ? AND logicalDay IN (\(placeholders))
+        FROM vitals_record WHERE metric = ? AND logicalDay IN (\(placeholders)) AND deletedAt IS NULL
         ORDER BY timestamp;
         """, values).compactMap(rowToRecord)
     }
@@ -303,7 +304,8 @@ public struct VitalsRecordStore: @unchecked Sendable {
         guard !logicalDays.isEmpty else { return [] }
         let placeholders = Array(repeating: "?", count: logicalDays.count).joined(separator: ",")
         return try db.query("""
-        SELECT logicalDay, value FROM vitals_record WHERE metric = ? AND logicalDay IN (\(placeholders))
+        SELECT logicalDay, value FROM vitals_record
+        WHERE metric = ? AND logicalDay IN (\(placeholders)) AND deletedAt IS NULL
         ORDER BY timestamp;
         """, [.text(metric)] + logicalDays.map { SQLValue.text($0) }).compactMap { row in
             guard let day = row.string("logicalDay"), let value = row.double("value") else { return nil }
