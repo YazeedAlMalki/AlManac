@@ -220,7 +220,10 @@ public struct ProgramDayExercisePoolStore: @unchecked Sendable {
     /// rule and place in the cycle stay, which deleting and adding would lose.
     @discardableResult
     public func setExercise(id: Int64, exerciseCatalogId: Int64) throws -> Bool {
-        false
+        try db.run("""
+        UPDATE programDayExercisePool SET exerciseCatalogId = ?, updatedAt = ?
+        WHERE id = ? AND deletedAt IS NULL;
+        """, [.integer(exerciseCatalogId), .text(nowText), .integer(id)]) > 0
     }
 
     /// Moves an item within the cycle and/or to another slot.

@@ -22,7 +22,7 @@ struct ExercisePictureTests {
     @Test("Every shipped picture has its own licence record, and the licence is allowed")
     func everyPictureIsLicensed() throws {
         let files = try shippedFiles()
-        #expect(files.count == 438)
+        #expect(files.count == 440)
         try ExercisePictureAudit.assertShippable(files: files.keys.sorted())
     }
 

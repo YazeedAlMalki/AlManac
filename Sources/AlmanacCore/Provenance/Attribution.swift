@@ -54,7 +54,7 @@ extension AttributionCatalog {
         ("Nutrition data", ["usda", "ciqual", "cofid"]),
         ("Packaged products", ["off"]),
         ("Recipes", ["wikibooks-cookbook"]),
-        ("Exercises", ["workout-guide", "everkinetic", "free-exercise-db", "wger"]),
+        ("Exercises", ["workout-guide", "everkinetic", "open-exercise-art", "free-exercise-db", "wger"]),
     ]
 
     public static var sections: [AttributionSection] {
@@ -157,7 +157,7 @@ public enum AttributionCatalog {
     /// Sources the build ships. Append-only; adding an id here without a
     /// matching `entries` row fails `AttributionAudit`.
     public static let bundledSourceIds: [String] = [
-        "workout-guide", "everkinetic", "free-exercise-db", "wger", "usda", "ciqual", "cofid",
+        "workout-guide", "everkinetic", "open-exercise-art", "free-exercise-db", "wger", "usda", "ciqual", "cofid",
         "bristol-stool-form-scale", "loinc", "wikibooks-cookbook", "off",
         "makehuman", "ansur-ii"
     ]
@@ -168,38 +168,52 @@ public enum AttributionCatalog {
             title: "workout-guide exercise illustrations and exercise list",
             author: "Bryl Lim",
             sourceURL: "https://github.com/bryllim/workout-guide",
-            licenses: [ccBySa40]
+            licenses: [ccBySa40],
+            isModified: true,
+            modificationNote: "The 302 illustrations are compressed to 16 levels of transparency. "
+                + "The compressed files are released under CC BY-SA 4.0."
         ),
         Attribution(
             sourceId: "everkinetic",
             title: "Everkinetic exercise illustrations",
-            author: "Everkinetic",
+            author: "Greg Priday (Everkinetic)",
             sourceURL: "https://github.com/everkinetic/data",
             licenses: [ccBySa40],
-            // 76 of workout-guide's frames are derived from Everkinetic art, and
-            // the derivation is a modification CC BY-SA requires us to state and
-            // to release under the same licence. Almanac bundles the derived
-            // PNGs without further change; the modification was made upstream
-            // and its description is carried per frame in the bundled manifest.
+            // Two uses: drawings taken straight from Everkinetic, and
+            // workout-guide's frames derived from its art. CC BY-SA requires both
+            // changes to be stated; the frames' upstream change is also carried
+            // per frame in workout-guide's bundled manifest.
             isModified: true,
-            modificationNote: "76 of the 302 bundled illustrations are derived from these: "
+            modificationNote: "Illustrations taken from here are scaled to fit 512 × 512 pixels, their "
+                + "white background removed, their lines recoloured from black to white, and compressed. "
+                + "76 of workout-guide's 302 illustrations are also derived from these: "
                 + "rasterized on a transparent 512 × 512 canvas, recoloured for monochrome "
-                + "display, and vector-traced by workout-guide. Those 76 files are released by "
-                + "workout-guide under CC BY-SA 4.0 and are shipped here unmodified."
+                + "display, and vector-traced by workout-guide, then compressed for this app. "
+                + "All the changed files are released under CC BY-SA 4.0."
+        ),
+        Attribution(
+            sourceId: "open-exercise-art",
+            title: "Open Exercise Art illustrations",
+            author: "Alex Mollard (Open Exercise Art)",
+            sourceURL: "https://github.com/AlexMollard/Open-Exercise-Art",
+            licenses: [ccBySa40],
+            isModified: true,
+            modificationNote: "Illustrations are scaled to fit 512 × 512 pixels and compressed to 16 levels "
+                + "of transparency. The changed files are released under CC BY-SA 4.0.",
+            sourceNotice: "The illustrations were made with AI and reviewed by their author."
         ),
         // The exercise library's two further sources (owner, 2026-10-19;
-        // `ExerciseLibrarySeed`). free-exercise-db's publisher does not say
-        // where its photos come from; the owner accepted that risk, and
-        // re-confirmed keeping them on 2026-10-22 after the security audit
-        // (P0-1; CONTEXT.md, "Exercise photos").
+        // `ExerciseLibrarySeed`). Data only: free-exercise-db's photos left the
+        // app on 2026-12-31, because their first publisher has said since August
+        // 2020 that they were taken from the internet (`docs/exercise-sources.md`).
         Attribution(
             sourceId: "free-exercise-db",
-            title: "Free Exercise DB exercises and photos",
+            title: "Free Exercise DB exercise data",
             author: "yuhonas (free-exercise-db), from wrkout/exercises.json",
             sourceURL: "https://github.com/yuhonas/free-exercise-db",
             licenses: [unlicense],
             isModified: true,
-            modificationNote: "Each exercise's first photo is shipped, scaled to 512 pixels wide. "
+            modificationNote: "Exercise names, muscles and equipment only; no photos or instructions. "
                 + "Exercises that are the same as another source's are merged into one record."
         ),
         // wger licenses each exercise separately; the authors are listed per
@@ -214,7 +228,7 @@ public enum AttributionCatalog {
             isModified: true,
             modificationNote: "Exercise names, muscles and equipment are matched against the other "
                 + "exercise sources and kept, tagged with wger, on the merged record. Exercises with "
-                + "no photo from another source are not included."
+                + "no illustration from another source are not included."
         ),
         Attribution(
             sourceId: "usda",

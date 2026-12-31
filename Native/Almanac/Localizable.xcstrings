@@ -15790,6 +15790,26 @@
           }
         }
       }
+    },
+    "No longer in the library": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يعد في المكتبة"
+          }
+        }
+      }
+    },
+    "Choose another exercise": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر تمرينًا آخر"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

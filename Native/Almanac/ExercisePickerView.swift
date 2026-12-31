@@ -389,3 +389,22 @@ private enum ExerciseGraphicCache {
         return image
     }
 }
+
+/// Said wherever a template, a program or a page still holds an exercise that has
+/// left the library: its name stays, and this is why no list offers it.
+struct HiddenExerciseNote: View {
+    var body: some View {
+        Text("No longer in the library")
+            .font(AlmanacTypography.font(.caption))
+            .foregroundStyle(AlmanacPalette.textSecondary)
+    }
+}
+
+struct ChooseAnotherExerciseButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button("Choose another exercise", action: action)
+            .accessibilityIdentifier("choose-another-exercise")
+    }
+}

@@ -630,7 +630,7 @@ struct ProgramSessionView: View {
     }
 
     private func name(_ item: PoolItemEntry) -> String {
-        model.exerciseName(for: item.exerciseCatalogId, in: trainingModel.exercises)
+        trainingModel.exerciseName(for: item.exerciseCatalogId)
     }
 
     private func prescribedText(_ slot: SessionSlot) -> String {

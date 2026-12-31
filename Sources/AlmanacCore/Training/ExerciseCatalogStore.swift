@@ -185,7 +185,8 @@ public struct ExerciseCatalogStore: @unchecked Sendable {
     /// The exercises no longer in the library. Never offered, but a log, template
     /// or program can still hold one, and must be able to say its name.
     public func hidden() throws -> [ExerciseCatalogEntry] {
-        []
+        try db.query("SELECT * FROM exerciseCatalog WHERE deletedAt IS NOT NULL ORDER BY name;")
+            .compactMap(Self.entry(from:))
     }
 
     // MARK: - Muscle grouping

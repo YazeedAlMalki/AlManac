@@ -226,9 +226,9 @@ struct ExerciseBrowseTests {
         try ExerciseLibrarySeed.seed(into: store)
         let index = try index()
 
-        #expect(try store.all().count == 438)
-        #expect(BodyRegion.allCases.map { index.count(in: $0) } == [45, 53, 38, 88, 155, 55, 4])
-        #expect(BodyRegion.allCases.reduce(0) { $0 + index.count(in: $1) } == 438)
+        #expect(try store.all().count == 440)
+        #expect(BodyRegion.allCases.map { index.count(in: $0) } == [45, 54, 38, 88, 156, 55, 4])
+        #expect(BodyRegion.allCases.reduce(0) { $0 + index.count(in: $1) } == 440)
         let arms = index.muscles(in: .arms)
         #expect(arms.map(\.muscle) == ["Biceps", "Triceps", "Forearms"])
         #expect(arms.map(\.count) == [37, 46, 5])

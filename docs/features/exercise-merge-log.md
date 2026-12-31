@@ -10,15 +10,15 @@ Rule (owner, 2026-10-19): one record per real exercise. Rows are matched on the 
 | workout-guide rows | 302 |
 | free-exercise-db rows | 876 |
 | wger rows | 872 |
-| new records shipped | 136 |
+| new records shipped | 138 |
 | merges into workout-guide rows | 132 |
-| records with more than one source | 151 |
-| records with a conflict | 29 |
+| records with more than one source | 152 |
+| records with a conflict | 30 |
 | held (no graphic) | 679 |
-| hidden (no allowed picture) | 647 |
+| hidden (no allowed picture) | 645 |
 | workout-guide pairs kept apart | 0 |
-| pictures shipped | 438 |
-| picture bytes | 4746955 |
+| pictures shipped | 440 |
+| picture bytes | 4767856 |
 | largest picture bytes | 20517 |
 
 ## Conflicts
@@ -46,6 +46,7 @@ Both values are kept. The record shows its base row's value until the owner says
 | `workout-guide:exercise-split-squat` | primaryMuscle | Hamstrings (free-exercise-db:Split_Squats); Quads (workout-guide:exercise-split-squat) |
 | `workout-guide:exercise-sumo-deadlift` | primaryMuscle | Hamstrings (free-exercise-db:Sumo_Deadlift); Posterior Chain (workout-guide:exercise-sumo-deadlift); Quads (wger:630) |
 | `workout-guide:exercise-superman` | primaryMuscle | Glutes (wger:636); Lower Back (workout-guide:exercise-superman, free-exercise-db:Superman) |
+| `free-exercise-db:T-Bar_Row_with_Handle` | primaryMuscle | Lats (wger:919); Upper Back (free-exercise-db:T-Bar_Row_with_Handle) |
 | `workout-guide:exercise-trap-bar-deadlift` | primaryMuscle | Posterior Chain (workout-guide:exercise-trap-bar-deadlift); Quads (free-exercise-db:Trap_Bar_Deadlift) |
 | `workout-guide:exercise-worlds-greatest-stretch` | primaryMuscle | Hamstrings (free-exercise-db:Worlds_Greatest_Stretch); Mobility (workout-guide:exercise-worlds-greatest-stretch) |
 | `workout-guide:exercise-reverse-snow-angel` | primaryMuscle | Traps (wger:1215); Upper Back (workout-guide:exercise-reverse-snow-angel) |
@@ -158,6 +159,7 @@ Both values are kept. The record shows its base row's value until the owner says
 | `workout-guide:exercise-straight-arm-pulldown` | `free-exercise-db:Straight-Arm_Pulldown` Straight-Arm Pulldown<br>`wger:1726` Straight-Arm Pulldown (Cable)<br>`workout-guide:exercise-straight-arm-pulldown` Straight-Arm Pulldown | same 1.0: `workout-guide:exercise-straight-arm-pulldown` ~ `free-exercise-db:Straight-Arm_Pulldown`<br>same 1.0: `workout-guide:exercise-straight-arm-pulldown` ~ `wger:1726` |
 | `workout-guide:exercise-sumo-deadlift` | `free-exercise-db:Sumo_Deadlift` Sumo Deadlift<br>`wger:630` Sumo Deadlift<br>`workout-guide:exercise-sumo-deadlift` Sumo Deadlift | same 1.0: `workout-guide:exercise-sumo-deadlift` ~ `free-exercise-db:Sumo_Deadlift`<br>same 1.0: `workout-guide:exercise-sumo-deadlift` ~ `wger:630` |
 | `workout-guide:exercise-superman` | `free-exercise-db:Superman` Superman<br>`wger:636` Superman<br>`workout-guide:exercise-superman` Superman | same 1.0: `workout-guide:exercise-superman` ~ `free-exercise-db:Superman`<br>same 1.0: `workout-guide:exercise-superman` ~ `wger:636` |
+| `free-exercise-db:T-Bar_Row_with_Handle` | `free-exercise-db:T-Bar_Row_with_Handle` T-Bar Row with Handle<br>`wger:919` T-Bar row | unsure 0.75: `free-exercise-db:T-Bar_Row_with_Handle` ~ `wger:919` |
 | `workout-guide:exercise-trap-bar-deadlift` | `free-exercise-db:Trap_Bar_Deadlift` Trap Bar Deadlift<br>`workout-guide:exercise-trap-bar-deadlift` Trap Bar Deadlift | same 1.0: `workout-guide:exercise-trap-bar-deadlift` ~ `free-exercise-db:Trap_Bar_Deadlift` |
 | `workout-guide:exercise-tricep-kickback` | `free-exercise-db:Tricep_Dumbbell_Kickback` Tricep Dumbbell Kickback<br>`wger:655` Tricep Dumbbell Kickback<br>`workout-guide:exercise-tricep-kickback` Tricep Kickback | same 1.0: `workout-guide:exercise-tricep-kickback` ~ `free-exercise-db:Tricep_Dumbbell_Kickback`<br>same 1.0: `workout-guide:exercise-tricep-kickback` ~ `wger:655` |
 | `workout-guide:exercise-tricep-pushdown` | `free-exercise-db:Triceps_Pushdown` Triceps Pushdown<br>`wger:1185` Triceps Pushdown<br>`wger:805` Tricep Pushdown on Cable<br>`workout-guide:exercise-tricep-pushdown` Tricep Pushdown | same 1.0: `workout-guide:exercise-tricep-pushdown` ~ `free-exercise-db:Triceps_Pushdown`<br>same 1.0: `workout-guide:exercise-tricep-pushdown` ~ `wger:1185`<br>same 1.0: `workout-guide:exercise-tricep-pushdown` ~ `wger:805` |
@@ -1102,7 +1104,6 @@ free-exercise-db's photos have no licence the owner allows, and no drawing repla
 | `Floor_Glute-Ham_Raise` | Floor Glute-Ham Raise | no drawing found |
 | `Floor_Press` | Floor Press | no drawing found |
 | `Floor_Press_with_Chains` | Floor Press with Chains | no drawing found |
-| `Flutter_Kicks` | Flutter Kicks | unsure: the drawing found is face down on the floor, not on a bench |
 | `Foot-SMR` | Foot-SMR | no drawing found |
 | `Forward_Drag_with_Press` | Forward Drag with Press | no drawing found |
 | `Frankenstein_Squat` | Frankenstein Squat | no drawing found |
@@ -1521,7 +1522,6 @@ free-exercise-db's photos have no licence the owner allows, and no drawing repla
 | `Suspended_Row` | Suspended Row | no drawing found |
 | `Suspended_Split_Squat` | Suspended Split Squat | no drawing found |
 | `Svend_Press` | Svend Press | no drawing found |
-| `T-Bar_Row_with_Handle` | T-Bar Row with Handle | unsure: the drawing found is a T-bar row machine, not a bar in a corner with a handle |
 | `The_Straddle` | The Straddle | no drawing found |
 | `Tire_Flip` | Tire Flip | no drawing found |
 | `Toe_Touchers` | Toe Touchers | no drawing found |

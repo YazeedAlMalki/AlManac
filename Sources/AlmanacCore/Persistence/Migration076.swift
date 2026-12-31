@@ -4,7 +4,7 @@ import Foundation
 ///
 /// Their first publisher has said since August 2020 that they were taken from
 /// the internet, so none carries a licence the owner allows (2026-12-31). The
-/// 136 exercises with an approved drawing take it. The other 647 are hidden,
+/// 138 exercises with an approved drawing take it. The other 645 are hidden,
 /// because every visible exercise must have a picture and the app does not open
 /// otherwise (`ExerciseGraphicAudit`).
 ///
@@ -46,8 +46,8 @@ public enum Migration076_ExercisePictures: Migration {
         Air_Bike|everkinetic/0284-tension.png
         Ankle_Circles|everkinetic/0270-tension.png
         Band_Pull_Apart|open-exercise-art/band-pull-apart.png
-        Barbell_Ab_Rollout|everkinetic/0285-tension.png
         Barbell_Ab_Rollout_-_On_Knees|everkinetic/0286-tension.png
+        Barbell_Ab_Rollout|everkinetic/0285-tension.png
         Barbell_Curls_Lying_Against_An_Incline|everkinetic/0215-tension.png
         Barbell_Hack_Squat|everkinetic/0125-tension.png
         Barbell_Lunge|everkinetic/0114-tension.png
@@ -90,20 +90,21 @@ public enum Migration076_ExercisePictures: Migration {
         Dumbbell_Rear_Lunge|everkinetic/0129-tension.png
         Dumbbell_Seated_One-Leg_Calf_Raise|everkinetic/0276-tension.png
         Dumbbell_Shoulder_Press|open-exercise-art/dumbbell-shoulder-press.png
-        Dumbbell_Squat|open-exercise-art/dumbbell-squat.png
         Dumbbell_Squat_To_A_Bench|open-exercise-art/dumbbell-squat-to-bench.png
+        Dumbbell_Squat|open-exercise-art/dumbbell-squat.png
         EZ-Bar_Curl|open-exercise-art/ez-bar-curl.png
         Exercise_Ball_Pull-In|everkinetic/0296-tension.png
         Face_Pull|open-exercise-art/face-pull.png
         Flat_Bench_Cable_Flyes|everkinetic/0057-tension.png
         Flexor_Incline_Dumbbell_Curls|everkinetic/0228-tension.png
+        Flutter_Kicks|everkinetic/0116-tension.png
         Front_Barbell_Squat_To_A_Bench|everkinetic/0139-tension.png
         Front_Raise_And_Pullover|everkinetic/0058-tension.png
         Hammer_Grip_Incline_DB_Bench_Press|everkinetic/0059-tension.png
         High_Cable_Curls|everkinetic/0229-tension.png
         Incline_Barbell_Triceps_Extension|everkinetic/0174-tension.png
-        Incline_Dumbbell_Flyes|open-exercise-art/incline-dumbbell-fly.png
         Incline_Dumbbell_Flyes_-_With_A_Twist|open-exercise-art/incline-dumbbell-fly-with-twist.png
+        Incline_Dumbbell_Flyes|open-exercise-art/incline-dumbbell-fly.png
         Incline_Inner_Biceps_Curl|everkinetic/0231-tension.png
         Iron_Cross|everkinetic/0140-tension.png
         JM_Press|everkinetic/0175-tension.png
@@ -164,6 +165,7 @@ public enum Migration076_ExercisePictures: Migration {
         Standing_Overhead_Barbell_Triceps_Extension|everkinetic/0201-tension.png
         Standing_Towel_Triceps_Extension|everkinetic/0202-tension.png
         Straight-Arm_Dumbbell_Pullover|everkinetic/0079-tension.png
+        T-Bar_Row_with_Handle|everkinetic/0029-tension.png
         Tate_Press|everkinetic/0203-tension.png
         Thigh_Abductor|everkinetic/0156-tension.png
         Thigh_Adductor|everkinetic/0157-tension.png

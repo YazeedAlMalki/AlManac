@@ -992,6 +992,33 @@ final class TrainingProgramUITests: XCTestCase {
 
     /// Creates a program with `name` when the picker is empty, and does nothing
     /// when programs already exist (there is then already a program to use).
+    /// A program day still names an exercise no longer in the library, and can
+    /// take another in its place.
+    func testAHiddenExerciseInAProgramCanBeSwapped() {
+        XCTAssertTrue(app.seedHiddenExercise("plant"), "the app refused to open with a hidden exercise")
+        defer { app.seedHiddenExercise("clear") }
+        openPrograms()
+        openDay(named: "Hidden test day")
+        let name = app.staticTexts["Hidden test exercise"]
+        XCTAssertTrue(app.reveal(name), "the day does not name the exercise")
+        XCTAssertTrue(app.staticTexts["No longer in the library"].exists, "the day does not say the exercise has gone")
+        app.waitUntilSettled(name)
+        name.tap()
+        let choose = app.buttons["choose-another-exercise"]
+        XCTAssertTrue(choose.waitForExistence(timeout: 5), "there is no way to swap the exercise")
+        choose.tap()
+        XCTAssertTrue(app.navigationBars["Choose Exercise"].waitForExistence(timeout: 5), "the picker did not open")
+        app.narrowCatalog(to: 1)
+        let row = app.buttons["exercise-row-1"]
+        XCTAssertTrue(app.reveal(row), "exercise 1 is missing from the picker")
+        row.tap()
+        XCTAssertTrue(app.waitUntil(timeout: 5) { !choose.exists }, "the swap was not taken")
+        app.buttons["save-pool-item"].tap()
+        XCTAssertTrue(app.staticTexts["Bench Press"].waitForExistence(timeout: 5), "the day does not show the new exercise")
+        XCTAssertFalse(name.exists, "the old exercise is still in the day")
+        XCTAssertFalse(app.staticTexts["No longer in the library"].exists)
+    }
+
     private func createProgramIfNeeded(named name: String) {
         guard app.buttons["add-program"].exists else { return }
         app.buttons["add-program"].tap()

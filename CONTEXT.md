@@ -1049,6 +1049,10 @@ so a test that passed only on its retry is still listed.
 exercise source and wger the secondary; "use Free Exercise DB (I accept the
 risk)" — the risk being that its publisher does not say where its photos and
 text come from (`docs/exercise-sources.md`, "Licence check, 2026-10-19").
+*Corrected 2026-12-31:* the photos' first publisher does say it, in wrkout's
+`CONTRIBUTING.md` since 22 August 2020: they were taken from the internet. The owner
+withdrew the acceptance for the photos, and they are gone; the exercise data stays
+(see "Exercise pictures", 2026-12-31).
 **Confirmed:** one record per real exercise across sources, every source's
 attribution kept, conflicts kept with both values and logged.
 
@@ -1918,13 +1922,14 @@ internet. The owner approved the sources (Everkinetic, then Open Exercise Art), 
 compression and hiding every exercise left without a picture. The rest below are
 choices made while building it, **not confirmed.**
 
-- **136 of the 164 proposed drawings passed the check by eye**, 22 failed and 6 are
-  doubtful. A drawing fails when it shows other equipment, another position or another
-  movement than the exercise says, even if the name matches: a dumbbell in a
-  kettlebell goblet squat, no band in a banded curl. The doubtful ones are hidden until
-  the owner decides, because a wrong picture is worse than none. *Overrule by:* the
-  verdict in `tools/exercises/picture-matches.json`, then a build; once Migration 076
-  has shipped, also a new migration for phones that already have it.
+- **138 of the 164 proposed drawings are used**, 136 passed by eye and 2 the owner
+  accepted (2026-12-31): T-Bar Row with Handle, shown on a machine, and Flutter Kicks,
+  shown on the floor. 22 failed, and the owner kept 4 doubtful ones hidden: Spider Curl,
+  Inchworm, Lying Cable Curl and Muscle Up. A drawing fails when it shows other
+  equipment, another position or another movement than the exercise says, even if the name
+  matches: a dumbbell in a kettlebell goblet squat, no band in a banded curl. *Overrule
+  by:* the verdict in `tools/exercises/picture-matches.json`, then a build; once Migration
+  076 has shipped, also a new migration for phones that already have it.
 - **Everkinetic's "tension" frame is used**, as the match list says, though a few are cut
   off at the knee. *Overrule by:* the `file` in `picture-matches.json`.
 - **A picture's licence is recorded apart from the exercise's**, one record per file in
@@ -1948,3 +1953,15 @@ choices made while building it, **not confirmed.**
 - **A backup made before this version cannot be restored into it**, as with every
   migration: a restore needs the same database version (`BackupBundle`). Unchanged here,
   and pinned by a test. *Overrule by:* migrating a backup while restoring it.
+- **An exercise that has left the library keeps its name** in logs, templates and
+  programs. Templates and programs say "No longer in the library" and offer "Choose
+  another exercise"; a log only shows the name, because what was done does not change.
+  Only a hidden exercise can be swapped. A swap keeps the numbers the new exercise also
+  records and drops the rest, and in a program keeps the place and the progression rule.
+  *Overrule by:* `PrescribedWorkoutItemDraft.swapped`, `setExercise`.
+- **Its page opens from the bout.** Nothing led from a log to an exercise's page, and a
+  hidden one is in no list, so the bout's form now has a row for the exercise, for every
+  exercise. *Overrule by:* the first section of `BoutActualsEditor`.
+- **A planted hidden exercise for screen tests** (`-AlmanacSeedHiddenExercise`), debug
+  builds only, like the other seeds: a new simulator has none. *Overrule by:*
+  `HiddenExerciseSeedPlan`.

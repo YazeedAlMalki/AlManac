@@ -119,7 +119,7 @@ struct TrainingDashboardView: View {
             TemplateChooser(model: model) { template in chosenTemplate = template }
         }
         .sheet(item: $editingBout) { bout in
-            BoutActualsEditor(db: model.database, bout: bout) { model.refresh() }
+            BoutActualsEditor(db: model.database, model: model, bout: bout) { model.refresh() }
         }
         .confirmationDialog(
             pendingTemplate.map { Text("Add \($0.template.name)'s exercises after the \($0.loggedCount) already logged today?") }

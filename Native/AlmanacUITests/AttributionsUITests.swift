@@ -53,6 +53,9 @@ final class AttributionsUITests: XCTestCase {
         let modified = app.staticTexts.containing(
             NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@", "Modified:", "vector-traced")).firstMatch
         XCTAssertTrue(app.reveal(modified), "a derived image must be marked as modified and say what changed")
+
+        // The second source of drawings added on 2026-12-31.
+        XCTAssertTrue(app.reveal(app.staticTexts["Open Exercise Art illustrations"]))
     }
 
     /// The per-author list — the requirement's "alternatively" clause for

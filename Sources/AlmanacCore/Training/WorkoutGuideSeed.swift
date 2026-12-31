@@ -12,7 +12,7 @@ import Foundation
 /// Measured against the sources in `docs/exercise-sources.md`, a name-matched
 /// graphic could not satisfy it: "Pause Bench", "Thruster" and "Glute-Ham
 /// Raise" have no clean-licensed illustration in any source (only
-/// free-exercise-db, whose photo provenance is unverified), and several
+/// free-exercise-db, whose photos may not ship), and several
 /// others only match the *wrong* movement — "Wall Squat" against
 /// workout-guide's "Squat". workout-guide's own catalogue sidesteps the
 /// problem: the frames were drawn for these exercises, so the graphic is
@@ -23,7 +23,8 @@ import Foundation
 /// **Licensing.** Every frame is CC BY-SA 4.0 by Bryl Lim, and 76 of the 906
 /// frames are vector-traced from Everkinetic art (recorded per frame in
 /// `upstreamChanges`, and credited on the Attributions page). Almanac ships
-/// the PNGs unmodified.
+/// the PNGs compressed (`tools/exercises`, 2026-12-31), a change the
+/// Attributions page states.
 public enum WorkoutGuideSeed {
     public static let sourceId = "workout-guide"
 

@@ -45,12 +45,12 @@ struct Migration076Tests {
         try LaunchContent.load(into: db)
     }
 
-    @Test("A phone holding all 1,085 exercises still opens, and shows 438")
+    @Test("A phone holding all 1,085 exercises still opens, and shows 440")
     func upgradeOpens() throws {
         let db = try upgraded()
-        #expect(try ExerciseCatalogStore(db: db).all().count == 438)
+        #expect(try ExerciseCatalogStore(db: db).all().count == 440)
         #expect(throws: Never.self) { try open(db) }
-        #expect(try ExerciseCatalogStore(db: db).all().count == 438)
+        #expect(try ExerciseCatalogStore(db: db).all().count == 440)
     }
 
     @Test("An upgraded phone shows the same exercises and pictures as a new one")
@@ -62,7 +62,7 @@ struct Migration076Tests {
                 .map { ("\($0.sourceId):\($0.exerciseId)", $0.graphicPath ?? "none") })
         }
         let new = try shown(fresh)
-        #expect(new.count == 438)
+        #expect(new.count == 440)
         #expect(try shown(upgraded()) == new)
     }
 
@@ -123,7 +123,7 @@ struct Migration076Tests {
         SELECT deletedAt FROM exerciseCatalog WHERE exerciseId IN ('Preacher_Curl', 'Band_Good_Morning');
         """).compactMap { $0.string("deletedAt") }
         #expect(dates == ["2026-11-01T00:00:00Z", "2026-11-01T00:00:00Z"])
-        #expect(try ExerciseCatalogStore(db: db).all().count == 437)
+        #expect(try ExerciseCatalogStore(db: db).all().count == 439)
     }
 
     /// The app restores only a backup of its own version. This migration is a new
@@ -149,6 +149,6 @@ struct Migration076Tests {
         }
         #expect(try target.query(session).compactMap { $0.string("notes") } == ["live"])
         try open(target)
-        #expect(try ExerciseCatalogStore(db: target).all().count == 438)
+        #expect(try ExerciseCatalogStore(db: target).all().count == 440)
     }
 }

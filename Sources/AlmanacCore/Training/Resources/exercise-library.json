@@ -3539,6 +3539,41 @@
    ]
   },
   {
+   "conflicts": [],
+   "exerciseId": "Flutter_Kicks",
+   "insert": {
+    "category": "Glutes",
+    "equipment": "Bodyweight",
+    "force": "pull",
+    "graphicPath": "everkinetic/0116-tension.png",
+    "licenseAuthor": null,
+    "licenseGroup": "unlicense",
+    "name": "Flutter Kicks",
+    "prescriptionType": "reps_bodyweight",
+    "secondaryMuscles": [
+     "Hamstrings"
+    ]
+   },
+   "sourceId": "free-exercise-db",
+   "sources": [
+    {
+     "exerciseId": "Flutter_Kicks",
+     "fields": {
+      "equipment": "Bodyweight",
+      "force": "pull",
+      "name": "Flutter Kicks",
+      "primaryMuscle": "Glutes",
+      "secondaryMuscles": [
+       "Hamstrings"
+      ]
+     },
+     "licenseAuthor": null,
+     "licenseGroup": "unlicense",
+     "sourceId": "free-exercise-db"
+    }
+   ]
+  },
+  {
    "conflicts": [
     {
      "field": "primaryMuscle",
@@ -8205,6 +8240,72 @@
      "licenseAuthor": "Bryl Lim",
      "licenseGroup": "cc_by_sa_4",
      "sourceId": "workout-guide"
+    }
+   ]
+  },
+  {
+   "conflicts": [
+    {
+     "field": "primaryMuscle",
+     "values": [
+      {
+       "sources": [
+        "wger:919"
+       ],
+       "value": "Lats"
+      },
+      {
+       "sources": [
+        "free-exercise-db:T-Bar_Row_with_Handle"
+       ],
+       "value": "Upper Back"
+      }
+     ]
+    }
+   ],
+   "exerciseId": "T-Bar_Row_with_Handle",
+   "insert": {
+    "category": "Upper Back",
+    "equipment": "Barbell",
+    "force": "pull",
+    "graphicPath": "everkinetic/0029-tension.png",
+    "licenseAuthor": null,
+    "licenseGroup": "unlicense",
+    "name": "T-Bar Row with Handle",
+    "prescriptionType": "reps_load",
+    "secondaryMuscles": [
+     "Biceps",
+     "Lats"
+    ]
+   },
+   "sourceId": "free-exercise-db",
+   "sources": [
+    {
+     "exerciseId": "T-Bar_Row_with_Handle",
+     "fields": {
+      "equipment": "Barbell",
+      "force": "pull",
+      "name": "T-Bar Row with Handle",
+      "primaryMuscle": "Upper Back",
+      "secondaryMuscles": [
+       "Biceps",
+       "Lats"
+      ]
+     },
+     "licenseAuthor": null,
+     "licenseGroup": "unlicense",
+     "sourceId": "free-exercise-db"
+    },
+    {
+     "exerciseId": "919",
+     "fields": {
+      "equipment": "Barbell",
+      "name": "T-Bar row",
+      "primaryMuscle": "Lats"
+     },
+     "licenseAuthor": "novadani",
+     "licenseGroup": "cc_by_sa_4",
+     "sourceId": "wger"
     }
    ]
   },

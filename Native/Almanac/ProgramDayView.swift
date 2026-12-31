@@ -73,7 +73,7 @@ struct ProgramDayView: View {
                                onClose: { addingExercise = false })
         }
         .sheet(item: $editing) { target in
-            PoolItemEditor(model: model, catalog: trainingModel.exercises, target: target)
+            PoolItemEditor(model: model, trainingModel: trainingModel, target: target)
         }
         .editorError($error)
         .almanacDestructiveConfirmation(
@@ -144,6 +144,7 @@ struct ProgramDayView: View {
                     .font(AlmanacTypography.font(.caption).monospacedDigit())
                     .foregroundStyle(AlmanacPalette.textSecondary)
             }
+            if trainingModel.isHidden(item.exerciseCatalogId) { HiddenExerciseNote() }
             Text(prescriptionText(item))
                 .font(AlmanacTypography.font(.caption).monospacedDigit())
                 .foregroundStyle(AlmanacPalette.textSecondary)
@@ -219,7 +220,7 @@ struct ProgramDayView: View {
     private var passNumber: Int { (model.nextRotationIndex(programDayId: day.id) ?? 0) + 1 }
 
     private func name(_ item: PoolItemEntry) -> String {
-        model.exerciseName(for: item.exerciseCatalogId, in: trainingModel.exercises)
+        trainingModel.exerciseName(for: item.exerciseCatalogId)
     }
 
     private func prescriptionText(_ item: PoolItemEntry) -> String {
@@ -306,13 +307,16 @@ private struct PoolEditTarget: Identifiable {
 @MainActor
 private struct PoolItemEditor: View {
     @ObservedObject var model: ProgramModel
-    let catalog: [ExerciseCatalogEntry]
+    let trainingModel: TrainingModel
     let target: PoolEditTarget
 
     private var existing: PoolItemEntry? { target.existing }
     private var isNew: Bool { existing == nil }
 
     @Environment(\.dismiss) private var dismiss
+    /// Chosen in place of one no longer in the library; nil keeps the target's.
+    @State private var replacement: ExerciseCatalogEntry?
+    @State private var choosingReplacement = false
     @State private var kind: PrescriptionKind = .repsLoad
     @State private var sets = 3
     @State private var reps = 8
@@ -331,8 +335,12 @@ private struct PoolItemEditor: View {
         NavigationStack {
             Form {
                 Section("Exercise") {
-                    Text(model.exerciseName(for: target.exerciseCatalogId, in: catalog))
+                    Text(trainingModel.exerciseName(for: exerciseId))
                         .font(AlmanacTypography.font(.bodyMedium))
+                    if trainingModel.isHidden(exerciseId) {
+                        HiddenExerciseNote()
+                        ChooseAnotherExerciseButton { choosingReplacement = true }
+                    }
                 }
 
                 Section("Prescription") {
@@ -409,8 +417,18 @@ private struct PoolItemEditor: View {
             }
             .editorError($error)
             .onAppear(perform: load)
+            .sheet(isPresented: $choosingReplacement) {
+                ExercisePickerView(model: trainingModel,
+                                   onSelect: { exercise in
+                                       replacement = exercise
+                                       kind = PrescriptionKind(rawValue: exercise.prescriptionType) ?? kind
+                                   },
+                                   onClose: { choosingReplacement = false })
+            }
         }
     }
+
+    private var exerciseId: Int64 { replacement?.id ?? target.exerciseCatalogId }
 
     private var showsReps: Bool {
         kind == .repsLoad || kind == .repsBodyweight || kind == .qualityReps || kind == .interval
@@ -434,7 +452,7 @@ private struct PoolItemEditor: View {
             // A newly picked exercise opens on the kind of work the catalog says
             // it is, with the numbers left blank, so adding a hold does not open
             // pre-filled with three sets of eight.
-            kind = catalog.first { $0.id == target.exerciseCatalogId }
+            kind = trainingModel.exercise(for: target.exerciseCatalogId)
                 .flatMap { PrescriptionKind(rawValue: $0.prescriptionType) } ?? .repsLoad
             rotationPosition = target.position
             positionWithinSession = target.position
@@ -458,7 +476,7 @@ private struct PoolItemEditor: View {
     private func save() {
         let draft = PoolItemDraft(
             programDayId: target.programDayId,
-            exerciseCatalogId: target.exerciseCatalogId,
+            exerciseCatalogId: exerciseId,
             rotationPosition: rotationPosition,
             positionWithinSession: positionWithinSession,
             prescriptionType: kind.rawValue,
@@ -476,6 +494,9 @@ private struct PoolItemEditor: View {
             if isNew {
                 try model.addPoolItem(draft)
             } else if let item = existing {
+                if replacement != nil {
+                    try model.setExercise(id: item.id, programDayId: item.programDayId, exerciseCatalogId: exerciseId)
+                }
                 try model.updatePrescription(id: item.id, draft)
                 // Positions and progression have their own writers, so "save"
                 // cannot quietly become a second way of changing them.

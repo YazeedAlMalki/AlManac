@@ -110,6 +110,21 @@ extension XCUIApplication {
         return !failure.waitForExistence(timeout: 5)
     }
 
+    /// Relaunches with an exercise no longer in the library held by one bout
+    /// logged today, one template and one program day (`"plant"`), or with what
+    /// that left behind removed (`"clear"`). See `HiddenExerciseSeedPlan`.
+    @discardableResult
+    func seedHiddenExercise(_ spec: String) -> Bool {
+        terminate()
+        while let index = launchArguments.firstIndex(of: "-AlmanacSeedHiddenExercise") {
+            launchArguments.removeSubrange(index..<min(index + 2, launchArguments.count))
+        }
+        launchArguments += ["-AlmanacSeedHiddenExercise", spec]
+        launch()
+        let failure = staticTexts["Almanac could not open"]
+        return !failure.waitForExistence(timeout: 5)
+    }
+
     /// Relaunches with the last `days` days of readiness history planted — a
     /// night, the morning's vitals and the score they earn, per day
     /// (`ReadinessHistorySeedPlan`). Same shape and reasons as `seedVitals`;

@@ -229,6 +229,96 @@ final class TrainingHistoryUITests: XCTestCase {
         XCTAssertTrue(app.element(benchID).label.contains("3 x 6"), "deleting one exercise changed another")
     }
 
+    // MARK: - An exercise no longer in the library
+
+    /// Its name stays on today, its page opens from there with no way to log it,
+    /// and what was typed before opening that page is still there after.
+    func testAHiddenExerciseKeepsItsNameAndItsPageOpensFromTheLog() {
+        XCTAssertTrue(app.seedHiddenExercise("plant"), "the app refused to open with a hidden exercise")
+        defer { app.seedHiddenExercise("clear") }
+        openTraining()
+
+        let row = app.buttons.matching(NSPredicate(
+            format: "identifier BEGINSWITH 'today-bout-' AND label CONTAINS 'Hidden test exercise'")).firstMatch
+        XCTAssertTrue(app.reveal(row), "today does not name the exercise: "
+                      + "\(app.buttons.allElementsBoundByIndex.map(\.label))")
+        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label CONTAINS 'Unknown exercise'")).firstMatch.exists)
+        app.waitUntilSettled(row)
+        row.tap()
+        XCTAssertTrue(app.navigationBars["Bout"].waitForExistence(timeout: 5), "the bout did not open")
+        let notes = app.textFields["Notes"]
+        XCTAssertTrue(app.reveal(notes), "the bout has no notes field")
+        type("kept", into: notes)
+
+        let page = app.buttons["bout-exercise-page"]
+        XCTAssertTrue(app.reveal(page, direction: .down), "the bout does not lead to its exercise's page")
+        page.tap()
+        XCTAssertTrue(app.navigationBars["Hidden test exercise"].waitForExistence(timeout: 5),
+                      "the exercise's page did not open")
+        XCTAssertTrue(app.staticTexts["No longer in the library"].waitForExistence(timeout: 5),
+                      "the page does not say the exercise has left the library")
+        XCTAssertFalse(app.buttons["log-this-exercise"].exists, "an exercise no longer in the library can be logged")
+        app.navigationBars["Hidden test exercise"].buttons.firstMatch.tap()
+
+        XCTAssertTrue(app.navigationBars["Bout"].waitForExistence(timeout: 5), "Back did not return to the bout")
+        XCTAssertTrue(app.reveal(notes))
+        XCTAssertEqual(notes.value as? String, "kept", "opening the page lost what had been typed")
+        app.navigationBars["Bout"].buttons["Cancel"].tap()
+    }
+
+    /// A template still names it, says it has left the library, and can take
+    /// another exercise in its place, which is there after saving.
+    func testAHiddenExerciseInATemplateCanBeSwapped() {
+        XCTAssertTrue(app.seedHiddenExercise("plant"), "the app refused to open with a hidden exercise")
+        defer { app.seedHiddenExercise("clear") }
+        openTraining()
+        let link = app.buttons["training-templates-link"]
+        XCTAssertTrue(app.reveal(link), "Templates is missing from the Training screen")
+        app.waitUntilSettled(link)
+        link.tap()
+        openHiddenTemplate()
+
+        let hidden = app.buttons.matching(NSPredicate(
+            format: "identifier BEGINSWITH 'template-item-' AND label CONTAINS 'Hidden test exercise'")).firstMatch
+        XCTAssertTrue(app.reveal(hidden), "the template does not name the exercise")
+        XCTAssertTrue(hidden.label.contains("No longer in the library"), "the template does not say why: \(hidden.label)")
+        hidden.tap()
+        let choose = app.buttons["choose-another-exercise"]
+        XCTAssertTrue(choose.waitForExistence(timeout: 5), "there is no way to swap the exercise")
+        choose.tap()
+        chooseBenchPress()
+        XCTAssertTrue(app.waitUntil(timeout: 5) { !choose.exists }, "the swap was not taken")
+        app.element("template-item-save").tap()
+
+        let swapped = app.buttons.matching(NSPredicate(
+            format: "identifier BEGINSWITH 'template-item-' AND label CONTAINS 'Bench Press'")).firstMatch
+        XCTAssertTrue(swapped.waitForExistence(timeout: 5), "the template does not show the new exercise")
+        XCTAssertFalse(swapped.label.contains("No longer in the library"))
+        XCTAssertTrue(swapped.label.contains("3 × 8"), "the planned numbers were lost: \(swapped.label)")
+        app.navigationBars["Edit template"].buttons["Save"].tap()
+        XCTAssertTrue(app.waitUntil(timeout: 5) { !app.navigationBars["Edit template"].exists })
+        openHiddenTemplate()
+        XCTAssertTrue(app.reveal(swapped), "the swap was not saved")
+        XCTAssertFalse(hidden.exists, "the old exercise is still in the template")
+    }
+
+    private func openHiddenTemplate() {
+        let template = app.staticTexts["Hidden test template"]
+        XCTAssertTrue(app.reveal(template), "the planted template is not listed")
+        app.waitUntilSettled(template)
+        template.tap()
+        XCTAssertTrue(app.navigationBars["Edit template"].waitForExistence(timeout: 5), "the template did not open")
+    }
+
+    /// Exercise 1 in the open picker.
+    private func chooseBenchPress() {
+        XCTAssertTrue(app.navigationBars["Choose Exercise"].waitForExistence(timeout: 5), "the exercise picker did not open")
+        app.narrowCatalog(to: 1)
+        let row = app.buttons["exercise-row-1"]
+        XCTAssertTrue(app.reveal(row), "exercise 1 is missing from the picker")
+        row.tap()
+    }
+
     /// Template editor → Add exercise → pick `id` → optional numbers → Add.
     private func addTemplateExercise(_ id: Int64, sets: String?, reps: String?) {
         let add = app.element("template-add-exercise")

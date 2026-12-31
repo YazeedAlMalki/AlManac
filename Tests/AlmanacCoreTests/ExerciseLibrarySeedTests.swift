@@ -16,12 +16,12 @@ struct ExerciseLibrarySeedTests {
         try ExerciseLibrarySeed.seed(into: store)
     }
 
-    @Test("Seeding adds the 136 new records once")
+    @Test("Seeding adds the 138 new records once")
     func seedsOnce() throws {
         try WorkoutGuideSeed.seed(into: store)
-        #expect(try ExerciseLibrarySeed.seed(into: store) == 136)
+        #expect(try ExerciseLibrarySeed.seed(into: store) == 138)
         #expect(try ExerciseLibrarySeed.seed(into: store) == 0)
-        #expect(try store.all().count == 302 + 136)
+        #expect(try store.all().count == 302 + 138)
     }
 
     /// The seeds look for live rows only, so they took a deleted one for missing,
@@ -35,7 +35,7 @@ struct ExerciseLibrarySeedTests {
         // So the library seed does not stop early.
         try db.run("DELETE FROM exerciseSource WHERE sourceExerciseId = 'Preacher_Curl';")
         #expect(throws: Never.self) { try seedBoth() }
-        #expect(try store.all().count == 436)
+        #expect(try store.all().count == 438)
     }
 
     @Test("Every exercise, old and new, has a demonstration graphic in the bundle")

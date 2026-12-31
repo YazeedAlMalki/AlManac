@@ -97,7 +97,7 @@ struct TrainingSessionReviewView: View {
         .task { reload() }
         .onChange(of: period) { _, _ in reload() }
         .sheet(item: $editing) { bout in
-            BoutActualsEditor(db: db, bout: bout) { reload() }
+            BoutActualsEditor(db: db, model: model, bout: bout) { reload() }
         }
         .editorError($error)
     }
@@ -326,6 +326,7 @@ struct TrainingSessionReviewView: View {
 @MainActor
 struct BoutActualsEditor: View {
     let db: Database?
+    let model: TrainingModel
     let bout: WorkoutBoutEntry
     let onSaved: () -> Void
 
@@ -341,12 +342,32 @@ struct BoutActualsEditor: View {
     @State private var rpe: Int?
     @State private var notes = ""
     @State private var error: String?
+    /// Coming back from the exercise's page appears again, and must not put the
+    /// stored values over what has been typed.
+    @State private var hasLoaded = false
 
     private var kind: PrescriptionKind? { PrescriptionKind(rawValue: bout.prescriptionType) }
 
     var body: some View {
         NavigationStack {
             Form {
+                // The only way to the page of an exercise no longer in the
+                // library, which no list there shows.
+                if let exercise = model.exercise(for: bout.exerciseCatalogId) {
+                    Section {
+                        NavigationLink {
+                            ExerciseProgressView(model: model, exercise: exercise)
+                        } label: {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(exercise.name).foregroundStyle(AlmanacPalette.textPrimary)
+                                Text("History")
+                                    .font(AlmanacTypography.font(.caption))
+                                    .foregroundStyle(AlmanacPalette.textSecondary)
+                            }
+                        }
+                        .accessibilityIdentifier("bout-exercise-page")
+                    }
+                }
                 if kind == nil {
                     Section {
                         Text("This bout's prescription type (\(bout.prescriptionType)) is not one of the twelve this app knows, so the fields that belong to it cannot be shown. The row can still be given a note or deleted.")
@@ -424,6 +445,8 @@ struct BoutActualsEditor: View {
     private static let seconds = NumberEntry.seconds.allowingZero, meters = NumberEntry.meters.allowingZero
 
     private func load() {
+        guard !hasLoaded else { return }
+        hasLoaded = true
         func text(_ value: Int?) -> String { value.map { NumberEntry.text(Double($0)) } ?? "" }
         func text(_ value: Double?) -> String { value.map(NumberEntry.text) ?? "" }
         sets = text(bout.actualSets)
