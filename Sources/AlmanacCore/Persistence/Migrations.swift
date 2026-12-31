@@ -128,7 +128,8 @@ public enum AlmanacMigrations {
         Migration072_BodyFigure.self,
         Migration073_DietProfile.self,
         Migration074_NutritionRingLimits.self,
-        Migration075_WorkoutCalories.self
+        Migration075_WorkoutCalories.self,
+        Migration076_ExercisePictures.self
         // Technical Spec v1.0 was recovered on 2026-09-15 (see Migration014's
         // header). 014 transcribes the fourteen §5 tables Slice 2 needs, which
         // collide with nothing already here. Four spec tables DO collide with

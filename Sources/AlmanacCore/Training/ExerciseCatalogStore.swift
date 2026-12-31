@@ -162,6 +162,13 @@ public struct ExerciseCatalogStore: @unchecked Sendable {
         """, [.text(sourceId), .text(exerciseId)]).first.flatMap(Self.entry(from:))
     }
 
+    /// Whether the table holds this exercise at all, deleted or not. What a seed
+    /// asks before adding one: a deleted row still takes its place in the unique key.
+    func holds(sourceId: String, exerciseId: String) throws -> Bool {
+        try db.query("SELECT 1 FROM exerciseCatalog WHERE sourceId = ? AND exerciseId = ?;",
+                     [.text(sourceId), .text(exerciseId)]).first != nil
+    }
+
     /// Live (non-deleted) exercises with the given prescription type.
     public func exercises(prescriptionType: String) throws -> [ExerciseCatalogEntry] {
         try db.query("""

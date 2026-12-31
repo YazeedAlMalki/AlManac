@@ -346,17 +346,13 @@ private struct ExerciseRowLabel: View {
 private struct ExerciseGraphicThumbnail: View {
     let path: String?
 
-    /// Workout-guide's graphics are white lines on a clear background, which
-    /// vanish on a light screen, so they take the text colour. Those are the
-    /// bare file names (`ExerciseGraphics`); a photo's path names its folder,
-    /// and a photo keeps its own colours.
-    private var isDrawing: Bool { path?.contains("/") == false }
-
     var body: some View {
         Group {
             if let image = ExerciseGraphicCache.image(for: path) {
                 Image(uiImage: image)
-                    .renderingMode(isDrawing ? .template : .original)
+                    // White lines on a clear background vanish on a light
+                    // screen, so they take the text colour.
+                    .renderingMode(.template)
                     .resizable()
                     .scaledToFit()
                     .foregroundStyle(AlmanacPalette.textPrimary)
@@ -374,7 +370,7 @@ private struct ExerciseGraphicThumbnail: View {
 }
 
 /// The graphics live in a resource bundle, not the app bundle, so `Image(_:)`
-/// cannot find them; decode from the path and cache. 302 rows scroll through
+/// cannot find them; decode from the path and cache. Hundreds of rows scroll through
 /// this list, so without a cache the same PNGs would be re-decoded on every
 /// row appearance.
 private enum ExerciseGraphicCache {

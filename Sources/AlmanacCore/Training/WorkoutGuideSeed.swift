@@ -83,7 +83,7 @@ public enum WorkoutGuideSeed {
     public static func seed(into store: ExerciseCatalogStore) throws -> Int {
         var inserted = 0
         for row in loadRows() {
-            if try store.exercise(sourceId: sourceId, exerciseId: row.id) != nil { continue }
+            if try store.holds(sourceId: sourceId, exerciseId: row.id) { continue }
             let notes = row.upstreamName.map {
                 "Graphic derived from \($0): \(row.upstreamChanges ?? "modification not stated")"
             }

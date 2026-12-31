@@ -55,15 +55,16 @@ final class ArabicUITests: XCTestCase {
     }
 
     /// An exercise's type on a Training row is written by AlmanacCore, not
-    /// spelled out from the stored English value. "Calves-SMR" is a foam-rolling
-    /// exercise (type `release`), which has no numbers, so its row on today says
-    /// only its type. The exercise's own name is stored English.
+    /// spelled out from the stored English value. "Ankle Circles" is a hold or
+    /// stretch, logged here with no time, so its row on today says only its type.
+    /// The exercise's own name is stored English. (Foam rolling was used until its
+    /// exercises were hidden for want of an allowed picture, 2026-12-31.)
     ///
     /// It writes one bout and deletes it, before checking what its row said, so
     /// a wrong word does not leave the bout on today.
-    func testAFoamRollingRowIsInArabic() {
+    func testAStretchRowWithNoTimeIsInArabic() {
         continueAfterFailure = false
-        let exercise = "Calves-SMR"
+        let exercise = "Ankle Circles"
         let app = XCUIApplication()
         app.launchArguments += ["-AppleLanguages", "(ar)", "-AppleLocale", "ar_SA"]
         app.launch()
@@ -80,8 +81,8 @@ final class ArabicUITests: XCTestCase {
         let said = row.label
         deleteTodaysBouts(of: exercise, in: app)
 
-        XCTAssertTrue(said.contains("إرخاء"), "the row does not give its type in Arabic: \(said)")
-        XCTAssertFalse(said.contains("Release"), "the row gives its type in English: \(said)")
+        XCTAssertTrue(said.contains("ثبات أو إطالة"), "the row does not give its type in Arabic: \(said)")
+        XCTAssertFalse(said.contains("Hold or stretch"), "the row gives its type in English: \(said)")
     }
 
     /// Journal > Training, from a fresh launch.

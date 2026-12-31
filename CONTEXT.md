@@ -1849,3 +1849,43 @@ caffeine goes with the drink, and a copy already in Apple Health stays. The owne
 said to keep going when told of the gap; the button is this reading of that and
 **has not been confirmed.** *Overrule by:* the button in
 `HydrationLoggingView.savedSection`.
+
+### Exercise pictures: free drawings replace the photos (2026-12-31)
+
+The owner's rule: a picture ships only under CC0 / public domain, CC BY, CC BY-SA or
+CC BY-ND. This replaces the October acceptance of free-exercise-db's photos (above):
+their first publisher has said since August 2020 that they were taken from the
+internet. The owner approved the sources (Everkinetic, then Open Exercise Art), the
+compression and hiding every exercise left without a picture. The rest below are
+choices made while building it, **not confirmed.**
+
+- **136 of the 164 proposed drawings passed the check by eye**, 22 failed and 6 are
+  doubtful. A drawing fails when it shows other equipment, another position or another
+  movement than the exercise says, even if the name matches: a dumbbell in a
+  kettlebell goblet squat, no band in a banded curl. The doubtful ones are hidden until
+  the owner decides, because a wrong picture is worse than none. *Overrule by:* the
+  verdict in `tools/exercises/picture-matches.json`, then a build; once Migration 076
+  has shipped, also a new migration for phones that already have it.
+- **Everkinetic's "tension" frame is used**, as the match list says, though a few are cut
+  off at the knee. *Overrule by:* the `file` in `picture-matches.json`.
+- **A picture's licence is recorded apart from the exercise's**, one record per file in
+  `exercise-pictures.json`. A test and the build tool refuse any other licence; the app
+  does not check it at launch, because a wrong licence is ours to fix, not a reason to
+  lock someone out. *Overrule by:* `ExercisePictureAudit`.
+- **A hidden exercise's photo path is cleared**, so nothing in the database names a file
+  the app no longer has. *Overrule by:* `Migration076_ExercisePictures`.
+- **Every picture takes the text colour now.** There are no photos left to keep in their
+  own colours. *Overrule by:* `ExerciseGraphicThumbnail`.
+- **Foam rolling is gone from the library, and most stretches:** all 11 foam-rolling
+  exercises and 104 of 120 stretches had only a photo. Nothing was added in their place.
+- **A trap for later:** the seed stops early once a phone holds as many source rows as
+  the library lists, and an upgraded phone holds more. Bringing an exercise back needs a
+  migration, not only a library change.
+- **A deleted exercise is not added again by the seeds**, workout-guide's or the
+  library's. Both looked only for live rows, so a deleted one was inserted a second time,
+  the database refused the duplicate and the app could not open. No screen deletes a
+  library exercise today; hiding them made it worth closing. *Overrule by:*
+  `ExerciseCatalogStore.holds`.
+- **A backup made before this version cannot be restored into it**, as with every
+  migration: a restore needs the same database version (`BackupBundle`). Unchanged here,
+  and pinned by a test. *Overrule by:* migrating a backup while restoring it.

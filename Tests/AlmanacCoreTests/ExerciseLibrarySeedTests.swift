@@ -16,12 +16,26 @@ struct ExerciseLibrarySeedTests {
         try ExerciseLibrarySeed.seed(into: store)
     }
 
-    @Test("Seeding adds the 783 new records once")
+    @Test("Seeding adds the 136 new records once")
     func seedsOnce() throws {
         try WorkoutGuideSeed.seed(into: store)
-        #expect(try ExerciseLibrarySeed.seed(into: store) == 783)
+        #expect(try ExerciseLibrarySeed.seed(into: store) == 136)
         #expect(try ExerciseLibrarySeed.seed(into: store) == 0)
-        #expect(try store.all().count == 302 + 783)
+        #expect(try store.all().count == 302 + 136)
+    }
+
+    /// The seeds look for live rows only, so they took a deleted one for missing,
+    /// added it again and failed on its unique key: the app could not open.
+    @Test("An exercise that was deleted is not added again, whichever source it came from")
+    func deletedExercisesStayDeleted() throws {
+        try seedBoth()
+        for (source, id) in [("workout-guide", "exercise-bench-press"), ("free-exercise-db", "Preacher_Curl")] {
+            try store.delete(id: try #require(try store.exercise(sourceId: source, exerciseId: id)).id)
+        }
+        // So the library seed does not stop early.
+        try db.run("DELETE FROM exerciseSource WHERE sourceExerciseId = 'Preacher_Curl';")
+        #expect(throws: Never.self) { try seedBoth() }
+        #expect(try store.all().count == 436)
     }
 
     @Test("Every exercise, old and new, has a demonstration graphic in the bundle")
