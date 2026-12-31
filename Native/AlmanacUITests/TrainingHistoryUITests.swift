@@ -261,8 +261,10 @@ final class TrainingHistoryUITests: XCTestCase {
         app.navigationBars["Hidden test exercise"].buttons.firstMatch.tap()
 
         XCTAssertTrue(app.navigationBars["Bout"].waitForExistence(timeout: 5), "Back did not return to the bout")
-        XCTAssertTrue(app.reveal(notes))
-        XCTAssertEqual(notes.value as? String, "kept", "opening the page lost what had been typed")
+        // By its text: a filled field no longer answers to its placeholder.
+        let typed = app.textFields.matching(NSPredicate(format: "value == 'kept'")).firstMatch
+        XCTAssertTrue(app.reveal(typed, maxSwipes: 6), "opening the page lost what had been typed; fields hold: "
+                      + "\(app.textFields.allElementsBoundByIndex.map { $0.value as? String ?? "" })")
         app.navigationBars["Bout"].buttons["Cancel"].tap()
     }
 
