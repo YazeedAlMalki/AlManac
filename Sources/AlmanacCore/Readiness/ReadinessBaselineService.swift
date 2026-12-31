@@ -298,9 +298,10 @@ public struct ReadinessBaselineService: @unchecked Sendable {
     /// its first reading; that count is a fact about the record, and only the
     /// baseline itself is unavailable.
     private func meanPerDay(_ days: [String], metric: String, excluding scoredDay: String) throws -> Double? {
-        let records = try vitals.records(metric: metric, logicalDays: days)
         var byDay: [String: [Double]] = [:]
-        for record in records { byDay[record.logicalDay, default: []].append(record.value) }
+        for (day, value) in try vitals.dayValues(metric: metric, logicalDays: days) {
+            byDay[day, default: []].append(value)
+        }
 
         // Any contributing day other than the one being scored is a real
         // comparison. Without one there is nothing to compare against.

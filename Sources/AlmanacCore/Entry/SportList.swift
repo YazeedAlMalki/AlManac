@@ -22,9 +22,25 @@ public enum SportList {
 
     public static let all = fromHealth.map(WorkoutActivity.spaced) + ["CrossFit", "Judo", "Karate", "Padel", "Taekwondo"]
 
+    /// Each sport's title, looked up once: Profile asks for all of them every time
+    /// it draws. Changing the language restarts the app.
+    private static let titles = Dictionary(uniqueKeysWithValues: all.map { ($0, lookUpTitle(of: $0)) })
+
+    /// `all` in the app's alphabetical order.
+    private static let sorted = all.sorted {
+        title(of: $0).localizedCaseInsensitiveCompare(title(of: $1)) == .orderedAscending
+    }
+
+    /// What `tidied` recognizes a sport by, in small letters: its English name
+    /// and its title. The first sport of two that share one has it.
+    private static let known = Dictionary(all.flatMap { [($0.lowercased(), $0), (title(of: $0).lowercased(), $0)] },
+                                          uniquingKeysWith: { first, _ in first })
+
     /// A stored sport in the app's language. One typed before there was a list
     /// is shown as it was typed.
-    public static func title(of sport: String) -> String {
+    public static func title(of sport: String) -> String { titles[sport] ?? lookUpTitle(of: sport) }
+
+    private static func lookUpTitle(of sport: String) -> String {
         switch sport {
         case "CrossFit": return localized("CrossFit")
         case "Judo": return localized("Judo")
@@ -41,7 +57,7 @@ public enum SportList {
         var seen = Set<String>()
         return sports.compactMap { typed in
             let text = typed.trimmingCharacters(in: .whitespacesAndNewlines)
-            let sport = all.first { [$0, title(of: $0)].contains { $0.lowercased() == text.lowercased() } } ?? text
+            let sport = known[text.lowercased()] ?? text
             return !sport.isEmpty && seen.insert(sport.lowercased()).inserted ? sport : nil
         }
     }
@@ -49,7 +65,6 @@ public enum SportList {
     /// What the list still offers, in the app's alphabetical order.
     public static func choices(besides chosen: [String]) -> [String] {
         let taken = Set(tidied(chosen))
-        return all.filter { !taken.contains($0) }
-            .sorted { title(of: $0).localizedCaseInsensitiveCompare(title(of: $1)) == .orderedAscending }
+        return sorted.filter { !taken.contains($0) }
     }
 }

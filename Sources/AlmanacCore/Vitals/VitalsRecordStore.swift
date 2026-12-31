@@ -69,11 +69,7 @@ public struct VitalsRecordStore: @unchecked Sendable {
     }
 
     private var nowText: String { iso(clock.now) }
-    private func iso(_ date: Date) -> String {
-        let f = ISO8601DateFormatter()
-        f.formatOptions = [.withInternetDateTime]
-        return f.string(from: date)
-    }
+    private func iso(_ date: Date) -> String { StoredInstant.text(date) }
 
     // MARK: - Write
 
@@ -299,6 +295,22 @@ public struct VitalsRecordStore: @unchecked Sendable {
         """, values).compactMap(rowToRecord)
     }
 
+    /// Each reading's day and value, oldest first: `records(metric:logicalDays:)`
+    /// without the rest. The readiness average reads 5,000 of them for an owner
+    /// with a watch, and turning two dates of each into a `Date` it never looked
+    /// at was most of the work (2026-12-31).
+    func dayValues(metric: String, logicalDays: [String]) throws -> [(day: String, value: Double)] {
+        guard !logicalDays.isEmpty else { return [] }
+        let placeholders = Array(repeating: "?", count: logicalDays.count).joined(separator: ",")
+        return try db.query("""
+        SELECT logicalDay, value FROM vitals_record WHERE metric = ? AND logicalDay IN (\(placeholders))
+        ORDER BY timestamp;
+        """, [.text(metric)] + logicalDays.map { SQLValue.text($0) }).compactMap { row in
+            guard let day = row.string("logicalDay"), let value = row.double("value") else { return nil }
+            return (day, value)
+        }
+    }
+
     // MARK: - Private
 
     private func rowToRecord(_ row: Row) -> VitalsRecord? {
@@ -324,9 +336,5 @@ public struct VitalsRecordStore: @unchecked Sendable {
         )
     }
 
-    private func iso8601ToDate(_ text: String) -> Date? {
-        let f = ISO8601DateFormatter()
-        f.formatOptions = [.withInternetDateTime]
-        return f.date(from: text)
-    }
+    private func iso8601ToDate(_ text: String) -> Date? { StoredInstant.date(text) }
 }

@@ -28,30 +28,11 @@ struct ProfileView: View {
     let db: Database?
     @ObservedObject var readinessModel: ReadinessModel
 
-    @State private var displayName = ""
-    @State private var firstName = ""
-    @State private var lastName = ""
-    @State private var email = ""
-    @State private var storedHeight: Double?
-    @State private var birthday = DateParts()
-    /// The birthday as saved. Kept until another is chosen: before there were
-    /// lists it could be typed as "1990", or as nothing that can be read.
-    @State private var storedBirthday: String?
-    /// The parsed value, not the raw string. A typed value that does not parse
-    /// becomes `.notSet` here rather than being saved and re-parsed somewhere
-    /// else — the parse happens once, on the way in.
-    @State private var biologicalSex: BiologicalSex = .notSet
-    @State private var height = ""
-    @State private var sports: [String] = []
-    @State private var unitBasis: UnitBasis = .kilograms
-    @State private var trainingExperience: TrainingExperience = .notSet
-    /// `nil` means "not recorded", which is different from `.unknown` — "I don't
-    /// know" is an answer the person gave, and conflating it with silence loses
-    /// the fact that they thought about it.
-    @State private var bloodType: BloodType?
-    @State private var allergens: Set<FoodAllergen> = []
-    @State private var saved = false
-    @State private var error: String?
+    /// What is being typed. An object, so the shell can ask about it before the
+    /// person is taken to another tab.
+    @StateObject private var form = ProfileForm()
+    @Environment(\.tabCoordinator) private var tabs
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         Form {
@@ -67,26 +48,27 @@ struct ProfileView: View {
             }
 
             Section("Profile") {
-                TextField("Display name", text: $displayName)
+                TextField("Display name", text: $form.draft.displayName)
                     .textContentType(.name)
-                NumberField(String(localized: "Height (cm)"), text: $height, entry: .height, id: "profile-height")
+                NumberField(String(localized: "Height (cm)"), text: $form.draft.height, entry: .height, id: "profile-height")
             }
 
             Section {
-                DatePartPickers(parts: $birthday, id: "birthday")
+                DatePartPickers(parts: $form.draft.birthday, id: "birthday")
             } header: {
                 Text("Date of birth")
             } footer: {
-                if let storedBirthday, birthday.isEmpty, birthday.isUnchanged(from: storedBirthday) {
+                if let storedBirthday = form.saved?.dateOfBirth, form.draft.birthday.isEmpty,
+                   form.draft.birthday.isUnchanged(from: storedBirthday) {
                     Text("The saved date of birth, “\(storedBirthday)”, cannot be read. Choose it again.")
                         .accessibilityIdentifier("birthday-unreadable")
                 }
             }
 
-            Section("Sports") { SportsPicker(sports: $sports) }
+            Section("Sports") { SportsPicker(sports: $form.draft.sports) }
 
             Section {
-                TextField("Email", text: $email)
+                TextField("Email", text: $form.draft.email)
                     .textContentType(.emailAddress)
                     .keyboardType(.emailAddress)
                     .textInputAutocapitalization(.never)
@@ -102,17 +84,17 @@ struct ProfileView: View {
             // advises*, and a person looking for them should not have to read
             // past their own name to find out the app does not know their sex.
             Section {
-                Picker("Biological sex", selection: $biologicalSex) {
+                Picker("Biological sex", selection: $form.draft.biologicalSex) {
                     ForEach(BiologicalSex.allCases) { option in
                         Text(option.title).tag(option)
                     }
                 }
-                Picker("Training experience", selection: $trainingExperience) {
+                Picker("Training experience", selection: $form.draft.trainingExperience) {
                     ForEach(TrainingExperience.allCases) { option in
                         Text(option.title).tag(option)
                     }
                 }
-                Picker("Blood type", selection: $bloodType) {
+                Picker("Blood type", selection: $form.draft.bloodType) {
                     // The "not recorded" row is explicit. A `Picker` bound to an
                     // optional needs a tag matching `nil`, and without it the
                     // control opens on the first real option with nothing
@@ -126,7 +108,7 @@ struct ProfileView: View {
             } header: {
                 Text("Used to tailor advice")
             } footer: {
-                Text(trainingExperience.explanation)
+                Text(form.draft.trainingExperience.explanation)
             }
 
             // A `Picker` rather than a toggle: two states would have been simpler
@@ -136,7 +118,7 @@ struct ProfileView: View {
             // be formatted two ways, and why `BodyCompositionProgress` carries
             // its basis instead of reading a store.
             Section {
-                Picker("Units", selection: $unitBasis) {
+                Picker("Units", selection: $form.draft.unitBasis) {
                     ForEach(UnitBasis.allCases) { option in
                         Text(option.title).tag(option)
                     }
@@ -173,23 +155,40 @@ struct ProfileView: View {
             } footer: {
                 Text("Almanac hides foods whose name mentions one of these. It has no ingredient lists, so it cannot tell you a food is safe — read the label.")
             }
-
-            if saved {
-                Section {
-                    Label("Profile saved", systemImage: "checkmark.circle.fill")
-                        .foregroundStyle(AlmanacPalette.good)
-                }
-            }
         }
         .navigationTitle("Profile")
         .almanacModuleSurface()
+        // The system's Back cannot be stopped once it is tapped, nor can the
+        // swipe, so with something to lose this one takes its place.
+        .navigationBarBackButtonHidden(form.hasUnsavedChanges)
         .toolbar {
+            if form.hasUnsavedChanges {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        if let tabs { tabs.leave { dismiss() } } else { dismiss() }
+                    } label: {
+                        Label("Settings", systemImage: "chevron.backward")
+                    }
+                    .accessibilityIdentifier("profile-back")
+                }
+            }
             ToolbarItem(placement: .confirmationAction) {
-                Button("Save", action: save).disabled(db == nil)
+                // "Profile saved" was a row at the end of the form, out of sight
+                // from the fields.
+                Button(form.wasSaved && !form.hasUnsavedChanges ? String(localized: "Saved") : String(localized: "Save"),
+                       action: save)
+                    .disabled(!form.hasUnsavedChanges)
             }
         }
-        .task { load() }
-        .editorError($error)
+        .task {
+            // Again each time the screen comes back from one of its rows, so it
+            // keeps what was typed.
+            guard let db else { return }
+            form.onSaved = readinessModel.refresh
+            form.open(db)
+            tabs?.form = form
+        }
+        .editorError($form.error)
     }
 
     /// A toggle that adds and removes, rather than binding to a mutable set.
@@ -199,91 +198,97 @@ struct ProfileView: View {
     /// set with an index, which breaks the moment two members sort together.
     private func binding(for allergen: FoodAllergen) -> Binding<Bool> {
         Binding(
-            get: { allergens.contains(allergen) },
+            get: { form.draft.allergens.contains(allergen) },
             set: { isOn in
-                if isOn { allergens.insert(allergen) } else { allergens.remove(allergen) }
-                // A change here invalidates the food search's results, and the
-                // search screen reads the set per search rather than caching it —
-                // so the next search is correct and nothing else needs to be told.
-                saved = false
+                if isOn { form.draft.allergens.insert(allergen) } else { form.draft.allergens.remove(allergen) }
             })
     }
 
-    private func load() {
-        guard let db else { return }
+    private func save() {
+        do { try form.save() } catch { form.error = String(describing: error) }
+    }
+}
+
+/// Profile's fields between opening and Save.
+@MainActor
+final class ProfileForm: ObservableObject, UnsavedForm {
+    @Published var draft = ProfileDraft()
+    @Published var error: String?
+    /// Whether Save was tapped since the screen opened.
+    @Published private(set) var wasSaved = false
+    /// The record as stored. An old value the new limits refuse, such as a
+    /// birthday typed as "1990", is kept until another is chosen.
+    @Published private(set) var saved: UserProfile?
+    @Published private var opened = ProfileDraft()
+    /// Run after each save.
+    var onSaved: () -> Void = {}
+    private var db: Database?
+
+    var hasUnsavedChanges: Bool { draft != opened }
+
+    func open(_ db: Database) {
+        self.db = db
         do {
             let store = ProfileStore(db: db)
             let profile = try store.profile()
-            displayName = profile.displayName
-            firstName = profile.firstName ?? ""
-            lastName = profile.lastName ?? ""
-            email = profile.email ?? ""
-            birthday = profile.dateOfBirth.flatMap(DateParts.init(text:)) ?? DateParts()
-            storedBirthday = profile.dateOfBirth
-            biologicalSex = BiologicalSex.parse(profile.biologicalSex)
-            storedHeight = profile.heightCm
-            height = profile.heightCm.map(NumberEntry.text) ?? ""
-            sports = SportList.tidied(profile.sports)
-            unitBasis = profile.unitBasis
-            trainingExperience = profile.trainingExperience
-            bloodType = profile.bloodType
-            allergens = try store.allergenSet()
+            let stored = ProfileDraft(profile, allergens: try store.allergenSet())
+            draft = draft.keepingEdits(since: opened, over: stored)
+            (opened, saved) = (stored, profile)
         } catch {
             self.error = String(describing: error)
         }
     }
 
-    private func save() {
+    func discard() { draft = opened }
+
+    func save() throws {
         guard let db else { return }
-        do {
-            let name = displayName.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !name.isEmpty else {
-                throw EditorFailure(message: String(localized: "Enter a display name."))
-            }
-
-            // What was saved and is left alone stays as it is, so an old value the
-            // new limits refuse does not stop the rest of Profile being saved.
-            let heightValue = height == storedHeight.map(NumberEntry.text) ? storedHeight
-                : try NumberEntry.height.number(in: height, named: String(localized: "Height (cm)"))
-
-            let today = TimeModel(timeZone: .current).logicalDay(Date()).value
-            let sameBirthday = birthday.isUnchanged(from: storedBirthday)
-            switch sameBirthday ? nil : birthday.birthdayProblem(today: today) {
-            case .incomplete:
-                throw EditorFailure(message: String(localized: "Choose the year, month and day of birth, or none of them."))
-            case .afterToday:
-                throw EditorFailure(message: String(localized: "The date of birth is in the future."))
-            case nil: break
-            }
-
-            let trimmedEmail = email.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard trimmedEmail.isEmpty || ProfileEmail.isValid(trimmedEmail) else {
-                throw EditorFailure(message: String(localized: "Enter a valid email address, like name@example.com."))
-            }
-
-            let store = ProfileStore(db: db)
-            try store.updateDisplayName(name)
-            let dateOfBirth = sameBirthday ? storedBirthday : birthday.text(.day)
-            try store.updateDateOfBirth(dateOfBirth)
-            // Written through `parse`, never the raw text. `.notSet` round-trips
-            // to `nil` — the column stores an absence as NULL, and writing the
-            // literal string "not_set" would be a value the parser and the column
-            // both have to special-case.
-            try store.updateBiologicalSex(biologicalSex.isSet ? biologicalSex.rawValue : nil)
-            try store.updateHeight(heightValue)
-            try store.updateSports(sports)
-            try store.updateFirstName(optionalText(firstName.trimmingCharacters(in: .whitespacesAndNewlines)))
-            try store.updateLastName(optionalText(lastName.trimmingCharacters(in: .whitespacesAndNewlines)))
-            try store.updateEmail(trimmedEmail)
-            try store.updateUnitBasis(unitBasis)
-            try store.updateTrainingExperience(trainingExperience)
-            try store.updateBloodType(bloodType)
-            try store.setAllergens(allergens)
-            (storedBirthday, storedHeight) = (dateOfBirth, heightValue)
-            readinessModel.refresh()
-            saved = true
-        } catch {
-            self.error = String(describing: error)
+        let name = draft.displayName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty else {
+            throw EditorFailure(message: String(localized: "Enter a display name."))
         }
+
+        // What was saved and is left alone stays as it is, so an old value the
+        // new limits refuse does not stop the rest of Profile being saved.
+        let height = draft.height == opened.height ? saved?.heightCm
+            : try NumberEntry.height.number(in: draft.height, named: String(localized: "Height (cm)"))
+
+        let today = TimeModel(timeZone: .current).logicalDay(Date()).value
+        let sameBirthday = draft.birthday.isUnchanged(from: saved?.dateOfBirth)
+        switch sameBirthday ? nil : draft.birthday.birthdayProblem(today: today) {
+        case .incomplete:
+            throw EditorFailure(message: String(localized: "Choose the year, month and day of birth, or none of them."))
+        case .afterToday:
+            throw EditorFailure(message: String(localized: "The date of birth is in the future."))
+        case nil: break
+        }
+
+        let email = draft.email.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard email.isEmpty || ProfileEmail.isValid(email) else {
+            throw EditorFailure(message: String(localized: "Enter a valid email address, like name@example.com."))
+        }
+
+        let store = ProfileStore(db: db)
+        try store.updateDisplayName(name)
+        try store.updateDateOfBirth(sameBirthday ? saved?.dateOfBirth : draft.birthday.text(.day))
+        // Written through `parse`, never the raw text. `.notSet` round-trips
+        // to `nil` — the column stores an absence as NULL, and writing the
+        // literal string "not_set" would be a value the parser and the column
+        // both have to special-case.
+        try store.updateBiologicalSex(draft.biologicalSex.isSet ? draft.biologicalSex.rawValue : nil)
+        try store.updateHeight(height)
+        try store.updateSports(draft.sports)
+        try store.updateFirstName(optionalText(draft.firstName.trimmingCharacters(in: .whitespacesAndNewlines)))
+        try store.updateLastName(optionalText(draft.lastName.trimmingCharacters(in: .whitespacesAndNewlines)))
+        try store.updateEmail(email)
+        try store.updateUnitBasis(draft.unitBasis)
+        try store.updateTrainingExperience(draft.trainingExperience)
+        try store.updateBloodType(draft.bloodType)
+        try store.setAllergens(draft.allergens)
+
+        opened = draft
+        open(db)
+        wasSaved = true
+        onSaved()
     }
 }
