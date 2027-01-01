@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(ImageIO)
+import ImageIO
+#endif
 
 /// Locates an exercise's demonstration graphic inside AlmanacCore's resource
 /// bundle. The files are copied, not processed, so the path is stable. A bare
@@ -19,10 +22,20 @@ public enum ExerciseGraphics {
         return Bundle.module.url(forResource: file, withExtension: nil, subdirectory: folder)
     }
 
-    public static func data(named name: String) -> Data? {
-        guard let url = url(named: name) else { return nil }
-        return try? Data(contentsOf: url)
+    #if canImport(ImageIO)
+    /// The picture at most `maxPixels` on its longer side, already decoded, or
+    /// nil when there is none. ImageIO makes the small copy without the app ever
+    /// holding the full one; a picture smaller than that keeps its size.
+    public static func image(named name: String, maxPixels: Int) -> CGImage? {
+        guard let url = url(named: name),
+              let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+        return CGImageSourceCreateThumbnailAtIndex(source, 0, [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceShouldCacheImmediately: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxPixels,
+        ] as CFDictionary)
     }
+    #endif
 }
 
 public struct MissingExerciseGraphic: Error, CustomStringConvertible, Sendable {

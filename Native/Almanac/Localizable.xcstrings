@@ -4653,16 +4653,6 @@
         }
       }
     },
-    "Every set recorded against this exercise, oldest first. Prescribed numbers are not shown — only what you did.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "كل مجموعة سُجّلت لهذا التمرين، من الأقدم. لا تظهر الأرقام المقرَّرة — فقط ما نفّذته."
-          }
-        }
-      }
-    },
     "Everything matching was withheld": {
       "localizations": {
         "ar": {
@@ -5369,16 +5359,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "السجل"
-          }
-        }
-      }
-    },
-    "History for %@": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "سجل %@"
           }
         }
       }
@@ -8813,16 +8793,6 @@
         }
       }
     },
-    "Reading history": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "جارٍ قراءة السجل"
-          }
-        }
-      }
-    },
     "Readings": {
       "localizations": {
         "ar": {
@@ -12017,16 +11987,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "الغرض من هذا التقسيم. اختياري."
-          }
-        }
-      }
-    },
-    "What you actually logged": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ما سجّلته فعلًا"
           }
         }
       }
@@ -15837,6 +15797,116 @@
           "stringUnit": {
             "state": "translated",
             "value": "ما غيّرته في الملف الشخصي لم يُحفظ بعد."
+          }
+        }
+      }
+    },
+    "Drawing of %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رسم %@"
+          }
+        }
+      }
+    },
+    "Main muscle": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "العضلة الرئيسية"
+          }
+        }
+      }
+    },
+    "Also works": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعمل أيضًا"
+          }
+        }
+      }
+    },
+    "All time": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "منذ البداية"
+          }
+        }
+      }
+    },
+    "Last %lld entries": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آخر %lld إدخالات"
+          }
+        }
+      }
+    },
+    "Every set recorded against this exercise, newest first. Prescribed numbers are not shown — only what you did.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل مجموعة سُجّلت لهذا التمرين، من الأحدث. لا تظهر الأرقام المقرَّرة — فقط ما نفّذته."
+          }
+        }
+      }
+    },
+    "Choose this exercise": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر هذا التمرين"
+          }
+        }
+      }
+    },
+    "Details for %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تفاصيل %@"
+          }
+        }
+      }
+    },
+    "%lld logged": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld مسجّلة"
+          }
+        }
+      }
+    },
+    "Nothing logged in this range.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا شيء مسجّل في هذا النطاق."
+          }
+        }
+      }
+    },
+    "Some older entries are left off this graph. “See all” has every one.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بعض الإدخالات الأقدم لا تظهر في هذا الرسم. تجدها كلها في «عرض الكل»."
           }
         }
       }

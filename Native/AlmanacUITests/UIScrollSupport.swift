@@ -659,18 +659,18 @@ extension XCUIApplication {
                       "tapping \(muscle) did not push a page of its exercises", file: file, line: line)
     }
 
-    /// The `index`th exercise on the picker's page: its row, its history button,
-    /// and its name, which only the history button's label gives without the
+    /// The `index`th exercise on the picker's page: its row, the button that opens
+    /// its page, and its name, which only that button's label gives without the
     /// equipment after it.
     func pickerExercise(_ index: Int, file: StaticString = #filePath,
                         line: UInt = #line) -> (row: XCUIElement, history: XCUIElement, name: String) {
-        let prefix = "exercise-history-", spoken = "History for "
+        let prefix = "exercise-history-", spoken = "Details for "
         let button = buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", prefix))
             .element(boundBy: index)
         XCTAssertTrue(button.waitForExistence(timeout: 5),
-                      "the picker's page has no history button number \(index + 1)", file: file, line: line)
+                      "the picker's page has no info button number \(index + 1)", file: file, line: line)
         let identifier = button.identifier, label = button.label
-        XCTAssertTrue(label.hasPrefix(spoken), "a history button does not say whose it is: \(label)",
+        XCTAssertTrue(label.hasPrefix(spoken), "an info button does not say whose it is: \(label)",
                       file: file, line: line)
         return (buttons["exercise-row-\(identifier.dropFirst(prefix.count))"], buttons[identifier],
                 String(label.dropFirst(spoken.count)))

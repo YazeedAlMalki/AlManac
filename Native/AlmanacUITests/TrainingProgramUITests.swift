@@ -1213,6 +1213,9 @@ final class TrainingProgramUITests: XCTestCase {
         history.tap()
         XCTAssertTrue(app.navigationBars[name].waitForExistence(timeout: 5),
                       "the progress screen for \"\(name)\" did not open")
+        // The history is read after the page opens.
+        XCTAssertTrue(app.element("history-range").waitForExistence(timeout: 5),
+                      "the page for \"\(name)\" shows no graphs")
     }
 
     /// The "N logged" detail under one graph's heading, or nil when the graph or

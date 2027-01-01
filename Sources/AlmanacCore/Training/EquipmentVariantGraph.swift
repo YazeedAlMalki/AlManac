@@ -79,45 +79,34 @@ public struct EquipmentVariantGraph: @unchecked Sendable {
     ///
     /// A bout with nothing recorded for this graph's measure is left out rather
     /// than plotted as zero — §9.1 forbids standing in for absence with a number,
-    /// and that holds for an axis as much as for a score. A skipped slot
-    /// (`wasSkippedForSession`) has no actuals, so it is left out by that same rule
-    /// rather than needing a filter of its own.
+    /// and that holds for an axis as much as for a score.
     ///
     /// **One query per read**, whichever mode and whichever graph: the split into
-    /// series happens after the rows are in, because a graph that asked per variant
-    /// would be a query per line, and the toggle is the thing that makes the number
-    /// of lines change.
+    /// series happens after the rows are in.
     public func points(for exerciseCatalogId: Int64,
                        mode: EquipmentVariantDisplay,
                        graph: ProgressGraph) throws -> [ProgressGraphSeries] {
-        let rows = try db.query("""
-        SELECT b.id AS boutId, s.date AS date, b.equipmentVariant AS equipmentVariant,
-               b.actualLoadKg AS actualLoadKg, b.actualSets AS actualSets,
-               b.actualReps AS actualReps
-        FROM workoutBout b
-        JOIN workoutSession s ON s.id = b.sessionId
-        WHERE b.exerciseCatalogId = ?
-          AND b.deletedAt IS NULL AND s.deletedAt IS NULL
-          AND b.wasSkippedForSession = 0
-        ORDER BY s.date, b.id;
-        """, [.integer(exerciseCatalogId)])
+        Self.series(from: try ExerciseProgressStore(db: db).history(exerciseCatalogId: exerciseCatalogId),
+                    mode: mode, graph: graph)
+    }
 
+    /// The same, from a history already read. The exercise page reads once and
+    /// makes both graphs of it, in either mode.
+    public static func series(from history: [ExerciseProgressPoint],
+                              mode: EquipmentVariantDisplay,
+                              graph: ProgressGraph) -> [ProgressGraphSeries] {
         // Measure first, group second. A bout missing this graph's measure cannot
-        // belong to a series, and deciding that per variant would mean re-reading
-        // rows the mode does not affect.
-        var measured: [ProgressGraphPoint] = []
-        for row in rows {
-            guard let boutId = row.int("boutId"),
-                  let date = row.string("date"),
-                  let value = Self.value(row: row, graph: graph) else { continue }
-            let variant = row.string("equipmentVariant").flatMap(EquipmentVariant.init(rawValue:))
-            measured.append(ProgressGraphPoint(boutId: boutId, date: date,
-                                               value: value, variant: variant))
+        // belong to a series.
+        let measured = history.compactMap { point in
+            value(of: point, graph: graph).map {
+                ProgressGraphPoint(boutId: point.boutId, date: point.date, value: $0,
+                                   variant: point.equipmentVariant)
+            }
         }
         guard !measured.isEmpty else { return [] }
 
         guard mode == .combined else {
-            return Self.separateSeries(from: measured)
+            return separateSeries(from: measured)
         }
         // One line, still sorted by date, still carrying each point's variant.
         return [ProgressGraphSeries(variant: nil, points: measured)]
@@ -148,13 +137,13 @@ public struct EquipmentVariantGraph: @unchecked Sendable {
     ///
     /// The two graphs measure different things, so neither is derived from the
     /// other: weight is the load lifted, volume is the reps performed.
-    private static func value(row: Row, graph: ProgressGraph) -> Double? {
+    private static func value(of point: ExerciseProgressPoint, graph: ProgressGraph) -> Double? {
         switch graph {
         case .weight:
-            return row.double("actualLoadKg")
+            return point.actualLoadKg
         case .volume:
-            guard let sets = row.int("actualSets"), let reps = row.int("actualReps") else { return nil }
-            return Double(sets * reps)
+            guard let sets = point.actualSets, let reps = point.actualReps else { return nil }
+            return Double(sets) * Double(reps)
         }
     }
 }

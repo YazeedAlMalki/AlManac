@@ -2014,3 +2014,49 @@ reads around `records(metric:logicalDays:)`, written the day before, and missed 
 - **Withdrawn readings leave the insight charts and a day's steps for its badges too.**
   A day left with no reading is absent, not zero. *Overrule by:* `deletedAt IS NULL` in
   `VitalsRecordStore.records(metric:logicalDays:)`.
+
+### The exercise page (2027-01-01)
+
+Part B of the exercise plan. One page shows the picture, the main muscle, what else the
+exercise works, the history, and a button to log or choose it. The library, the picker,
+the log form and a logged bout all open the same page. It reads the history once, in the
+background; changing the range or the equipment reads nothing again.
+
+- **The figures cover all time, whatever range the graphs show**, under a heading that
+  says so. A heaviest load that changed with the range would read as a loss.
+  *Overrule by:* `ExerciseProgressView`'s figures.
+- **The page opens on the shortest range holding two different days**, else on All: a
+  line needs two days, and someone back after a year would otherwise open on an empty
+  graph. *Overrule by:* `ExerciseHistoryRange.opening(for:today:)`.
+- **"Most work in a session" adds up all of that session's entries for the exercise.**
+  Before, it was the biggest single entry, so the same exercise logged twice in a session
+  counted only once. The figure can go up. *Overrule by:* `ExerciseHistory.mostWork`.
+- **At most 120 points a line: the newest 60 stay, older ones are spaced out evenly, and
+  the first and the heaviest always stay.** Nothing is averaged, a line under the graph
+  says entries are left off, and "logged" still counts all of them. *Overrule by:*
+  `ExerciseGraph`'s limit.
+- **More than 40 points on a graph are drawn small, with a thinner line.** At full size
+  they ran together into a band. *Overrule by:* `isDense` in `ExerciseProgressGraphsView`.
+- **Text inside the graphs stops growing one step below the largest ordinary size**
+  (`xxLarge`). At the largest sizes the dates covered each other and the lines were
+  squeezed flat. Everything else on the page grows, and "See all" has the same numbers.
+  *Overrule by:* `dynamicTypeSize` on the chart.
+- **"Also works" takes one source's list, never a mix:** the stored muscles, else
+  free-exercise-db's, else wger's, without the main muscle. 171 of the 440 exercises shown
+  have one; the others show no line. The library's own "Also works" lists still use only
+  the stored muscles, so an exercise can name a muscle whose list does not hold it.
+  *Overrule by:* `ExerciseCatalogStore.alsoWorks(exerciseCatalogId:)`.
+- **An exercise skipped for a session is not part of its history.** It was counted as an
+  entry with nothing done. *Overrule by:* `wasSkippedForSession` in the history read.
+- **The plan drew one graph; both stay**, with Separate or Combined and the switches that
+  hide each. Load and reps answer different questions, and the owner chose that earlier.
+  *Overrule by:* the controls of `ExerciseProgressGraphsView`.
+- **Entries run newest first**, here and in "See all", which is where the sentence "Every
+  set recorded…" now is. *Overrule by:* `ExerciseEntriesPage`.
+- **No button where there is nothing to do:** the page has none when opened from the log
+  form or a logged bout, which already hold the exercise, and none for a hidden exercise,
+  which also has no picture. *Overrule by:* the `action` given to `ExerciseProgressView`.
+- **The picker's chart button is now an information button, "Details for" and the name.**
+  Tapping the row still chooses. *Overrule by:* `ExerciseInfoButton`.
+- **Small copies of the pictures are kept in memory, up to 32 MB**, and iOS can drop them
+  at any time. *Overrule by:* `ExercisePictureCache`.

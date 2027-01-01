@@ -728,3 +728,8 @@
 "Workout calories from heart rate" = "سعرات التمرين من نبض القلب";
 "Workout calories from weight, time and effort" = "سعرات التمرين من الوزن والوقت والجهد";
 "What counts as moderate or vigorous effort" = "ما يُعد جهدًا متوسطًا أو شديدًا";
+
+// How far back an exercise's graphs go (2027-01-01). Arabic drafts.
+"3 months" = "٣ أشهر";
+"1 year" = "سنة واحدة";
+"All" = "الكل";
