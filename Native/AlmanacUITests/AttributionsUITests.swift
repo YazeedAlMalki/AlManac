@@ -238,7 +238,10 @@ final class AttributionsUITests: XCTestCase {
         let calendar = Calendar.current
         let monthStart = calendar.date(from: calendar.dateComponents([.year, .month], from: Date()))!
         let firstColumn = (calendar.component(.weekday, from: monthStart) - calendar.firstWeekday + 7) % 7
-        let stride = secondDay.frame.minX - firstDay.frame.minX
+        // Middles, not edges: the selected day's highlight makes its frame wider
+        // than the others', and on the 1st of a month that is the first day
+        // (2027-01-01).
+        let stride = secondDay.frame.midX - firstDay.frame.midX
         var originX: CGFloat?
         for dayNumber in 1...7 {
             guard let date = calendar.date(byAdding: .day, value: dayNumber - 1, to: monthStart),
@@ -246,14 +249,14 @@ final class AttributionsUITests: XCTestCase {
             let identifier = String(format: "%04d-%02d-%02d",
                                      calendar.component(.year, from: date),
                                      calendar.component(.month, from: date), dayNumber)
-            originX = app.buttons["activity-ring-day-\(identifier)"].frame.minX
+            originX = app.buttons["activity-ring-day-\(identifier)"].frame.midX
             break
         }
         guard let originX else {
             XCTFail("could not find the first weekday cell")
             return
         }
-        XCTAssertEqual(firstDay.frame.minX, originX + CGFloat(firstColumn) * stride, accuracy: 2,
+        XCTAssertEqual(firstDay.frame.midX, originX + CGFloat(firstColumn) * stride, accuracy: 2,
                        "the first day must follow the month's leading weekday blanks")
         let previousMonth = Calendar.current.date(byAdding: .month, value: -1, to: Date())!
         let previousMonthID = monthFormatter.string(from: previousMonth)
