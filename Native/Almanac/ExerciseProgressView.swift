@@ -1,59 +1,46 @@
 import SwiftUI
-import Charts
 import AlmanacCore
 
-/// One exercise's logged history over time.
+/// One exercise's page: its picture, what it is, and its logged history.
 ///
-/// `ExerciseProgressStore` has been a core-layer query since 2026-09-18 with
-/// nothing in the app reaching it; this is the view that consumes it.
+/// The same page from the library, a picker, the log form and a logged bout;
+/// only the button at the bottom differs (`action`). The picture and the facts
+/// come with the exercise and show at once. The history is read once, off the
+/// main thread, and the graphs, the figures and the entries all come from that.
 ///
-/// Scope note, because it decides what this screen is allowed to claim: the
-/// specs never define an exercise-progress chart. `ExerciseDetailScreen` is
-/// "view exercise info", PRs are deferred "Owner decision" (`brd-v1_6.md`), and
-/// the only chart in the screen map is the metric-scoped Trends tab. So this
-/// exists because the owner asked for it (2026-09-26), and it deliberately
-/// plots only what the store actually returns — `actual*` fields, never
-/// prescribed ones (`docs/features/training.md` §2) — with no personal-record
-/// claim and no per-type "bigger is better" framing. The spec warns that two
-/// prescription types progress in *opposite* directions on the same clock
+/// Scope note, because it decides what this screen is allowed to claim: it shows
+/// only what was logged — `actual*` fields, never prescribed ones
+/// (`docs/features/training.md` §2) — with no personal-record claim and no
+/// per-type "bigger is better" framing. The spec warns that two prescription
+/// types progress in *opposite* directions on the same clock
 /// (`almanac-tech-spec-v1_0.md` §types), which is exactly the trap a naive
 /// "is this going up?" chart falls into.
 struct ExerciseProgressView: View {
     @ObservedObject var model: TrainingModel
     let exercise: ExerciseCatalogEntry
+    /// What the button at the bottom does: log this exercise, or choose it. Nil
+    /// for a page that is only looked at.
+    var action: ExerciseRowAction?
 
     @State private var history = ExerciseHistory()
+    @State private var alsoWorks: [String] = []
+    @State private var logging = false
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: AlmanacMetrics.sectionGap) {
+                // One no longer in the library has no picture.
+                if !exercise.isDeleted, let path = exercise.graphicPath {
+                    ExercisePicture(path: path, side: 200)
+                        .accessibilityElement()
+                        .accessibilityAddTraits(.isImage)
+                        .accessibilityLabel("Drawing of \(exercise.name)")
+                        .accessibilityIdentifier("exercise-picture")
+                        .frame(maxWidth: .infinity)
+                }
                 header
-
-                if history.readFailed {
-                    AlmanacProblemNote(text: String(localized: "Could not read this exercise's history."))
-                }
-
-                if let points = history.points {
-                    if points.isEmpty {
-                        emptyState
-                    } else {
-                        ExerciseProgressGraphsView(db: model.database, exercise: exercise, history: points)
-                        figures
-                        AlmanacSectionHeader(title: String(localized: "Logged"), detail: String(localized: "\(history.sessionCount) sessions"))
-                        AlmanacCard {
-                            VStack(alignment: .leading, spacing: 0) {
-                                ForEach(Array(points.enumerated()), id: \.element.boutId) { index, point in
-                                    row(point)
-                                    if index < points.count - 1 {
-                                        AlmanacRule()
-                                    }
-                                }
-                            }
-                        }
-                    }
-                } else if !history.readFailed {
-                    ProgressView("Loading history").frame(maxWidth: .infinity)
-                }
+                facts
+                historySection
             }
             .frame(maxWidth: AlmanacMetrics.contentWidth, alignment: .leading)
             .padding(.horizontal, AlmanacMetrics.screenInset)
@@ -63,36 +50,90 @@ struct ExerciseProgressView: View {
         .almanacModuleSurface()
         .navigationTitle(exercise.name)
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear { load() }
-        // Training can be logged over this page, from its own form or from
-        // Quick Log, and a sheet that closes makes no page appear again.
-        .onChange(of: model.todaysBouts) { load() }
+        .safeAreaInset(edge: .bottom) { actionButton }
+        .sheet(isPresented: $logging) {
+            LogBoutView(model: model, preselected: exercise)
+        }
+        // Again when training is logged over this page, from its own form or
+        // from Quick Log: a sheet that closes makes no page appear again.
+        .task(id: model.todaysBouts) {
+            let read = await model.page(for: exercise.id)
+            // A newer read is on its way.
+            guard !Task.isCancelled else { return }
+            history.read { try read.get().points }
+            if case .success(let page) = read { alsoWorks = page.alsoWorks }
+        }
     }
 
-    private func load() {
-        history.read { try model.progress(for: exercise.id) }
-    }
-
-    // MARK: - Pieces
+    // MARK: - What it is
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
-            AlmanacEyebrow(text: String(localized: "What you actually logged"))
             Text(exercise.name)
                 .font(AlmanacTypography.font(.screenTitle))
                 .foregroundStyle(AlmanacPalette.textPrimary)
-            if exercise.isDeleted { HiddenExerciseNote() }
-            Text("Every set recorded against this exercise, oldest first. Prescribed numbers are not shown — only what you did.")
+            Text(kind)
                 .font(AlmanacTypography.font(.body))
                 .foregroundStyle(AlmanacPalette.textSecondary)
+            if exercise.isDeleted { HiddenExerciseNote() }
+        }
+    }
+
+    private var kind: String {
+        let type = prescriptionTypeName(exercise.prescriptionType)
+        guard let equipment = tidied(exercise.equipment) else { return type }
+        return String(localized: "\(equipmentDisplayName(equipment)) · \(type)")
+    }
+
+    @ViewBuilder
+    private var facts: some View {
+        let main = tidied(exercise.category)
+        if main != nil || !alsoWorks.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                if let main { fact(String(localized: "Main muscle"), muscleDisplayName(main)) }
+                if !alsoWorks.isEmpty {
+                    fact(String(localized: "Also works"),
+                         alsoWorks.map(muscleDisplayName).formatted(.list(type: .and)))
+                        .accessibilityIdentifier("exercise-also-works")
+                }
+            }
+        }
+    }
+
+    private func fact(_ label: String, _ value: String) -> some View {
+        SideBySide {
+            Text(label)
+                .font(AlmanacTypography.font(.body))
+                .foregroundStyle(AlmanacPalette.textSecondary)
+        } trailing: {
+            Text(value)
+                .font(AlmanacTypography.font(.bodyMedium))
+                .foregroundStyle(AlmanacPalette.textPrimary)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    // MARK: - What was logged
+
+    @ViewBuilder
+    private var historySection: some View {
+        if history.readFailed {
+            AlmanacProblemNote(text: String(localized: "Could not read this exercise's history."))
+        }
+        if let points = history.points {
+            if points.isEmpty {
+                emptyState
+            } else {
+                ExerciseProgressGraphsView(history: points, today: model.today)
+                figures
+                entries(points)
+            }
+        } else if !history.readFailed {
+            ProgressView("Loading history").frame(maxWidth: .infinity)
         }
     }
 
     private var emptyState: some View {
-        // Was a hand-rolled `AlmanacCard` — same padding, background, clip and
-        // border, written out again. The only difference was that its 1pt
-        // stroke was centred on the edge, so it drew a different-weight rule
-        // from every other card in the app.
         AlmanacCard {
             VStack(alignment: .leading, spacing: 8) {
                 Text("No history yet")
@@ -109,42 +150,31 @@ struct ExerciseProgressView: View {
         }
     }
 
-    /// The chart itself now lives in `ExerciseProgressGraphsView`, because the
-    /// variant toggle and the second graph belong with it. What stays here is the
-    /// load series it shares with `figures`.
-    private struct LoadPoint: Identifiable {
-        let id: Int64
-        let date: String
-        let loadKg: Double
-    }
-
-    private var loadSeries: [LoadPoint] {
-        (history.points ?? []).compactMap { point in
-            guard let load = point.actualLoadKg else { return nil }
-            return LoadPoint(id: point.boutId, date: point.date, loadKg: load)
-        }
-    }
-
     /// Heaviest load and the largest single-session tonnage, stated as maxima
-    /// rather than as progress. "Heaviest set" and "most work" are facts about
+    /// rather than as progress. "Heaviest load" and "most work" are facts about
     /// two specific sessions; they are not claims that either beat the other,
     /// which the spec's opposing-progression warning makes important. Nil —
     /// never zero — when the exercise has no load to multiply, so a bodyweight
     /// exercise does not claim "0 kg".
+    ///
+    /// Of everything logged, whatever range the graphs above are on, and headed
+    /// so.
     @ViewBuilder
     private var figures: some View {
-        let heaviest = loadSeries.map(\.loadKg).max()
-        let bestTonnage = tonnageSeries.max(by: { $0.value < $1.value })
-        if heaviest != nil || bestTonnage != nil {
-            AlmanacCard {
-                VStack(alignment: .leading, spacing: 0) {
-                    if let heaviest {
-                        figure(String(localized: "Heaviest load"), String(localized: "\(AlmanacNumber.compact(heaviest)) kg"))
-                    }
-                    if let best = bestTonnage {
-                        figure(String(localized: "Most work in a session"), String(localized: "\(AlmanacNumber.compact(best.value)) kg"))
-                        if let session = best.session {
-                            Text("on \(session)").font(AlmanacTypography.font(.caption))
+        let heaviest = history.heaviestLoadKg
+        let most = history.mostWork
+        if heaviest != nil || most != nil {
+            VStack(alignment: .leading, spacing: 12) {
+                AlmanacSectionHeader(title: String(localized: "All time"))
+                AlmanacCard {
+                    VStack(alignment: .leading, spacing: 0) {
+                        if let heaviest {
+                            figure(String(localized: "Heaviest load"), String(localized: "\(AlmanacNumber.compact(heaviest)) kg"))
+                        }
+                        if let most {
+                            figure(String(localized: "Most work in a session"), String(localized: "\(AlmanacNumber.compact(most.kilograms)) kg"))
+                            Text("on \(LogicalDay(most.date).displayText)")
+                                .font(AlmanacTypography.font(.caption))
                                 .foregroundStyle(AlmanacPalette.textSecondary)
                         }
                     }
@@ -154,51 +184,148 @@ struct ExerciseProgressView: View {
     }
 
     private func figure(_ label: String, _ value: String) -> some View {
-        HStack(alignment: .firstTextBaseline) {
+        SideBySide {
             Text(label).font(AlmanacTypography.font(.body))
-            Spacer(minLength: 12)
+        } trailing: {
             Text(value).font(AlmanacTypography.font(.data).monospacedDigit())
         }
         .padding(.vertical, 8)
     }
 
-    private struct TonnagePoint {
-        let value: Double
-        let session: String?
-    }
-
-    private var tonnageSeries: [TonnagePoint] {
-        (history.points ?? []).compactMap { point in
-            guard let load = point.actualLoadKg,
-                  let sets = point.actualSets,
-                  let reps = point.actualReps else { return nil }
-            return TonnagePoint(value: Double(sets * reps) * load, session: point.date)
+    /// The last few, the newest first. Every one is a page of its own, so a long
+    /// history does not make this page long.
+    private func entries(_ points: [ExerciseProgressPoint]) -> some View {
+        let shown = 5
+        let latest = Array(points.suffix(shown).reversed())
+        return VStack(alignment: .leading, spacing: 12) {
+            if points.count > shown {
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    Text("Last \(shown) entries")
+                        .font(AlmanacTypography.font(.sectionTitle))
+                        .foregroundStyle(AlmanacPalette.textPrimary)
+                    Spacer(minLength: 16)
+                    NavigationLink("See all") {
+                        ExerciseEntriesPage(name: exercise.name, points: points,
+                                            sessionCount: history.sessionCount)
+                    }
+                    .font(AlmanacTypography.font(.bodyMedium))
+                    .frame(minHeight: 44)
+                    .accessibilityIdentifier("exercise-see-all")
+                }
+            } else {
+                AlmanacSectionHeader(title: String(localized: "Logged"),
+                                     detail: String(localized: "\(history.sessionCount) sessions"))
+            }
+            AlmanacCard {
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(latest, id: \.boutId) { point in
+                        ExerciseEntryRow(point: point).padding(.vertical, 12)
+                        if point.boutId != latest.last?.boutId { AlmanacRule() }
+                    }
+                }
+            }
         }
     }
 
-    private func row(_ point: ExerciseProgressPoint) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text(point.date)
+    // MARK: - The button
+
+    @ViewBuilder
+    private var actionButton: some View {
+        // An exercise no longer in the library can be neither logged nor chosen.
+        if let action, !exercise.isDeleted {
+            Group {
+                switch action {
+                case .open:
+                    Button("Log this exercise") { logging = true }
+                        .accessibilityIdentifier("log-this-exercise")
+                case .choose(let choose):
+                    Button("Choose this exercise") { choose(exercise) }
+                        .accessibilityIdentifier("choose-this-exercise")
+                }
+            }
+            .buttonStyle(AlmanacPrimaryButtonStyle())
+            .padding(.horizontal, AlmanacMetrics.screenInset)
+            .padding(.vertical, 12)
+            .background(AlmanacPalette.canvas)
+        }
+    }
+}
+
+/// Everything logged for one exercise, the newest first. A `List`, so rows are
+/// made as they scroll into view.
+private struct ExerciseEntriesPage: View {
+    let name: String
+    /// Oldest first, as read.
+    let points: [ExerciseProgressPoint]
+    let sessionCount: Int
+
+    var body: some View {
+        List {
+            Section {
+                ForEach(points.reversed(), id: \.boutId) { ExerciseEntryRow(point: $0) }
+            } header: {
+                Text("\(sessionCount) sessions")
+            } footer: {
+                Text("Every set recorded against this exercise, newest first. Prescribed numbers are not shown — only what you did.")
+            }
+        }
+        .accessibilityIdentifier("exercise-entries")
+        .navigationTitle(name)
+        .navigationBarTitleDisplayMode(.inline)
+        .almanacModuleSurface()
+    }
+}
+
+/// One logged entry: its day, and what was done.
+private struct ExerciseEntryRow: View {
+    let point: ExerciseProgressPoint
+
+    var body: some View {
+        SideBySide {
+            Text(LogicalDay(point.date).displayText)
                 .font(AlmanacTypography.font(.body))
                 .foregroundStyle(AlmanacPalette.textPrimary)
-            Spacer(minLength: 12)
-            Text(detail(point))
+        } trailing: {
+            Text(detail)
                 .font(AlmanacTypography.font(.data).monospacedDigit())
                 .foregroundStyle(AlmanacPalette.textSecondary)
         }
-        .padding(.vertical, 12)
+        .accessibilityElement(children: .combine)
     }
 
-    private func detail(_ point: ExerciseProgressPoint) -> String {
+    private var detail: String {
         if let kind = PrescriptionKind(rawValue: point.prescriptionType), kind != .repsLoad {
             let values = BoutActuals(sets: point.actualSets, reps: point.actualReps, loadKg: point.actualLoadKg,
                                      durationSeconds: point.actualDurationSeconds,
                                      distanceMeters: point.actualDistanceMeters, rounds: point.actualRounds)
             return performanceLabel(kind, values) ?? String(localized: "Not recorded")
         }
-        let sets = point.actualSets.map(String.init) ?? "—"
-        let reps = point.actualReps.map(String.init) ?? "—"
+        func number(_ value: Int?) -> String { value.map { NumberDisplay.localized(String($0)) } ?? "—" }
         let load = point.actualLoadKg.map { String(localized: "\(AlmanacNumber.compact($0)) kg") } ?? "—"
-        return "\(sets) × \(reps) @ \(load)"
+        return "\(number(point.actualSets)) × \(number(point.actualReps)) @ \(load)"
+    }
+}
+
+/// Two texts at the ends of a line; one above the other at the accessibility
+/// sizes, where neither would have room.
+private struct SideBySide<Leading: View, Trailing: View>: View {
+    @ViewBuilder let leading: Leading
+    @ViewBuilder let trailing: Trailing
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 2) {
+                leading
+                trailing
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                leading
+                Spacer(minLength: 12)
+                trailing.multilineTextAlignment(.trailing)
+            }
+        }
     }
 }

@@ -85,6 +85,43 @@ final class ArabicUITests: XCTestCase {
         XCTAssertFalse(said.contains("Hold or stretch"), "the row gives its type in English: \(said)")
     }
 
+    /// An exercise's page in Arabic, from the log form's picker: what it is, its
+    /// range choices and its button. "Ankle Circles" is logged and deleted here,
+    /// so the page has a history to show.
+    func testAnExercisesPageIsInArabic() {
+        continueAfterFailure = false
+        let exercise = "Ankle Circles"
+        let app = XCUIApplication()
+        app.launchArguments += ["-AppleLanguages", "(ar)", "-AppleLocale", "ar_SA"]
+        app.launch()
+        openTraining(app)
+        deleteTodaysBouts(of: exercise, in: app)
+        logThroughQuickLog(exercise, in: app)
+
+        openTraining(app)
+        let row = todaysBout(of: exercise, in: app)
+        XCTAssertTrue(app.reveal(row), "\(exercise) was logged and is not on today")
+        app.waitUntilSettled(row)
+        row.tap()
+        let page = app.buttons["bout-exercise-page"]
+        XCTAssertTrue(page.waitForExistence(timeout: 5), "the bout does not lead to its exercise's page")
+        page.tap()
+        XCTAssertTrue(app.element("history-range").waitForExistence(timeout: 10), "the page shows no range")
+        let texts = app.staticTexts.allElementsBoundByIndex.map(\.label)
+        let buttons = app.buttons.allElementsBoundByIndex.map(\.label)
+        app.navigationBars[exercise].buttons.firstMatch.tap()
+        app.terminate()
+        app.launch()
+        openTraining(app)
+        deleteTodaysBouts(of: exercise, in: app)
+
+        XCTAssertTrue(texts.contains { $0.contains("العضلة الرئيسية") && $0.contains("ربلة الساق") },
+                      "the main muscle is not in Arabic: \(texts)")
+        for choice in ["٣ أشهر", "سنة واحدة", "الكل"] {
+            XCTAssertTrue(buttons.contains(choice), "the range does not offer \(choice): \(buttons)")
+        }
+    }
+
     /// Journal > Training, from a fresh launch.
     private func openTraining(_ app: XCUIApplication) {
         openJournalRoot(app)

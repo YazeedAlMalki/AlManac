@@ -87,6 +87,8 @@ final class OwnerRequestedFeaturesUITests: XCTestCase {
         exercise.tap()
         XCTAssertTrue(app.buttons["log-this-exercise"].waitForExistence(timeout: 10),
                       "an exercise must offer to log itself from its own page")
+        XCTAssertTrue(app.images["exercise-picture"].exists, "an exercise's page has no picture")
+        XCTAssertTrue(app.staticText(beginningWith: "Main muscle").exists, "the page does not say its main muscle")
     }
 
     /// Filters can hide every exercise, and that has to read as an answer with
@@ -357,7 +359,7 @@ final class OwnerRequestedFeaturesUITests: XCTestCase {
         XCTAssertTrue(form.waitForNonExistence(timeout: 5), "the log form did not close")
     }
 
-    /// Looking back at an exercise is a detour from choosing one. The history
+    /// Looking at an exercise is a detour from choosing one. Its page
     /// opens over the muscle's page, choosing nothing, and the way back leads to
     /// that page, where an exercise can still be chosen.
     ///
@@ -367,15 +369,16 @@ final class OwnerRequestedFeaturesUITests: XCTestCase {
         openPickerFromTheLogForm()
         app.openMuscle("Biceps", in: "Arms", region: "region-arms")
         let lookedAt = app.pickerExercise(0), chosen = app.pickerExercise(1)
-        XCTAssertTrue(app.reveal(lookedAt.history), "\(lookedAt.name)'s history button cannot be reached")
+        XCTAssertTrue(app.reveal(lookedAt.history), "\(lookedAt.name)'s info button cannot be reached")
         lookedAt.history.tap()
 
         let history = app.navigationBars[lookedAt.name]
         XCTAssertTrue(history.waitForExistence(timeout: 5),
-                      "the history button did not open \(lookedAt.name)'s own page")
-        XCTAssertTrue(app.staticText(beginningWith: "Every set recorded against this exercise")
-                          .waitForExistence(timeout: 5),
-                      "\(lookedAt.name)'s page is not its history")
+                      "the info button did not open \(lookedAt.name)'s own page")
+        assertThePageShows(lookedAt.name, muscle: "Biceps")
+        XCTAssertTrue(app.staticTexts["No history yet"].exists || app.element("history-range").exists,
+                      "\(lookedAt.name)'s page says nothing of its history")
+        XCTAssertFalse(app.buttons["log-this-exercise"].exists, "a picker's page offers to log instead of choose")
 
         history.buttons.firstMatch.tap()
         XCTAssertTrue(app.navigationBars["Biceps"].waitForExistence(timeout: 5),
@@ -383,6 +386,83 @@ final class OwnerRequestedFeaturesUITests: XCTestCase {
         XCTAssertTrue(app.reveal(chosen.row), "\(chosen.name) cannot be reached after a look at a history")
         chosen.row.tap()
         assertTheLogFormShows(chosen.name)
+    }
+
+    /// Choosing on the page closes the whole picker, as a tap on the row does.
+    func testAnExerciseCanBeChosenFromItsOwnPage() {
+        openPickerFromTheLogForm()
+        app.openMuscle("Biceps", in: "Arms", region: "region-arms")
+        let exercise = app.pickerExercise(1)
+        XCTAssertTrue(app.reveal(exercise.history), "\(exercise.name)'s info button cannot be reached")
+        exercise.history.tap()
+        let choose = app.buttons["choose-this-exercise"]
+        XCTAssertTrue(choose.waitForExistence(timeout: 5), "\(exercise.name)'s page offers no way to choose it")
+        choose.tap()
+        assertTheLogFormShows(exercise.name)
+    }
+
+    /// The log form leads to the same page, and back to the form as it was. The
+    /// page has no button there: its exercise is already the one being logged.
+    func testTheLogFormOpensItsExercisesPage() {
+        let name = "Machine Bench Press"
+        openPickerFromTheLogForm()
+        chooseBySearch(name)
+        let load = app.steppers.matching(NSPredicate(format: "label BEGINSWITH 'Load'")).firstMatch
+        XCTAssertTrue(app.reveal(load), "\(name) offers no load")
+        load.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        XCTAssertTrue(app.waitUntil(timeout: 5) { load.value as? String == "1 kilograms" }, "the load was not set")
+
+        let info = app.buttons["log-exercise-info"]
+        XCTAssertTrue(app.reveal(info, direction: .down), "the log form does not lead to its exercise's page")
+        XCTAssertEqual(info.label, "Details for \(name)")
+        info.tap()
+        assertThePageShows(name, muscle: "Chest")
+        XCTAssertFalse(app.buttons["log-this-exercise"].exists, "a page opened from the log form opens the form again")
+        XCTAssertFalse(app.buttons["choose-this-exercise"].exists, "the exercise being logged is offered as a choice")
+
+        app.navigationBars[name].buttons.firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["Log Training"].waitForExistence(timeout: 5), "Back did not return to the form")
+        assertTheLogFormShows(name)
+        XCTAssertTrue(app.reveal(load), "the form lost its load field")
+        XCTAssertEqual(load.value as? String, "1 kilograms", "looking at the page lost what was set in the form")
+        app.navigationBars["Log Training"].buttons["Cancel"].tap()
+    }
+
+    /// At the largest text size nothing on the page is lost: the facts can be
+    /// read, and the button can be tapped without scrolling to it.
+    func testAnExercisesPageAtTheLargestTextSize() {
+        app.terminate()
+        app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        app.launch()
+        openLibrary()
+        // By search: at this size a body area's row is taller than a swipe.
+        let name = "Hammer Curl"
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "the exercise browser has no search field")
+        field.tap()
+        field.typeText(name + "\n")
+        let row = libraryRow(where: "label BEGINSWITH '\(name)'")
+        XCTAssertTrue(row.waitForExistence(timeout: 10), "the library does not list \(name)")
+        app.waitUntilSettled(row)
+        row.tap()
+        let log = app.buttons["log-this-exercise"]
+        XCTAssertTrue(log.waitForExistence(timeout: 10), "the page offers no way to log")
+        XCTAssertTrue(log.isHittable, "the page's button is off the screen")
+        let main = app.staticText(beginningWith: "Main muscle")
+        // Dragged from above the button, which fills the bottom of the page at this
+        // size and does not scroll it. Not `reveal`: its flicks carry the line past
+        // the window, and it comes back only on a list.
+        func bringClearOfTheButton(_ element: XCUIElement) -> Bool {
+            for _ in 0..<12 {
+                if app.isRevealed(element), element.frame.maxY <= log.frame.minY { return true }
+                app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
+                    .press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35)))
+            }
+            return false
+        }
+        XCTAssertTrue(bringClearOfTheButton(main), "the page does not say its main muscle")
+        XCTAssertLessThanOrEqual(main.frame.maxX, app.frame.maxX, "the main muscle runs off the screen")
+        XCTAssertTrue(bringClearOfTheButton(app.staticTexts["No history yet"]), "the page's history cannot be reached")
     }
 
     /// "When an exercise is entered it should be later tracked so user can know
@@ -891,6 +971,15 @@ final class OwnerRequestedFeaturesUITests: XCTestCase {
         XCTAssertFalse(app.buttons["Choose an exercise"].exists, "the log form still asks for an exercise")
         XCTAssertTrue(app.navigationBars["Log Training"].buttons["Save"].isEnabled,
                       "\(name) was chosen and the log form cannot be saved")
+    }
+
+    /// `name`'s page: its picture, and its main muscle.
+    private func assertThePageShows(_ name: String, muscle: String) {
+        XCTAssertTrue(app.navigationBars[name].waitForExistence(timeout: 5), "\(name)'s page did not open")
+        XCTAssertTrue(app.images["exercise-picture"].waitForExistence(timeout: 5), "\(name)'s page has no picture")
+        let main = app.staticText(beginningWith: "Main muscle")
+        XCTAssertTrue(main.exists, "\(name)'s page does not say its main muscle")
+        XCTAssertTrue(main.label.contains(muscle), "\(name)'s main muscle is not \(muscle): \(main.label)")
     }
 
     /// Opens the picker again from the log form's exercise row.

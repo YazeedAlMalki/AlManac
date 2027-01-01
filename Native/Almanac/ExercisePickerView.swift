@@ -10,7 +10,8 @@ import UIKit
 /// `onSelect` and then `onClose`, and whoever presented the sheet closes it.
 /// Cancel calls `onClose` alone.
 ///
-/// A row's second button, the exercise's history, chooses nothing.
+/// A row's second button opens the exercise's page, which chooses nothing until
+/// its own button is tapped.
 struct ExercisePickerView: View {
     let model: TrainingModel
     let onSelect: (ExerciseCatalogEntry) -> Void
@@ -34,7 +35,7 @@ struct ExercisePickerView: View {
 }
 
 /// What tapping an exercise does: the library opens its page, a picker chooses
-/// it.
+/// it. On the page itself, what its button does: log it, or choose it.
 enum ExerciseRowAction {
     case open
     case choose((ExerciseCatalogEntry) -> Void)
@@ -54,7 +55,7 @@ struct ExerciseListPage: View {
     @AppStorage("exerciseSort") private var sort: ExerciseSort = .name
     /// Kept by the page, so leaving it forgets the filters.
     @State private var filter = ExerciseFilter()
-    @State private var historyFor: ExerciseCatalogEntry?
+    @State private var pageFor: ExerciseCatalogEntry?
 
     var body: some View {
         let results = index.results(muscle: muscle, filter: filter, sort: sort)
@@ -75,13 +76,13 @@ struct ExerciseListPage: View {
             if !results.primary.isEmpty {
                 Section {
                     ExerciseRows(exercises: results.primary, model: model, action: action,
-                                 historyFor: $historyFor)
+                                 pageFor: $pageFor)
                 }
             }
             if !results.secondary.isEmpty {
                 Section("Also works \(muscleDisplayName(muscle))") {
                     ExerciseRows(exercises: results.secondary, model: model, action: action,
-                                 historyFor: $historyFor)
+                                 pageFor: $pageFor)
                 }
             }
         }
@@ -90,8 +91,8 @@ struct ExerciseListPage: View {
         .toolbar {
             ToolbarItem(placement: .primaryAction) { sortMenu }
         }
-        .navigationDestination(item: $historyFor) { exercise in
-            ExerciseProgressView(model: model, exercise: exercise)
+        .navigationDestination(item: $pageFor) { exercise in
+            ExerciseProgressView(model: model, exercise: exercise, action: action)
         }
         .almanacModuleSurface()
         .onExerciseIndex(from: model) { read in
@@ -236,15 +237,15 @@ private struct FilterChipLabel: View {
 }
 
 /// The rows for some exercises, in the library and in a picker alike. A picker's
-/// row has a second target, the exercise's history; the library's does not,
-/// because the page it opens is the history.
+/// row has a second target, the exercise's page; the library's does not, because
+/// the row opens it.
 struct ExerciseRows: View {
     let exercises: [ExerciseCatalogEntry]
     let model: TrainingModel
     let action: ExerciseRowAction
-    /// Set by a history button. The page showing the rows pushes it: a push
+    /// Set by an info button. The page showing the rows pushes it: a push
     /// has to start from the page that was tapped.
-    @Binding var historyFor: ExerciseCatalogEntry?
+    @Binding var pageFor: ExerciseCatalogEntry?
     /// For a list that mixes muscles, where two exercises can share a name and
     /// their equipment. On one muscle's page it would repeat the title.
     var showsMuscle = false
@@ -256,7 +257,7 @@ struct ExerciseRows: View {
         case .open:
             ForEach(exercises) { exercise in
                 NavigationLink {
-                    ExerciseDetailPage(model: model, exercise: exercise)
+                    ExerciseProgressView(model: model, exercise: exercise, action: action)
                 } label: {
                     ExerciseRowLabel(exercise: exercise, showsMuscle: showsMuscle)
                 }
@@ -273,25 +274,29 @@ struct ExerciseRows: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("exercise-row-\(exercise.id)")
-                    historyButton(for: exercise)
+                    ExerciseInfoButton(name: exercise.name) { pageFor = exercise }
+                        .accessibilityIdentifier("exercise-history-\(exercise.id)")
                 }
             }
         }
     }
+}
 
-    private func historyButton(for exercise: ExerciseCatalogEntry) -> some View {
-        Button {
-            historyFor = exercise
-        } label: {
-            Image(systemName: "chart.xyaxis.line")
+/// Opens an exercise's page from beside its name.
+struct ExerciseInfoButton: View {
+    let name: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "info.circle")
                 .font(.system(size: 17, weight: .medium))
                 .foregroundStyle(AlmanacPalette.textSecondary)
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("History for \(exercise.name)")
-        .accessibilityIdentifier("exercise-history-\(exercise.id)")
+        .accessibilityLabel("Details for \(name)")
     }
 }
 
@@ -321,7 +326,7 @@ private struct ExerciseRowLabel: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            ExerciseGraphicThumbnail(path: exercise.graphicPath)
+            ExercisePicture(path: exercise.graphicPath, side: 44)
             VStack(alignment: .leading, spacing: 2) {
                 Text(exercise.name)
                     .font(AlmanacTypography.font(.body))
@@ -340,15 +345,24 @@ private struct ExerciseRowLabel: View {
     }
 }
 
-/// The exercise's demonstration graphic, from AlmanacCore's resource bundle.
-/// Every shipped exercise has one (`ExerciseGraphicAudit`), so the empty
-/// branch is a guard rather than an expected state.
-private struct ExerciseGraphicThumbnail: View {
+/// An exercise's drawing, at most `side` points a side, in a square that is the
+/// same size before the drawing has loaded. It is shrunk to that size off the
+/// main thread, so a list of hundreds scrolls without decoding full pictures.
+///
+/// Every shipped exercise has one (`ExerciseGraphicAudit`), so a square that
+/// stays empty is a guard rather than an expected state.
+struct ExercisePicture: View {
     let path: String?
+    let side: CGFloat
+
+    @Environment(\.displayScale) private var displayScale
+    @State private var loaded: UIImage?
 
     var body: some View {
-        Group {
-            if let image = ExerciseGraphicCache.image(for: path) {
+        let pixels = Int((side * displayScale).rounded(.up))
+        ZStack {
+            // From the cache first: a row that scrolls back shows it at once.
+            if let image = loaded ?? ExercisePictureCache.held(path, pixels: pixels) {
                 Image(uiImage: image)
                     // White lines on a clear background vanish on a light
                     // screen, so they take the text colour.
@@ -356,37 +370,38 @@ private struct ExerciseGraphicThumbnail: View {
                     .resizable()
                     .scaledToFit()
                     .foregroundStyle(AlmanacPalette.textPrimary)
-            } else {
-                // `ExerciseGraphicAudit` refuses to launch the app if any
-                // exercise lacks a graphic, so this is a belt-and-braces
-                // placeholder. It uses the palette rather than a system grey
-                // so the "no raw colour outside DesignSystem.swift" rule has
-                // no exceptions left.
-                AlmanacPalette.surfaceMuted
             }
         }
-        .frame(width: 44, height: 44)
+        .frame(width: side, height: side)
+        .task(id: path) { loaded = await ExercisePictureCache.load(path, pixels: pixels) }
     }
 }
 
-/// The graphics live in a resource bundle, not the app bundle, so `Image(_:)`
-/// cannot find them; decode from the path and cache. Hundreds of rows scroll through
-/// this list, so without a cache the same PNGs would be re-decoded on every
-/// row appearance.
-private enum ExerciseGraphicCache {
+/// The small copies. The pictures live in AlmanacCore's resource bundle, not the
+/// app's, so `Image(_:)` cannot find them.
+private enum ExercisePictureCache {
     private static let cache: NSCache<NSString, UIImage> = {
         let cache = NSCache<NSString, UIImage>()
-        cache.countLimit = 64
+        // About every row of the library at its 132 pixels.
+        cache.totalCostLimit = 32 * 1024 * 1024
         return cache
     }()
 
-    static func image(for path: String?) -> UIImage? {
+    private static func key(_ path: String, _ pixels: Int) -> NSString { "\(pixels) \(path)" as NSString }
+
+    static func held(_ path: String?, pixels: Int) -> UIImage? {
+        path.flatMap { cache.object(forKey: key($0, pixels)) }
+    }
+
+    static func load(_ path: String?, pixels: Int) async -> UIImage? {
         guard let path else { return nil }
-        if let cached = cache.object(forKey: path as NSString) { return cached }
-        guard let data = ExerciseGraphics.data(named: path),
-              let image = UIImage(data: data) else { return nil }
-        cache.setObject(image, forKey: path as NSString)
-        return image
+        if let held = held(path, pixels: pixels) { return held }
+        return await Task.detached(priority: .userInitiated) {
+            guard let small = ExerciseGraphics.image(named: path, maxPixels: pixels) else { return nil }
+            let image = UIImage(cgImage: small)
+            cache.setObject(image, forKey: key(path, pixels), cost: small.bytesPerRow * small.height)
+            return image
+        }.value
     }
 }
 

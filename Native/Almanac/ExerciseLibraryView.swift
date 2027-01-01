@@ -92,7 +92,7 @@ struct ExerciseBrowseRoot: View {
     let action: ExerciseRowAction
 
     @State private var query = ""
-    @State private var historyFor: ExerciseCatalogEntry?
+    @State private var pageFor: ExerciseCatalogEntry?
 
     /// Every exercise is in some area, so none means an empty catalogue.
     private var regions: [BodyRegion] {
@@ -122,8 +122,8 @@ struct ExerciseBrowseRoot: View {
         // Always shown: a field that waits to be pulled down is one people miss.
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
                     prompt: "Search exercises")
-        .navigationDestination(item: $historyFor) { exercise in
-            ExerciseProgressView(model: model, exercise: exercise)
+        .navigationDestination(item: $pageFor) { exercise in
+            ExerciseProgressView(model: model, exercise: exercise, action: action)
         }
         .almanacModuleSurface()
     }
@@ -136,7 +136,7 @@ struct ExerciseBrowseRoot: View {
                 .font(AlmanacTypography.font(.body))
                 .foregroundStyle(AlmanacPalette.textSecondary)
         } else {
-            ExerciseRows(exercises: found, model: model, action: action, historyFor: $historyFor,
+            ExerciseRows(exercises: found, model: model, action: action, pageFor: $pageFor,
                          showsMuscle: true)
         }
     }
@@ -146,7 +146,7 @@ struct ExerciseBrowseRoot: View {
         let recent = index.recent(limit: 5)
         if !recent.isEmpty {
             Section("Recently done") {
-                ExerciseRows(exercises: recent, model: model, action: action, historyFor: $historyFor,
+                ExerciseRows(exercises: recent, model: model, action: action, pageFor: $pageFor,
                              showsMuscle: true)
             }
         }
@@ -194,32 +194,6 @@ private struct RegionPage: View {
         .navigationTitle(region.displayName)
         .navigationBarTitleDisplayMode(.inline)
         .almanacModuleSurface()
-    }
-}
-
-/// Last page: one exercise — its history and graph, and the way to log it.
-/// Putting "Log this" here rather than on the row means a tap on an exercise
-/// always does the same thing (open it), and logging is a deliberate second tap.
-/// The form opens over this page, which is still there when it closes.
-struct ExerciseDetailPage: View {
-    let model: TrainingModel
-    let exercise: ExerciseCatalogEntry
-
-    @State private var logging = false
-
-    var body: some View {
-        ExerciseProgressView(model: model, exercise: exercise)
-            .safeAreaInset(edge: .bottom) {
-                Button("Log this exercise") { logging = true }
-                    .buttonStyle(AlmanacPrimaryButtonStyle())
-                    .padding(.horizontal, AlmanacMetrics.screenInset)
-                    .padding(.vertical, 12)
-                    .background(AlmanacPalette.canvas)
-                    .accessibilityIdentifier("log-this-exercise")
-            }
-            .sheet(isPresented: $logging) {
-                LogBoutView(model: model, preselected: exercise)
-            }
     }
 }
 

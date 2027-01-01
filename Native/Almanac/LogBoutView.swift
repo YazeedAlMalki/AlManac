@@ -19,6 +19,7 @@ struct LogBoutView: View {
     /// first frame instead of flashing empty and filling in.
     @State private var preselect: ExerciseCatalogEntry?
     @State private var choosingExercise = false
+    @State private var pageFor: ExerciseCatalogEntry?
     @State private var sets = 3
     @State private var reps = 6
     @State private var repeatSets: Int?
@@ -55,10 +56,19 @@ struct LogBoutView: View {
         NavigationStack {
             Form {
                 Section("Exercise") {
-                    Button {
-                        choosingExercise = true
-                    } label: {
-                        exerciseRow
+                    HStack(spacing: 8) {
+                        // Two buttons in one row: without a style of its own,
+                        // each would answer for the whole row.
+                        Button {
+                            choosingExercise = true
+                        } label: {
+                            exerciseRow.contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        if let selectedExercise {
+                            ExerciseInfoButton(name: selectedExercise.name) { pageFor = selectedExercise }
+                                .accessibilityIdentifier("log-exercise-info")
+                        }
                     }
                 }
 
@@ -90,6 +100,10 @@ struct LogBoutView: View {
                 }
             }
             .editorError($error)
+            // No button on it: this form is where the exercise is being logged.
+            .navigationDestination(item: $pageFor) { exercise in
+                ExerciseProgressView(model: model, exercise: exercise)
+            }
             .sheet(isPresented: $choosingExercise) {
                 ExercisePickerView(model: model,
                                    onSelect: { selectedExercise = $0 },

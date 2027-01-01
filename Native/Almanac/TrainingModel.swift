@@ -175,12 +175,18 @@ final class TrainingModel: ObservableObject {
                                  usage: ExerciseUsageStore(db: db).usage())
     }
 
-    /// One exercise's logged history, oldest session first, for its page. Throws,
-    /// so the page can tell a history it could not read from an empty one.
-    func progress(for exerciseCatalogId: Int64) throws -> [ExerciseProgressPoint] {
+    /// One exercise's page, read once and off the main thread. A failure comes
+    /// back as one, so the page can tell a history it could not read from an
+    /// empty one.
+    func page(for exerciseCatalogId: Int64) async -> Result<ExercisePage, any Error> {
         guard let db else {
-            throw EditorFailure(message: String(localized: "The database is unavailable."))
+            return .failure(EditorFailure(message: String(localized: "The database is unavailable.")))
         }
-        return try ExerciseProgressStore(db: db).history(exerciseCatalogId: exerciseCatalogId)
+        return await Task.detached(priority: .userInitiated) {
+            Result { try ExercisePage(db: db, exerciseCatalogId: exerciseCatalogId) }
+        }.value
     }
+
+    /// The day being logged now.
+    var today: LogicalDay { timeModel.logicalDay(Date()) }
 }
